@@ -13,7 +13,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import logoImg from "@/assets/logo.svg";
+import BrandLogo from "@/components/BrandLogo";
 
 interface NavSection {
   label: string;
@@ -74,7 +74,7 @@ const WorkspaceNav = ({ onLogoClick, onSignIn, isOpen = false, onNavigate, isCol
           className="flex-1 flex items-center justify-center hover:opacity-80 transition-opacity"
           title="Back to home"
         >
-          <img src={logoImg} alt="GenuineCRO" className="h-10 w-full object-contain" />
+          <BrandLogo size="sm" />
         </button>
         {isOpen && (
           <button

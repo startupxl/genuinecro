@@ -123,7 +123,7 @@ describe("LandingView", () => {
       </MemoryRouter>
     );
 
-    expect(screen.getAllByAltText("GenuineCRO")).toHaveLength(1);
+    expect(screen.getAllByText("GenuineCRO")).toHaveLength(1);
     expect(screen.getByRole("heading", { name: "Conversion Friction Checker" })).toBeInTheDocument();
   });
 

@@ -12,6 +12,7 @@ import {
 } from "firebase/auth";
 import { auth } from "@/integrations/firebase/client";
 import { toast } from "sonner";
+import BrandLogo from "@/components/BrandLogo";
 
 interface AuthPageProps {
   onBack: () => void;
@@ -95,8 +96,8 @@ const AuthPage = ({ onBack, message, initialMode = "login" }: AuthPageProps) => 
           Back
         </button>
 
-        <h1 className="text-xl font-semibold text-foreground mb-1 font-display">
-          GenuineCRO
+        <h1 className="mb-2">
+          <BrandLogo />
         </h1>
 
         {message && (

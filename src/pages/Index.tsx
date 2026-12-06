@@ -13,6 +13,7 @@ import { useUsageTracking } from "@/hooks/useUsageTracking";
 import { createActionItems } from "@/lib/firebase/actionItems";
 import { createScanJob, completeScanJob } from "@/lib/firebase/scanJobs";
 import { computeGoalWeightedScore, type ConversionGoal } from "@/lib/conversionGoals";
+import { parsePrefillUrl } from "@/lib/prefillUrl";
 import { toast } from "sonner";
 
 function applyGoalWeighting(data: AnalysisResult, goal?: ConversionGoal): AnalysisResult {
@@ -206,7 +207,7 @@ const Index = () => {
       )}
       <AnimatePresence mode="wait">
         <LandingView
-          initialUrl={location.state?.prefillUrl}
+          initialUrl={location.state?.prefillUrl ?? parsePrefillUrl(location.search)}
           onAnalyze={handleAnalyze}
           usage={usage}
           user={user}
