@@ -148,7 +148,7 @@ const WorkspaceNav = ({ onLogoClick, onSignIn, isOpen = false, onNavigate, isCol
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={() => { onNavigate?.(); navigate("/help"); }} className="cursor-pointer">
                 <HelpCircle className="mr-2 h-4 w-4" />
-                Help Center
+                Help center
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => { onNavigate?.(); navigate("/settings"); }} className="cursor-pointer">
                 <Settings className="mr-2 h-4 w-4" />

@@ -101,8 +101,8 @@ describe("buildCategoryBreakdown", () => {
 
     const result = buildCategoryBreakdown(items, null);
 
-    expect(result[0]).toEqual({ category: "ux-clarity", label: "UX Clarity", count: 3 });
-    expect(result[1]).toEqual({ category: "trust-credibility", label: "Trust & Credibility", count: 1 });
+    expect(result[0]).toEqual({ category: "ux-clarity", label: "UX clarity", count: 3 });
+    expect(result[1]).toEqual({ category: "trust-credibility", label: "Trust and credibility", count: 1 });
   });
 
   it("filters to a single domain when one is given", () => {
@@ -113,7 +113,7 @@ describe("buildCategoryBreakdown", () => {
 
     const result = buildCategoryBreakdown(items, "a.com");
 
-    expect(result).toEqual([{ category: "ux-clarity", label: "UX Clarity", count: 1 }]);
+    expect(result).toEqual([{ category: "ux-clarity", label: "UX clarity", count: 1 }]);
   });
 
   it("falls back to the raw category string when no label is known", () => {
@@ -322,7 +322,7 @@ describe("buildCategoryScoreBreakdown", () => {
 
     const entry = result.find((r) => r.category === "content-hierarchy")!;
     expect(entry.score).toBe(50);
-    expect(entry.label).toBe("Content Hierarchy");
+    expect(entry.label).toBe("Content hierarchy");
     expect(entry.deltaVsBenchmark).toBe(50 - CATEGORY_BENCHMARKS["content-hierarchy"].accountAvg);
   });
 

@@ -65,8 +65,8 @@ const NewAuditModal = ({ open, onOpenChange }: NewAuditModalProps) => {
       if (analysisId) navigate(`/audits/${analysisId}`);
     } catch (err) {
       console.error("Analysis failed:", err);
-      toast.error("Analysis failed", {
-        description: err instanceof Error ? err.message : "Please try again.",
+      toast.error("Couldn’t analyze that page", {
+        description: err instanceof Error ? err.message : "Check the link and try again.",
       });
     } finally {
       await completeScanJob(jobId);
@@ -87,7 +87,7 @@ const NewAuditModal = ({ open, onOpenChange }: NewAuditModalProps) => {
             onChange={(e) => setUrl(e.target.value)}
             placeholder="https://example.com"
             disabled={isRunning}
-            className="w-full h-10 px-3 rounded-md border border-border bg-background text-sm text-foreground"
+            className="field w-full"
           />
           <div className="flex gap-2">
             <button
@@ -113,14 +113,14 @@ const NewAuditModal = ({ open, onOpenChange }: NewAuditModalProps) => {
           </div>
           <div>
             <label className="block text-xs font-medium text-muted-foreground mb-1.5">
-              What's the primary conversion goal for this page?
+              What should visitors do on this page?
             </label>
             <ConversionGoalSelect value={goal} onChange={setGoal} disabled={isRunning} />
           </div>
           <button
             onClick={handleAnalyze}
             disabled={isRunning || !url.trim() || !isGoalComplete(goal)}
-            className="w-full h-10 rounded-md bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors disabled:opacity-50"
+            className="w-full h-10 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary-hover transition-colors active:translate-y-px disabled:opacity-50"
           >
             {isRunning ? "Analyzing…" : "Analyze"}
           </button>

@@ -39,7 +39,7 @@ const Audits = () => {
     return (
       <AppShell>
         <div className="p-6">
-          <p className="text-muted-foreground">Please sign in to view your audits.</p>
+          <p className="text-muted-foreground">Sign in to see your audits.</p>
         </div>
       </AppShell>
     );
@@ -52,7 +52,7 @@ const Audits = () => {
           <h1 className="text-[1.75rem] leading-tight font-medium text-foreground font-display">Audits</h1>
           <button
             onClick={() => setIsNewAuditOpen(true)}
-            className="flex items-center gap-1.5 h-9 px-4 rounded-md bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors"
+            className="flex items-center gap-1.5 h-9 px-4 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary-hover transition-colors active:translate-y-px"
           >
             <Plus className="h-4 w-4" />
             New audit

@@ -5,7 +5,7 @@ const PrivacyPolicy = () => {
   return (
     <AppShell>
       <div className="max-w-3xl mx-auto w-full px-4 py-8 space-y-6">
-        <h1 className="text-[1.75rem] leading-tight font-medium text-foreground font-display">Privacy Policy</h1>
+        <h1 className="text-[1.75rem] leading-tight font-medium text-foreground font-display">Privacy policy</h1>
         <p className="text-xs text-muted-foreground">Last updated: March 22, 2026</p>
 
         <div className="prose prose-sm text-foreground space-y-4">

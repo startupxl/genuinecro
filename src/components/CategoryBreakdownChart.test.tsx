@@ -6,22 +6,22 @@ import type { CategoryBreakdownEntry } from "@/lib/dashboardMetrics";
 describe("CategoryBreakdownChart", () => {
   it("renders each category with its label and count", () => {
     const data: CategoryBreakdownEntry[] = [
-      { category: "ux-clarity", label: "UX Clarity", count: 5 },
-      { category: "trust-credibility", label: "Trust & Credibility", count: 2 },
+      { category: "ux-clarity", label: "UX clarity", count: 5 },
+      { category: "trust-credibility", label: "Trust and credibility", count: 2 },
     ];
 
     render(<CategoryBreakdownChart data={data} />);
 
-    expect(screen.getByText("UX Clarity")).toBeInTheDocument();
+    expect(screen.getByText("UX clarity")).toBeInTheDocument();
     expect(screen.getByText("5")).toBeInTheDocument();
-    expect(screen.getByText("Trust & Credibility")).toBeInTheDocument();
+    expect(screen.getByText("Trust and credibility")).toBeInTheDocument();
     expect(screen.getByText("2")).toBeInTheDocument();
   });
 
   it("renders bars sized proportionally to the largest count", () => {
     const data: CategoryBreakdownEntry[] = [
-      { category: "ux-clarity", label: "UX Clarity", count: 10 },
-      { category: "trust-credibility", label: "Trust & Credibility", count: 5 },
+      { category: "ux-clarity", label: "UX clarity", count: 10 },
+      { category: "trust-credibility", label: "Trust and credibility", count: 5 },
     ];
 
     const { container } = render(<CategoryBreakdownChart data={data} />);
@@ -40,7 +40,7 @@ describe("CategoryBreakdownChart", () => {
   it("uses a per-entry bar color when provided, and defaults to primary otherwise", () => {
     const data: CategoryBreakdownEntry[] = [
       { category: "high", label: "Critical", count: 3, barColorClass: "bg-friction-high" },
-      { category: "ux-clarity", label: "UX Clarity", count: 1 },
+      { category: "ux-clarity", label: "UX clarity", count: 1 },
     ];
 
     const { container } = render(<CategoryBreakdownChart data={data} />);

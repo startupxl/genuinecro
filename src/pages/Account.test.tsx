@@ -49,9 +49,9 @@ describe("Account page", () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText("Agency Plan")).toBeInTheDocument();
+      expect(screen.getByText("Agency plan")).toBeInTheDocument();
     });
-    expect(screen.queryByText("Free Plan")).not.toBeInTheDocument();
+    expect(screen.queryByText("Free plan")).not.toBeInTheDocument();
   });
 
   it("loads the Firestore profile into the form fields", async () => {
@@ -81,7 +81,7 @@ describe("Account page", () => {
 
     await waitFor(() => expect(screen.getByDisplayValue("Old Name")).toBeInTheDocument());
 
-    fireEvent.change(screen.getByLabelText("Display Name"), { target: { value: "New Name" } });
+    fireEvent.change(screen.getByLabelText("Display name"), { target: { value: "New Name" } });
     fireEvent.click(screen.getByRole("button", { name: /Save Changes/i }));
 
     await waitFor(() => {

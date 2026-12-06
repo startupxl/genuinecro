@@ -25,7 +25,7 @@ describe("TopIssuesList", () => {
   it("renders each issue with title, category, fix, and impact score", () => {
     render(<TopIssuesList items={[buildItem()]} />);
     expect(screen.getByText("Weak headline")).toBeInTheDocument();
-    expect(screen.getByText("UX Clarity")).toBeInTheDocument();
+    expect(screen.getByText("UX clarity")).toBeInTheDocument();
     expect(screen.getByText("Rewrite the hero headline to state the value prop.")).toBeInTheDocument();
     expect(screen.getByText("80")).toBeInTheDocument();
   });

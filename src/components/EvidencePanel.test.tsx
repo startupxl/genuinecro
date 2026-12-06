@@ -140,7 +140,7 @@ describe("EvidencePanel", () => {
     expect(screen.queryByText("Estimated revenue impact")).not.toBeInTheDocument();
   });
 
-  describe("Your Supporting Evidence", () => {
+  describe("Your supporting evidence", () => {
     beforeEach(() => {
       updateActionItemEvidenceMock.mockReset();
       updateActionItemEvidenceMock.mockResolvedValue(undefined);
@@ -169,7 +169,7 @@ describe("EvidencePanel", () => {
     });
   });
 
-  describe("Test Copy Variant Generator", () => {
+  describe("Test copy variant generator", () => {
     beforeEach(() => {
       generateVariantCopyMock.mockReset();
       mockCanGenerateVariants = true;
@@ -178,8 +178,8 @@ describe("EvidencePanel", () => {
     it("generates and displays copy variants for a Pro-plan user", async () => {
       generateVariantCopyMock.mockResolvedValue({
         variants: [
-          { label: "Variant A", copy: "Get Started Free", rationale: "Lowers perceived risk" },
-          { label: "Variant B", copy: "Start Your Trial", rationale: "Implies urgency" },
+          { label: "Variant A", copy: "Get started free", rationale: "Lowers perceived risk" },
+          { label: "Variant B", copy: "Start your trial", rationale: "Implies urgency" },
         ],
       });
 
@@ -187,9 +187,9 @@ describe("EvidencePanel", () => {
       fireEvent.click(screen.getByRole("button", { name: /Generate Test Copy/i }));
 
       await waitFor(() => {
-        expect(screen.getByText("Get Started Free")).toBeInTheDocument();
+        expect(screen.getByText("Get started free")).toBeInTheDocument();
       });
-      expect(screen.getByText("Start Your Trial")).toBeInTheDocument();
+      expect(screen.getByText("Start your trial")).toBeInTheDocument();
       expect(screen.getByText("Lowers perceived risk")).toBeInTheDocument();
       expect(generateVariantCopyMock).toHaveBeenCalledWith({
         category: "cta-effectiveness",

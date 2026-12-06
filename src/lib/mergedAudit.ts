@@ -16,7 +16,7 @@ export const CATEGORY_TAB: Record<string, string> = {
   accessibility: "Accessibility",
   "visual-friction": "Conversion",
   "ux-friction": "Conversion",
-  "trust-credibility": "Trust & Credibility",
+  "trust-credibility": "Trust",
   "form-friction": "Conversion",
   "cta-effectiveness": "Conversion",
   "checkout-friction": "Conversion",

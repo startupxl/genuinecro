@@ -57,7 +57,7 @@ describe("Settings", () => {
       </MemoryRouter>
     );
 
-    fireEvent.click(screen.getByRole("switch", { name: "Weekly Digest" }));
+    fireEvent.click(screen.getByRole("switch", { name: "Weekly digest" }));
     fireEvent.click(screen.getByText("Save"));
 
     await waitFor(() => {
@@ -72,7 +72,7 @@ describe("Settings", () => {
       </MemoryRouter>
     );
 
-    fireEvent.click(screen.getByRole("switch", { name: "Auto-detect Page Type" }));
+    fireEvent.click(screen.getByRole("switch", { name: "Auto-detect page type" }));
     fireEvent.click(screen.getByText("Save"));
 
     await waitFor(() => {

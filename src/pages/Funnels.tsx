@@ -73,7 +73,7 @@ const Funnels = () => {
     return (
       <AppShell>
         <div className="p-6">
-          <p className="text-muted-foreground">Please sign in to view funnels.</p>
+          <p className="text-muted-foreground">Sign in to see funnels.</p>
         </div>
       </AppShell>
     );
@@ -207,10 +207,10 @@ const Funnels = () => {
           <h1 className="text-[1.75rem] leading-tight font-medium text-foreground font-display">Funnels</h1>
           <button
             onClick={() => setShowBuilder((v) => !v)}
-            className="flex items-center gap-1.5 h-9 px-4 rounded-md bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors"
+            className="flex items-center gap-1.5 h-9 px-4 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary-hover transition-colors active:translate-y-px"
           >
             <Plus className="h-4 w-4" />
-            New Funnel
+            New funnel
           </button>
         </div>
         <p className="text-sm text-muted-foreground mb-6">
@@ -220,13 +220,13 @@ const Funnels = () => {
         {showBuilder && (
           <div className="bg-surface border border-border rounded-lg p-4 mb-6 space-y-3">
             <div>
-              <label className="text-xs text-muted-foreground block mb-1">Funnel name</label>
+              <label className="text-[13px] font-medium text-foreground block mb-1.5">Funnel name</label>
               <input
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="e.g. Signup funnel"
-                className="w-full h-10 px-3 rounded-md border border-border bg-background text-sm text-foreground"
+                className="field w-full"
                 disabled={saving}
               />
             </div>
@@ -241,7 +241,7 @@ const Funnels = () => {
                     value={step.label}
                     onChange={(e) => setSteps((prev) => prev.map((s, j) => (j === i ? { ...s, label: e.target.value } : s)))}
                     placeholder="Step label"
-                    className="w-36 h-9 px-3 rounded-md border border-border bg-background text-sm text-foreground flex-shrink-0"
+                    className="field field--sm w-36 flex-shrink-0"
                     disabled={saving}
                   />
                   <input
@@ -249,7 +249,7 @@ const Funnels = () => {
                     value={step.url}
                     onChange={(e) => setSteps((prev) => prev.map((s, j) => (j === i ? { ...s, url: e.target.value } : s)))}
                     placeholder="https://…"
-                    className="flex-1 h-9 px-3 rounded-md border border-border bg-background text-sm text-foreground min-w-0"
+                    className="field field--sm flex-1 min-w-0"
                     disabled={saving}
                   />
                   {steps.length > MIN_STEPS && (
@@ -280,9 +280,9 @@ const Funnels = () => {
             <button
               onClick={handleCreate}
               disabled={saving || !builderValid}
-              className="h-9 px-4 rounded-md bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors disabled:opacity-50"
+              className="h-9 px-4 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary-hover transition-colors active:translate-y-px disabled:opacity-50"
             >
-              {saving ? "Creating…" : "Create Funnel"}
+              {saving ? "Creating…" : "Create funnel"}
             </button>
           </div>
         )}
@@ -314,7 +314,7 @@ const Funnels = () => {
                       <button
                         onClick={() => handleRun(funnel)}
                         disabled={isRunning}
-                        className="flex items-center gap-1.5 h-8 px-3 rounded-md bg-primary text-primary-foreground text-xs font-medium hover:bg-primary/90 transition-colors disabled:opacity-50"
+                        className="flex items-center gap-1.5 h-8 px-3 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary-hover transition-colors active:translate-y-px disabled:opacity-50"
                       >
                         {isRunning ? <RefreshCw className="h-3 w-3 animate-spin" /> : <Play className="h-3 w-3" />}
                         {isRunning ? "Running…" : "Run analysis"}

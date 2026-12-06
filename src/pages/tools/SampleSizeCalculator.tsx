@@ -30,7 +30,7 @@ const SampleSizeCalculator = () => {
     >
       <div className="space-y-4 max-w-md">
         <div>
-          <label htmlFor="baseline-rate" className="text-xs text-muted-foreground block mb-1">
+          <label htmlFor="baseline-rate" className="text-[13px] font-medium text-foreground block mb-1.5">
             Baseline conversion rate (%)
           </label>
           <input
@@ -38,11 +38,11 @@ const SampleSizeCalculator = () => {
             type="number"
             value={baselineConversionRate}
             onChange={(e) => setBaselineConversionRate(e.target.value)}
-            className="w-full h-10 px-3 rounded-md border border-border bg-surface text-sm text-foreground"
+            className="field w-full"
           />
         </div>
         <div>
-          <label htmlFor="mde" className="text-xs text-muted-foreground block mb-1">
+          <label htmlFor="mde" className="text-[13px] font-medium text-foreground block mb-1.5">
             Minimum detectable effect (% relative lift)
           </label>
           <input
@@ -50,19 +50,19 @@ const SampleSizeCalculator = () => {
             type="number"
             value={minimumDetectableEffect}
             onChange={(e) => setMinimumDetectableEffect(e.target.value)}
-            className="w-full h-10 px-3 rounded-md border border-border bg-surface text-sm text-foreground"
+            className="field w-full"
           />
         </div>
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label htmlFor="confidence-level" className="text-xs text-muted-foreground block mb-1">
+            <label htmlFor="confidence-level" className="text-[13px] font-medium text-foreground block mb-1.5">
               Confidence level (%)
             </label>
             <select
               id="confidence-level"
               value={confidenceLevel}
               onChange={(e) => setConfidenceLevel(e.target.value)}
-              className="w-full h-10 px-3 rounded-md border border-border bg-surface text-sm text-foreground"
+              className="field w-full"
             >
               <option value="90">90%</option>
               <option value="95">95%</option>
@@ -70,14 +70,14 @@ const SampleSizeCalculator = () => {
             </select>
           </div>
           <div>
-            <label htmlFor="statistical-power" className="text-xs text-muted-foreground block mb-1">
+            <label htmlFor="statistical-power" className="text-[13px] font-medium text-foreground block mb-1.5">
               Statistical power (%)
             </label>
             <select
               id="statistical-power"
               value={statisticalPower}
               onChange={(e) => setStatisticalPower(e.target.value)}
-              className="w-full h-10 px-3 rounded-md border border-border bg-surface text-sm text-foreground"
+              className="field w-full"
             >
               <option value="80">80%</option>
               <option value="90">90%</option>
@@ -86,7 +86,7 @@ const SampleSizeCalculator = () => {
         </div>
         <button
           onClick={handleCalculate}
-          className="h-10 px-4 rounded-md bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors"
+          className="h-10 px-4 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary-hover transition-colors active:translate-y-px"
         >
           Calculate
         </button>

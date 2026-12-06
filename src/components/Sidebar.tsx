@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { Globe, Monitor, Smartphone, ZoomIn, TrendingUp, AlertTriangle } from "lucide-react";
 import type { AnalysisResult, FrictionSeverity } from "@/lib/mockData";
 import { categoryLabels } from "@/lib/mockData";
+import { sentenceCase } from "@/lib/utils";
 
 
 interface SidebarProps {
@@ -66,7 +67,7 @@ const Sidebar = ({ result, onEditRevenueSettings, hasSiteSettings }: SidebarProp
           <span className="text-[10px] text-muted-foreground mb-1">/100</span>
         </div>
         <p className={`text-xs font-medium mb-3 ${gradeColor[grade] || "text-muted-foreground"}`}>
-          {grade}
+          {/^[A-Z][a-z]+ [A-Z]/.test(grade) ? sentenceCase(grade) : grade}
         </p>
         {/* Score bar with markers */}
         <div className="relative mb-2">

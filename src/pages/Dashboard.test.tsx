@@ -78,7 +78,7 @@ describe("Dashboard", () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText("No audits yet — run your first analysis to see it here.")).toBeInTheDocument();
+      expect(screen.getByText("No audits yet. Use New audit to run your first one.")).toBeInTheDocument();
     });
   });
 
@@ -214,11 +214,11 @@ describe("Dashboard", () => {
       expect(screen.getByText("healthy.com")).toBeInTheDocument();
     });
 
-    fireEvent.click(screen.getByText("Critical (score < 50)"));
+    fireEvent.click(screen.getByText("Pages scoring under 50"));
     expect(screen.queryByText("healthy.com")).not.toBeInTheDocument();
     expect(screen.getByText("critical.com")).toBeInTheDocument();
 
-    fireEvent.click(screen.getByText("Critical (score < 50)"));
+    fireEvent.click(screen.getByText("Pages scoring under 50"));
     expect(screen.getByText("healthy.com")).toBeInTheDocument();
   });
 

@@ -35,7 +35,7 @@ const Reports = () => {
     return (
       <AppShell>
         <div className="p-6">
-          <p className="text-muted-foreground">Please sign in to view reports.</p>
+          <p className="text-muted-foreground">Sign in to see reports.</p>
         </div>
       </AppShell>
     );
@@ -83,14 +83,14 @@ const Reports = () => {
                 <div className="flex items-center gap-2 flex-shrink-0">
                   <button
                     onClick={() => handleCopyLink(share.id)}
-                    className="flex items-center gap-1.5 h-8 px-3 rounded-md border border-border text-xs font-medium text-foreground hover:bg-secondary transition-colors"
+                    className="flex items-center gap-1.5 h-8 px-3 rounded-lg border-[1.5px] border-input bg-surface text-xs font-medium text-foreground hover:border-foreground transition-colors"
                   >
                     <Copy className="h-3 w-3" />
-                    Copy Link
+                    Copy link
                   </button>
                   <button
                     onClick={() => handleRevoke(share.id)}
-                    className="flex items-center gap-1.5 h-8 px-3 rounded-md border border-border text-xs font-medium text-friction-high hover:bg-secondary transition-colors"
+                    className="flex items-center gap-1.5 h-8 px-3 rounded-lg border-[1.5px] border-input bg-surface text-xs font-medium text-friction-high hover:border-foreground transition-colors"
                   >
                     <Trash2 className="h-3 w-3" />
                     Revoke

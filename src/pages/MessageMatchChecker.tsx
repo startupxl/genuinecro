@@ -5,6 +5,7 @@ import { checkMessageMatch, type MessageMatchResult } from "@/lib/api/messageMat
 import AppShell from "@/components/AppShell";
 import AuthPage from "@/components/AuthPage";
 import { toast } from "sonner";
+import { sentenceCase } from "@/lib/utils";
 
 const verdictStyle: Record<string, { icon: typeof CheckCircle2; className: string }> = {
   "Strong Match": { icon: CheckCircle2, className: "text-primary" },
@@ -63,18 +64,18 @@ const MessageMatchChecker = () => {
 
         <div className="space-y-3 mb-6">
           <div>
-            <label className="text-xs text-muted-foreground block mb-1">Landing page URL</label>
+            <label className="text-[13px] font-medium text-foreground block mb-1.5">Landing page URL</label>
             <input
               type="text"
               value={url}
               onChange={(e) => setUrl(e.target.value)}
               placeholder="example.com/landing-page"
-              className="w-full h-10 px-3 rounded-md border border-border bg-surface text-sm text-foreground"
+              className="field w-full"
               disabled={isRunning}
             />
           </div>
           <div>
-            <label className="text-xs text-muted-foreground block mb-1">
+            <label className="text-[13px] font-medium text-foreground block mb-1.5">
               Source message (ad headline, email subject, social caption…)
             </label>
             <textarea
@@ -82,17 +83,17 @@ const MessageMatchChecker = () => {
               onChange={(e) => setSourceMessage(e.target.value)}
               placeholder="e.g. Get 50% off your first order — today only"
               rows={3}
-              className="w-full px-3 py-2 rounded-md border border-border bg-surface text-sm text-foreground resize-none"
+              className="field w-full resize-none"
               disabled={isRunning}
             />
           </div>
           <button
             onClick={handleCheck}
             disabled={isRunning || !url.trim() || !sourceMessage.trim()}
-            className="flex items-center gap-1.5 h-10 px-4 rounded-md bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors disabled:opacity-50"
+            className="flex items-center gap-1.5 h-10 px-4 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary-hover transition-colors active:translate-y-px disabled:opacity-50"
           >
             {isRunning ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Target className="h-4 w-4" />}
-            {isRunning ? "Checking…" : "Check Match"}
+            {isRunning ? "Checking…" : "Check match"}
           </button>
         </div>
 
@@ -106,7 +107,7 @@ const MessageMatchChecker = () => {
               {VerdictIcon && verdict && (
                 <div className={`flex items-center gap-1.5 text-sm font-medium ${verdict.className}`}>
                   <VerdictIcon className="h-4 w-4" />
-                  {result.verdict}
+                  {sentenceCase(result.verdict)}
                 </div>
               )}
             </div>

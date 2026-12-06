@@ -297,7 +297,7 @@ const EvidencePanel = ({ point, siteSettings }: EvidencePanelProps) => {
                   onChange={(e) => setEvidenceDraft(e.target.value)}
                   placeholder="Add your own notes, links, or screenshots backing this finding — useful when presenting to a client."
                   rows={3}
-                  className="w-full text-xs text-foreground bg-background rounded-md p-3 border border-border/50 resize-none placeholder:text-muted-foreground"
+                  className="field w-full text-xs resize-none"
                 />
                 <button
                   onClick={handleSaveEvidence}
@@ -373,10 +373,10 @@ const EvidencePanel = ({ point, siteSettings }: EvidencePanelProps) => {
                     <button
                       onClick={handleGenerateVariants}
                       disabled={generatingVariants}
-                      className="flex items-center gap-1.5 h-8 px-3 rounded-md bg-primary text-primary-foreground text-xs font-medium hover:bg-primary/90 transition-colors disabled:opacity-50"
+                      className="flex items-center gap-1.5 h-8 px-3 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary-hover transition-colors active:translate-y-px disabled:opacity-50"
                     >
                       <Wand2 className="h-3 w-3" />
-                      {generatingVariants ? "Generating…" : "Generate Test Copy"}
+                      {generatingVariants ? "Generating…" : "Generate test copy"}
                     </button>
                     {variants && (
                       <div className="mt-3 space-y-2">

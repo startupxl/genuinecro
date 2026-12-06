@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
-import { Search, Monitor, Smartphone, ChevronDown, Lock } from "lucide-react";
+import { Search, Monitor, Smartphone, Lock } from "lucide-react";
 import AppShell from "@/components/AppShell";
 import type { AnalysisType } from "@/lib/mockData";
 import { analysisTypeLabels, detectPageType } from "@/lib/mockData";
@@ -157,10 +157,10 @@ const LandingView = ({ onAnalyze, usage, user, onSignIn, initialUrl }: LandingVi
           transition={{ duration: 0.5, ease: [0.25, 0.1, 0.25, 1] }}
         >
           <h1 className="font-display text-5xl sm:text-6xl font-medium text-foreground tracking-[-0.03em] leading-[1.02] mb-4">
-            Conversion Friction Checker
+            What’s stopping your visitors?
           </h1>
           <p className="text-body text-muted-foreground mb-8">
-            Paste a URL. Get a prioritized backlog of conversion-killing friction.
+            Paste a page link. You get back what’s putting visitors off, what each fix is worth, and which one to do first.
           </p>
         </motion.div>
 
@@ -172,18 +172,18 @@ const LandingView = ({ onAnalyze, usage, user, onSignIn, initialUrl }: LandingVi
           className="space-y-3"
         >
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <input
               type="url"
               value={url}
               onChange={(e) => handleUrlChange(e.target.value)}
               placeholder="https://example.com"
-              className="w-full h-12 pl-10 pr-24 rounded-lg bg-surface shadow-input text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary border border-border transition-shadow"
+              className="w-full h-14 pl-11 pr-28 rounded-[14px] bg-surface border border-border text-[15px] font-medium text-foreground placeholder:font-normal placeholder:text-muted-foreground shadow-[0_1px_0_rgba(14,59,44,0.04),0_12px_32px_-18px_rgba(14,59,44,0.35)] focus:outline-none focus:border-primary focus:ring-[3px] focus:ring-primary/15 transition-[border-color,box-shadow]"
               required
             />
             <button
               type="submit"
-              className="absolute right-1.5 top-1/2 -translate-y-1/2 h-9 px-4 rounded-md bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors"
+              className="absolute right-1.5 top-1/2 -translate-y-1/2 h-11 px-5 rounded-[10px] bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary-hover active:translate-y-[calc(-50%+1px)] transition-colors"
             >
               Analyze
             </button>
@@ -203,7 +203,7 @@ const LandingView = ({ onAnalyze, usage, user, onSignIn, initialUrl }: LandingVi
                   value={analysisType}
                   onChange={(e) => handleTypeChange(e.target.value as AnalysisType)}
                   onBlur={() => setIsEditingType(false)}
-                  className="appearance-none bg-secondary text-foreground text-xs font-medium pl-3 pr-7 py-1.5 rounded-full border-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary/20"
+                  className="chip-select"
                 >
                   {allTypes.map((t) => (
                     <option key={t} value={t}>
@@ -211,11 +211,10 @@ const LandingView = ({ onAnalyze, usage, user, onSignIn, initialUrl }: LandingVi
                     </option>
                   ))}
                 </select>
-                <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 h-3 w-3 text-muted-foreground pointer-events-none" />
               </div>
             ) : (
               <div className="flex items-center gap-1.5">
-                <span className="bg-secondary text-foreground text-xs font-medium px-3 py-1.5 rounded-full">
+                <span className="inline-flex items-center h-8 px-3.5 rounded-full border-[1.5px] border-input bg-surface text-foreground text-xs font-medium">
                   {analysisTypeLabels[analysisType]}
                 </span>
                 <span className="text-[10px] text-muted-foreground">
@@ -255,7 +254,7 @@ const LandingView = ({ onAnalyze, usage, user, onSignIn, initialUrl }: LandingVi
                   value={goal.type}
                   onChange={(e) => handleGoalChange(e.target.value as ConversionGoalType)}
                   onBlur={() => setIsEditingGoal(false)}
-                  className="appearance-none bg-secondary text-foreground text-xs font-medium pl-3 pr-7 py-1.5 rounded-full border-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary/20"
+                  className="chip-select"
                 >
                   <optgroup label="Macro">
                     {macroGoalOptions.map((o) => (
@@ -269,11 +268,10 @@ const LandingView = ({ onAnalyze, usage, user, onSignIn, initialUrl }: LandingVi
                   </optgroup>
                   <option value={customGoalOption.type}>{customGoalOption.label}</option>
                 </select>
-                <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 h-3 w-3 text-muted-foreground pointer-events-none" />
               </div>
             ) : (
               <div className="flex items-center gap-1.5">
-                <span className="bg-secondary text-foreground text-xs font-medium px-3 py-1.5 rounded-full">
+                <span className="inline-flex items-center h-8 px-3.5 rounded-full border-[1.5px] border-input bg-surface text-foreground text-xs font-medium">
                   {GOAL_LABELS[goal.type]}
                 </span>
                 <span className="text-[10px] text-muted-foreground">
@@ -303,7 +301,7 @@ const LandingView = ({ onAnalyze, usage, user, onSignIn, initialUrl }: LandingVi
                 value={goal.customLabel ?? ""}
                 onChange={(e) => setGoal({ type: "custom", isMacro: false, customLabel: e.target.value })}
                 placeholder="Describe the goal…"
-                className="w-48 h-8 px-3 rounded-full bg-secondary text-xs text-foreground placeholder:text-muted-foreground text-center focus:outline-none focus:ring-2 focus:ring-primary/20"
+                className="field field--sm w-52 rounded-full text-xs text-center"
               />
             )}
           </motion.div>
@@ -355,7 +353,7 @@ const LandingView = ({ onAnalyze, usage, user, onSignIn, initialUrl }: LandingVi
           className="mt-4"
         >
           <p className="text-[10px] text-muted-foreground tabular-nums">
-            {usage.used}/{usage.limit} audits used
+            {usage.used} of {usage.limit} audits used
             {!user && usage.used > 0 && (
               <> · <button onClick={onSignIn} className="text-primary hover:text-primary/80 transition-colors">Sign in for more</button></>
             )}
@@ -372,15 +370,15 @@ const LandingView = ({ onAnalyze, usage, user, onSignIn, initialUrl }: LandingVi
         <nav className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[10px] text-muted-foreground">
           <a href="/free-cro-tools" className="hover:text-foreground transition-colors">Free CRO tools</a>
           <span className="hidden sm:inline">·</span>
-          <a href="/privacy" className="hover:text-foreground transition-colors">Privacy Policy</a>
+          <a href="/privacy" className="hover:text-foreground transition-colors">Privacy policy</a>
           <span className="hidden sm:inline">·</span>
-          <a href="/terms" className="hover:text-foreground transition-colors">Terms & Conditions</a>
+          <a href="/terms" className="hover:text-foreground transition-colors">Terms and conditions</a>
           <span className="hidden sm:inline">·</span>
-          <a href="/cancellation" className="hover:text-foreground transition-colors">Cancellation & Refunds</a>
+          <a href="/cancellation" className="hover:text-foreground transition-colors">Cancellations and refunds</a>
           <span className="hidden sm:inline">·</span>
-          <a href="/delivery" className="hover:text-foreground transition-colors">Delivery Policy</a>
+          <a href="/delivery" className="hover:text-foreground transition-colors">Delivery policy</a>
           <span className="hidden sm:inline">·</span>
-          <a href="/contact" className="hover:text-foreground transition-colors">Contact Us</a>
+          <a href="/contact" className="hover:text-foreground transition-colors">Contact us</a>
         </nav>
       </div>
       </div>

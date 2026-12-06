@@ -45,7 +45,7 @@ const TestBriefWriter = () => {
     return (
       <AppShell>
         <div className="p-6 max-w-3xl">
-          <h1 className="text-[1.75rem] leading-tight font-medium text-foreground font-display mb-1">Test Brief Writer</h1>
+          <h1 className="text-[1.75rem] leading-tight font-medium text-foreground font-display mb-1">Test brief writer</h1>
           <div className="bg-secondary rounded-md p-4 flex items-start gap-3 max-w-md mt-6">
             <Lock className="h-4 w-4 text-muted-foreground flex-shrink-0 mt-0.5" />
             <div>
@@ -61,63 +61,63 @@ const TestBriefWriter = () => {
   return (
     <AppShell>
       <div className="p-6 max-w-3xl">
-        <h1 className="text-[1.75rem] leading-tight font-medium text-foreground font-display mb-1">Test Brief Writer</h1>
+        <h1 className="text-[1.75rem] leading-tight font-medium text-foreground font-display mb-1">Test brief writer</h1>
         <p className="text-sm text-muted-foreground mb-6">
           Turn a hypothesis into a complete, ready-to-share test brief for stakeholder review.
         </p>
 
         <div className="space-y-3 mb-6">
           <div>
-            <label className="text-xs text-muted-foreground block mb-1">Page or URL</label>
+            <label className="text-[13px] font-medium text-foreground block mb-1.5">Page or URL</label>
             <input
               type="text"
               value={page}
               onChange={(e) => setPage(e.target.value)}
               placeholder="startupxl.com/pricing"
-              className="w-full h-10 px-3 rounded-md border border-border bg-surface text-sm text-foreground"
+              className="field w-full"
               disabled={isRunning}
             />
           </div>
           <div>
-            <label className="text-xs text-muted-foreground block mb-1">Hypothesis</label>
+            <label className="text-[13px] font-medium text-foreground block mb-1.5">Hypothesis</label>
             <textarea
               value={hypothesis}
               onChange={(e) => setHypothesis(e.target.value)}
               placeholder="e.g. A single, high-contrast CTA will outperform three competing CTAs"
               rows={2}
-              className="w-full px-3 py-2 rounded-md border border-border bg-surface text-sm text-foreground resize-none"
+              className="field w-full resize-none"
               disabled={isRunning}
             />
           </div>
           <div>
-            <label className="text-xs text-muted-foreground block mb-1">Primary conversion goal</label>
+            <label className="text-[13px] font-medium text-foreground block mb-1.5">Primary conversion goal</label>
             <input
               type="text"
               value={goal}
               onChange={(e) => setGoal(e.target.value)}
               placeholder="Signups"
-              className="w-full h-10 px-3 rounded-md border border-border bg-surface text-sm text-foreground"
+              className="field w-full"
               disabled={isRunning}
             />
           </div>
           <div>
-            <label className="text-xs text-muted-foreground block mb-1">Additional context (optional)</label>
+            <label className="text-[13px] font-medium text-foreground block mb-1.5">Additional context (optional)</label>
             <textarea
               value={context}
               onChange={(e) => setContext(e.target.value)}
               placeholder="e.g. Traffic is roughly 5,000 visitors/week"
               rows={2}
-              className="w-full px-3 py-2 rounded-md border border-border bg-surface text-sm text-foreground resize-none"
+              className="field w-full resize-none"
               disabled={isRunning}
             />
           </div>
           <button
             onClick={handleGenerate}
             disabled={isRunning || !page.trim() || !hypothesis.trim() || !goal.trim()}
-            className="flex items-center gap-1.5 h-10 px-4 rounded-md bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors disabled:opacity-50"
+            className="flex items-center gap-1.5 h-10 px-4 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary-hover transition-colors active:translate-y-px disabled:opacity-50"
           >
             {isRunning ? <RefreshCw className="h-4 w-4 animate-spin" /> : <FileText className="h-4 w-4" />}
-            {isRunning ? "Generating…" : "Generate Brief"}
+            {isRunning ? "Generating…" : "Generate brief"}
           </button>
         </div>
 

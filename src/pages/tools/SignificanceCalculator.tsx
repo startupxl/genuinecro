@@ -30,7 +30,7 @@ const SignificanceCalculator = () => {
     >
       <div className="grid grid-cols-2 gap-4 max-w-md">
         <div>
-          <label htmlFor="control-visitors" className="text-xs text-muted-foreground block mb-1">
+          <label htmlFor="control-visitors" className="text-[13px] font-medium text-foreground block mb-1.5">
             Control visitors
           </label>
           <input
@@ -38,11 +38,11 @@ const SignificanceCalculator = () => {
             type="number"
             value={controlVisitors}
             onChange={(e) => setControlVisitors(e.target.value)}
-            className="w-full h-10 px-3 rounded-md border border-border bg-surface text-sm text-foreground"
+            className="field w-full"
           />
         </div>
         <div>
-          <label htmlFor="control-conversions" className="text-xs text-muted-foreground block mb-1">
+          <label htmlFor="control-conversions" className="text-[13px] font-medium text-foreground block mb-1.5">
             Control conversions
           </label>
           <input
@@ -50,11 +50,11 @@ const SignificanceCalculator = () => {
             type="number"
             value={controlConversions}
             onChange={(e) => setControlConversions(e.target.value)}
-            className="w-full h-10 px-3 rounded-md border border-border bg-surface text-sm text-foreground"
+            className="field w-full"
           />
         </div>
         <div>
-          <label htmlFor="variant-visitors" className="text-xs text-muted-foreground block mb-1">
+          <label htmlFor="variant-visitors" className="text-[13px] font-medium text-foreground block mb-1.5">
             Variant visitors
           </label>
           <input
@@ -62,11 +62,11 @@ const SignificanceCalculator = () => {
             type="number"
             value={variantVisitors}
             onChange={(e) => setVariantVisitors(e.target.value)}
-            className="w-full h-10 px-3 rounded-md border border-border bg-surface text-sm text-foreground"
+            className="field w-full"
           />
         </div>
         <div>
-          <label htmlFor="variant-conversions" className="text-xs text-muted-foreground block mb-1">
+          <label htmlFor="variant-conversions" className="text-[13px] font-medium text-foreground block mb-1.5">
             Variant conversions
           </label>
           <input
@@ -74,7 +74,7 @@ const SignificanceCalculator = () => {
             type="number"
             value={variantConversions}
             onChange={(e) => setVariantConversions(e.target.value)}
-            className="w-full h-10 px-3 rounded-md border border-border bg-surface text-sm text-foreground"
+            className="field w-full"
           />
         </div>
       </div>
@@ -82,7 +82,7 @@ const SignificanceCalculator = () => {
       <button
         onClick={handleCalculate}
         disabled={!isComplete}
-        className="mt-4 h-10 px-4 rounded-md bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors disabled:opacity-50"
+        className="mt-4 h-10 px-4 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary-hover transition-colors active:translate-y-px disabled:opacity-50"
       >
         Calculate
       </button>

@@ -6,13 +6,13 @@ import { usePlanCapabilities, getUpgradeMessage } from "@/hooks/usePlanCapabilit
 const TOOLS = [
   {
     path: "/workbench/multivariate-idea-expander",
-    label: "Multivariate Idea Expander",
+    label: "Multivariate idea expander",
     description: "Turn a single testing idea into a proper multivariate design — factors, levels, and concrete combinations to test together.",
     icon: Layers,
   },
   {
     path: "/workbench/test-brief-writer",
-    label: "Test Brief Writer",
+    label: "Test brief writer",
     description: "Turn a hypothesis into a complete, ready-to-share test brief — problem statement, metrics, variants, and risks.",
     icon: FileText,
   },

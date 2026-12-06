@@ -86,7 +86,7 @@ const Dashboard = () => {
     return (
       <AppShell>
         <div className="p-6">
-          <p className="text-muted-foreground">Please sign in to view your dashboard.</p>
+          <p className="text-muted-foreground">Sign in to see your dashboard.</p>
         </div>
       </AppShell>
     );
@@ -99,7 +99,7 @@ const Dashboard = () => {
         <h1 className="text-[1.75rem] leading-tight font-medium text-foreground font-display">Dashboard</h1>
         <button
           onClick={() => setIsNewAuditOpen(true)}
-          className="flex items-center gap-1.5 h-9 px-4 rounded-md bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors"
+          className="flex items-center gap-1.5 h-9 px-4 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary-hover transition-colors active:translate-y-px"
         >
           <Plus className="h-4 w-4" />
           New audit
@@ -111,7 +111,7 @@ const Dashboard = () => {
       ) : sites.length === 0 ? (
         <div className="text-center py-16 text-muted-foreground">
           <Globe className="h-10 w-10 mx-auto mb-3 opacity-30" />
-          <p className="text-sm">No audits yet — run your first analysis to see it here.</p>
+          <p className="text-sm">No audits yet. Use New audit to run your first one.</p>
         </div>
       ) : (
         <>
@@ -144,7 +144,7 @@ const Dashboard = () => {
               }`}
             >
               <div className="flex items-center justify-between mb-1">
-                <p className="text-label text-muted-foreground">Critical (score &lt; 50)</p>
+                <p className="text-label text-muted-foreground">Pages scoring under 50</p>
                 <div className={`h-7 w-7 rounded-full flex items-center justify-center ${criticalCount > 0 ? "bg-destructive/10" : "bg-primary/10"}`}>
                   <AlertTriangle className={`h-3.5 w-3.5 ${criticalCount > 0 ? "text-destructive" : "text-primary"}`} />
                 </div>
@@ -183,13 +183,13 @@ const Dashboard = () => {
 
           <div className="bg-surface border border-border rounded-lg overflow-hidden mb-6">
             <div className="px-4 py-2.5 border-b border-border flex items-center justify-between">
-              <span className="text-label text-muted-foreground">Client sites</span>
+              <span className="text-label text-muted-foreground">Your sites</span>
               {criticalOnly && (
                 <button
                   onClick={() => setCriticalOnly(false)}
                   className="flex items-center gap-1 text-[10px] text-muted-foreground hover:text-foreground transition-colors"
                 >
-                  <X className="h-3 w-3" /> Showing critical only
+                  <X className="h-3 w-3" /> Showing pages under 50
                 </button>
               )}
             </div>

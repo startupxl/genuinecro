@@ -71,7 +71,7 @@ const Account = () => {
     return (
       <AppShell>
         <div className="flex-1 flex items-center justify-center p-6">
-          <p className="text-muted-foreground">Please sign in to view your account.</p>
+          <p className="text-muted-foreground">Sign in to see your account.</p>
         </div>
       </AppShell>
     );
@@ -80,7 +80,7 @@ const Account = () => {
   return (
     <AppShell>
       <div className="max-w-3xl mx-auto w-full px-4 py-8 space-y-6">
-        <h1 className="text-[1.75rem] leading-tight font-medium text-foreground font-display">Account Settings</h1>
+        <h1 className="text-[1.75rem] leading-tight font-medium text-foreground font-display">Account settings</h1>
 
         <Card>
           <CardHeader>
@@ -96,7 +96,7 @@ const Account = () => {
                 </AvatarFallback>
               </Avatar>
               <div>
-                <p className="text-sm font-medium text-foreground">{displayName || "Your Name"}</p>
+                <p className="text-sm font-medium text-foreground">{displayName || "Your name"}</p>
                 <p className="text-xs text-muted-foreground">{email}</p>
               </div>
             </div>
@@ -104,7 +104,7 @@ const Account = () => {
             <Separator />
 
             <div className="space-y-2">
-              <Label htmlFor="name">Display Name</Label>
+              <Label htmlFor="name">Display name</Label>
               <Input
                 id="name"
                 value={displayName}
@@ -143,7 +143,7 @@ const Account = () => {
 
             <Button onClick={handleSaveProfile} disabled={saving} className="gap-2">
               {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-              Save Changes
+              Save changes
             </Button>
           </CardContent>
         </Card>
@@ -187,7 +187,7 @@ const Account = () => {
                 </p>
               </div>
               <Button variant="outline" size="sm" onClick={() => navigate("/subscription")}>
-                View Plans
+                View plans
               </Button>
             </div>
           </CardContent>

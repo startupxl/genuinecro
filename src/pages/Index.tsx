@@ -67,7 +67,7 @@ const Index = () => {
     goal?: ConversionGoal
   ) => {
     if (usage.requiresAuth) {
-      setAuthMessage("You've used your free scan. Create an account to keep going!");
+      setAuthMessage("That was your free audit. Create a free account to keep going.");
       setShowAuth(true);
       return;
     }
@@ -88,7 +88,7 @@ const Index = () => {
 
     try {
       if (device === "both") {
-        setProgress("Analyzing desktop & mobile experiences…");
+        setProgress("Reading the desktop and mobile versions…");
         const [desktopRaw, mobileRaw] = await Promise.all([
           analyzeUrl(formatted, type, "desktop"),
           analyzeUrl(formatted, type, "mobile"),
@@ -99,21 +99,20 @@ const Index = () => {
         if (user) recordedResultRef.current = desktopData;
         await trackAnalysis(formatted, type, "desktop", desktopData.conversionScore ?? desktopData.benchmark.overallScore, extractCategoryScores(desktopData.benchmark), undefined, goal);
         if (user) await createActionItems(user.uid, formatted, type, desktopData.frictionPoints);
-        toast.success(`Found ${desktopData.frictionPoints.length} desktop + ${mobileData.frictionPoints.length} mobile friction points`);
+        toast.success(`${desktopData.frictionPoints.length} issues on desktop, ${mobileData.frictionPoints.length} on mobile`);
       } else {
-        setProgress(`Analyzing ${device} experience…`);
-        setProgress(`Analyzing ${device} view for conversion friction…`);
+        setProgress(`Reading the ${device} version of the page…`);
         const data = applyGoalWeighting(await analyzeUrl(formatted, type, device), goal);
         setResult(data);
         if (user) recordedResultRef.current = data;
         await trackAnalysis(formatted, type, device, data.conversionScore ?? data.benchmark.overallScore, extractCategoryScores(data.benchmark), undefined, goal);
         if (user) await createActionItems(user.uid, formatted, type, data.frictionPoints);
-        toast.success(`Found ${data.frictionPoints.length} friction points (${device})`);
+        toast.success(`${data.frictionPoints.length} issues found on ${device}`);
       }
     } catch (err) {
       console.error("Analysis failed:", err);
-      toast.error("Analysis failed", {
-        description: err instanceof Error ? err.message : "Please try again.",
+      toast.error("Couldn’t analyze that page", {
+        description: err instanceof Error ? err.message : "Check the link and try again.",
       });
     } finally {
       await completeScanJob(jobId);
@@ -141,7 +140,7 @@ const Index = () => {
       return (
         <AuthPage
           onBack={goHome}
-          message="Your results are ready — sign in to view them."
+          message="Your results are ready. Create a free account to see them."
           initialMode="signup"
         />
       );
@@ -161,7 +160,7 @@ const Index = () => {
       return (
         <AuthPage
           onBack={goHome}
-          message="Your results are ready — sign in to view them."
+          message="Your results are ready. Create a free account to see them."
           initialMode="signup"
         />
       );
@@ -179,7 +178,7 @@ const Index = () => {
     return (
       <div className="flex min-h-svh items-center justify-center bg-background">
         <div className="text-center">
-          <h2 className="text-sm font-medium text-foreground mb-2">Analyzing…</h2>
+          <h2 className="text-sm font-medium text-foreground mb-2">Marking up your page…</h2>
           <div className="w-48 h-1 bg-secondary rounded-full overflow-hidden">
             <div
               className="h-full bg-primary rounded-full animate-pulse"

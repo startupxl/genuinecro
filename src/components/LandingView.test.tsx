@@ -124,7 +124,7 @@ describe("LandingView", () => {
     );
 
     expect(screen.getAllByText("GenuineCRO")).toHaveLength(1);
-    expect(screen.getByRole("heading", { name: "Conversion Friction Checker" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "What’s stopping your visitors?" })).toBeInTheDocument();
   });
 
   it("does not make unverified claims like a specific scan duration", () => {
@@ -146,7 +146,7 @@ describe("LandingView", () => {
       );
 
       // Homepage's default suggested goal is Subscription / Signup.
-      expect(screen.getByText("Subscription / Signup")).toBeInTheDocument();
+      expect(screen.getByText("Sign-up or subscription")).toBeInTheDocument();
       expect(screen.getByText("Suggested")).toBeInTheDocument();
     });
 
@@ -178,7 +178,7 @@ describe("LandingView", () => {
       const goalSelects = screen.getAllByRole("combobox");
       fireEvent.change(goalSelects[goalSelects.length - 1], { target: { value: "lead_form" } });
 
-      expect(screen.getByText("Lead Form Submission")).toBeInTheDocument();
+      expect(screen.getByText("Lead form submission")).toBeInTheDocument();
       expect(screen.getByText("Manual")).toBeInTheDocument();
 
       fireEvent.change(screen.getByPlaceholderText("https://example.com"), { target: { value: "https://example.com" } });

@@ -57,7 +57,7 @@ const Monitoring = () => {
     return (
       <AppShell>
         <div className="p-6">
-          <p className="text-muted-foreground">Please sign in to view monitoring.</p>
+          <p className="text-muted-foreground">Sign in to see monitoring.</p>
         </div>
       </AppShell>
     );
@@ -186,7 +186,7 @@ const Monitoring = () => {
                     <button
                       onClick={() => handleCheckNow(site)}
                       disabled={checkingDomain === site.domain}
-                      className="flex items-center gap-1.5 h-8 px-3 rounded-md bg-primary text-primary-foreground text-xs font-medium hover:bg-primary/90 transition-colors disabled:opacity-50 flex-shrink-0"
+                      className="flex items-center gap-1.5 h-8 px-3 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary-hover transition-colors active:translate-y-px disabled:opacity-50 flex-shrink-0"
                     >
                       <RefreshCw className={`h-3 w-3 ${checkingDomain === site.domain ? "animate-spin" : ""}`} />
                       {checkingDomain === site.domain ? "Checking…" : "Check now"}
@@ -219,7 +219,7 @@ const Monitoring = () => {
         <div>
           <div className="flex items-center gap-2 mb-3">
             <Activity className="h-4 w-4 text-primary" />
-            <h2 className="text-sm font-semibold text-foreground">Alert History</h2>
+            <h2 className="text-sm font-semibold text-foreground">Alert history</h2>
           </div>
           {alerts.length === 0 ? (
             <p className="text-sm text-muted-foreground">No alerts yet.</p>

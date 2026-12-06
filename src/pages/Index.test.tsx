@@ -43,7 +43,7 @@ vi.mock("@/components/LandingView", () => ({
     <div>
       <div data-testid="initial-url">{initialUrl ?? ""}</div>
       <button onClick={() => onAnalyze("example.com", "homepage", "desktop")}>Analyze</button>
-      <button onClick={() => onAnalyze("example.com", "homepage", "both")}>Analyze Both</button>
+      <button onClick={() => onAnalyze("example.com", "homepage", "both")}>Analyze both</button>
     </div>
   ),
 }));
@@ -218,7 +218,7 @@ describe("Index — login-gated results", () => {
       </MemoryRouter>
     );
 
-    fireEvent.click(screen.getByText("Analyze Both"));
+    fireEvent.click(screen.getByText("Analyze both"));
 
     await waitFor(() => {
       expect(screen.getByTestId("comparison-view")).toBeInTheDocument();
@@ -237,7 +237,7 @@ describe("Index — login-gated results", () => {
       </MemoryRouter>
     );
 
-    fireEvent.click(screen.getByText("Analyze Both"));
+    fireEvent.click(screen.getByText("Analyze both"));
 
     await waitFor(() => {
       expect(screen.getByTestId("auth-page")).toBeInTheDocument();

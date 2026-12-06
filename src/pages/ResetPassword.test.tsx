@@ -36,7 +36,7 @@ describe("ResetPassword", () => {
     fireEvent.change(screen.getByPlaceholderText("New password"), {
       target: { value: "newpassword123" },
     });
-    fireEvent.click(screen.getByText("Update Password"));
+    fireEvent.click(screen.getByText("Update password"));
 
     await waitFor(() => {
       expect(confirmPasswordResetMock).toHaveBeenCalledWith({}, "test-code-123", "newpassword123");
@@ -49,7 +49,7 @@ describe("ResetPassword", () => {
     fireEvent.change(screen.getByPlaceholderText("New password"), {
       target: { value: "newpassword123" },
     });
-    fireEvent.click(screen.getByText("Update Password"));
+    fireEvent.click(screen.getByText("Update password"));
 
     await waitFor(() => {
       expect(confirmPasswordResetMock).not.toHaveBeenCalled();

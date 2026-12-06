@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import PublicToolLayout from "@/components/PublicToolLayout";
 import { getSharedReport, type SharedReport as SharedReportData } from "@/lib/firebase/sharedReports";
-import { categoryLabels } from "@/lib/mockData";
+import { categoryLabels, analysisTypeLabels, type AnalysisType } from "@/lib/mockData";
 
 const severityLabels: Record<string, string> = { high: "Critical", med: "Warning", low: "Info" };
 const severityClass: Record<string, string> = {
@@ -27,7 +27,7 @@ const SharedReport = () => {
 
   if (share === undefined) {
     return (
-      <PublicToolLayout title="Shared Report" description="Loading report…">
+      <PublicToolLayout title="Shared report" description="Loading report…">
         <p className="text-sm text-muted-foreground">Loading…</p>
       </PublicToolLayout>
     );
@@ -35,7 +35,7 @@ const SharedReport = () => {
 
   if (share === null) {
     return (
-      <PublicToolLayout title="Shared Report" description="This report is no longer available.">
+      <PublicToolLayout title="Shared report" description="This report is no longer available.">
         <p className="text-sm text-muted-foreground">
           This share link may have been revoked, or never existed.
         </p>
@@ -47,7 +47,7 @@ const SharedReport = () => {
 
   return (
     <PublicToolLayout
-      title="Conversion Audit Report"
+      title="Conversion audit report"
       description="A read-only, shared conversion friction report from GenuineCRO."
     >
       <div className="bg-surface border border-border rounded-lg p-4 mb-6">
@@ -58,7 +58,7 @@ const SharedReport = () => {
           </span>
         </div>
         <p className="text-sm text-foreground">{reportData.url}</p>
-        <p className="text-xs text-muted-foreground capitalize">{reportData.analysisType} · {reportData.device}</p>
+        <p className="text-xs text-muted-foreground">{analysisTypeLabels[reportData.analysisType as AnalysisType] ?? reportData.analysisType}, {reportData.device}</p>
       </div>
 
       <div className="space-y-3">

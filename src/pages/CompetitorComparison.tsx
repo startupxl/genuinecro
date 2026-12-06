@@ -75,24 +75,24 @@ const CompetitorComparison = () => {
 
         <div className="space-y-3 mb-6">
           <div>
-            <label className="text-xs text-muted-foreground block mb-1">Your page URL</label>
+            <label className="text-[13px] font-medium text-foreground block mb-1.5">Your page URL</label>
             <input
               type="text"
               value={yourUrl}
               onChange={(e) => setYourUrl(e.target.value)}
               placeholder="yoursite.com/page"
-              className="w-full h-10 px-3 rounded-md border border-border bg-surface text-sm text-foreground"
+              className="field w-full"
               disabled={isRunning}
             />
           </div>
           <div>
-            <label className="text-xs text-muted-foreground block mb-1">Competitor's page URL</label>
+            <label className="text-[13px] font-medium text-foreground block mb-1.5">Competitor's page URL</label>
             <input
               type="text"
               value={competitorUrl}
               onChange={(e) => setCompetitorUrl(e.target.value)}
               placeholder="competitor.com/page"
-              className="w-full h-10 px-3 rounded-md border border-border bg-surface text-sm text-foreground"
+              className="field w-full"
               disabled={isRunning}
             />
           </div>
@@ -119,7 +119,7 @@ const CompetitorComparison = () => {
           <button
             onClick={handleCompare}
             disabled={isRunning || !yourUrl.trim() || !competitorUrl.trim()}
-            className="flex items-center gap-1.5 h-10 px-4 rounded-md bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors disabled:opacity-50"
+            className="flex items-center gap-1.5 h-10 px-4 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary-hover transition-colors active:translate-y-px disabled:opacity-50"
           >
             {isRunning ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Swords className="h-4 w-4" />}
             {isRunning ? "Comparing…" : "Compare"}

@@ -42,7 +42,7 @@ const ScanDetail = () => {
     return (
       <AppShell>
         <div className="p-6">
-          <p className="text-muted-foreground">Please sign in to view scan detail.</p>
+          <p className="text-muted-foreground">Sign in to see this audit.</p>
         </div>
       </AppShell>
     );

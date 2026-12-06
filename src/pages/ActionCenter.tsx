@@ -11,8 +11,8 @@ const severityBorderClass: Record<string, string> = {
 };
 
 const statusOptions: { value: ActionItem["status"]; label: string }[] = [
-  { value: "open", label: "To Do" },
-  { value: "in_progress", label: "In Progress" },
+  { value: "open", label: "To do" },
+  { value: "in_progress", label: "In progress" },
   { value: "resolved", label: "Done" },
 ];
 
@@ -45,7 +45,7 @@ const ActionCenter = () => {
     return (
       <AppShell>
         <div className="p-6">
-          <p className="text-muted-foreground">Please sign in to view your action center.</p>
+          <p className="text-muted-foreground">Sign in to see your action center.</p>
         </div>
       </AppShell>
     );

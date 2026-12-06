@@ -34,7 +34,7 @@ const AuthPage = ({ onBack, message, initialMode = "login" }: AuthPageProps) => 
     setLoading(true);
     try {
       await signInWithEmailAndPassword(auth, email, password);
-      toast.success("Welcome back!");
+      toast.success("Signed in");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Sign in failed");
     }
@@ -48,7 +48,7 @@ const AuthPage = ({ onBack, message, initialMode = "login" }: AuthPageProps) => 
       const credential = await createUserWithEmailAndPassword(auth, email, password);
       await updateProfile(credential.user, { displayName: name });
       await sendEmailVerification(credential.user);
-      toast.success("Account created! Check your email to verify your address.");
+      toast.success("Account created. Check your inbox to confirm your email.");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Sign up failed");
     }
@@ -73,7 +73,7 @@ const AuthPage = ({ onBack, message, initialMode = "login" }: AuthPageProps) => 
         url: `${window.location.origin}/reset-password`,
         handleCodeInApp: true,
       });
-      toast.success("Password reset link sent to your email.");
+      toast.success("Check your inbox for a link to reset your password.");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Failed to send reset link");
     }
@@ -117,16 +117,16 @@ const AuthPage = ({ onBack, message, initialMode = "login" }: AuthPageProps) => 
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@company.com"
-                  className="w-full h-10 pl-10 pr-3 rounded-md bg-surface border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/20"
+                  className="field w-full pl-10"
                   required
                 />
               </div>
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full h-10 rounded-md bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors disabled:opacity-50"
+                className="w-full h-10 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary-hover transition-colors active:translate-y-px disabled:opacity-50"
               >
-                {loading ? "Sending…" : "Send Reset Link"}
+                {loading ? "Sending…" : "Send reset link"}
               </button>
               <button
                 type="button"
@@ -146,7 +146,7 @@ const AuthPage = ({ onBack, message, initialMode = "login" }: AuthPageProps) => 
             <button
               onClick={handleGoogleLogin}
               disabled={loading}
-              className="w-full h-10 rounded-md border border-border bg-surface text-sm font-medium text-foreground hover:bg-secondary transition-colors flex items-center justify-center gap-2 mb-4 disabled:opacity-50"
+              className="w-full h-10 rounded-lg border-[1.5px] border-input bg-surface bg-surface text-sm font-medium text-foreground hover:border-foreground transition-colors flex items-center justify-center gap-2 mb-4 disabled:opacity-50"
             >
               <svg className="h-4 w-4" viewBox="0 0 24 24">
                 <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/>
@@ -175,7 +175,7 @@ const AuthPage = ({ onBack, message, initialMode = "login" }: AuthPageProps) => 
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Full name"
-                    className="w-full h-10 pl-10 pr-3 rounded-md bg-surface border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/20"
+                    className="field w-full pl-10"
                     required
                   />
                 </div>
@@ -187,7 +187,7 @@ const AuthPage = ({ onBack, message, initialMode = "login" }: AuthPageProps) => 
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@company.com"
-                  className="w-full h-10 pl-10 pr-3 rounded-md bg-surface border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/20"
+                  className="field w-full pl-10"
                   required
                 />
               </div>
@@ -198,7 +198,7 @@ const AuthPage = ({ onBack, message, initialMode = "login" }: AuthPageProps) => 
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Password"
-                  className="w-full h-10 pl-10 pr-3 rounded-md bg-surface border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/20"
+                  className="field w-full pl-10"
                   required
                   minLength={6}
                 />
@@ -217,7 +217,7 @@ const AuthPage = ({ onBack, message, initialMode = "login" }: AuthPageProps) => 
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full h-10 rounded-md bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors disabled:opacity-50"
+                className="w-full h-10 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary-hover transition-colors active:translate-y-px disabled:opacity-50"
               >
                 {loading ? "Please wait…" : mode === "login" ? "Sign in" : "Create account"}
               </button>
@@ -251,7 +251,7 @@ const AuthPage = ({ onBack, message, initialMode = "login" }: AuthPageProps) => 
       >
         <div className="max-w-md w-full relative">
           <p className="text-3xl font-medium text-primary-foreground font-display mb-8 leading-snug">
-            See exactly where visitors drop off — and what it's costing you.
+            See what’s putting visitors off, and what each fix is worth.
           </p>
 
           <div className="relative">

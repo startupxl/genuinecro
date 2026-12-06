@@ -34,7 +34,7 @@ describe("getCategoryTab", () => {
   });
 
   it("maps trust-credibility to its own standalone tab", () => {
-    expect(getCategoryTab("trust-credibility")).toBe("Trust & Credibility");
+    expect(getCategoryTab("trust-credibility")).toBe("Trust");
   });
 
   it("falls back to the Conversion tab for an unrecognized category", () => {

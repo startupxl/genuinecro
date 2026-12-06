@@ -22,7 +22,7 @@ const AuditsTable = ({ data, onSelect, onRescan }: AuditsTableProps) => {
           <th className="font-medium pb-2 pr-3">URL</th>
           <th className="font-medium pb-2 pr-3">Score</th>
           <th className="font-medium pb-2 pr-3">Issues</th>
-          <th className="font-medium pb-2 pr-3">Last Scanned</th>
+          <th className="font-medium pb-2 pr-3">Last scanned</th>
           <th className="font-medium pb-2" />
         </tr>
       </thead>

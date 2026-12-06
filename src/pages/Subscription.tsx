@@ -44,12 +44,12 @@ const plans: PlanDef[] = [
     price: "$0",
     period: "/mo",
     bestFor: "Trying GenuineCRO before committing",
-    description: "Core conversion audit, no card required",
+    description: "Try the full audit on a few pages. No card needed.",
     audits: "3 page audits total",
     includes: [
-      { text: "Web conversion friction analysis", included: true },
-      { text: "Trust signal analysis", included: true },
-      { text: "CTA clarity scoring", included: true },
+      { text: "Desktop page audits", included: true },
+      { text: "Trust and clarity checks", included: true },
+      { text: "Call-to-action scoring", included: true },
     ],
     extras: [
       { text: "Report exports", included: false },
@@ -64,20 +64,20 @@ const plans: PlanDef[] = [
     price: "$199",
     period: "/mo",
     bestFor: "Individual CRO practitioners running structured programs",
-    description: "The full analysis suite for a single user",
+    description: "Everything, for one person working on their own sites",
     audits: "250 page audits / month",
     includes: [
-      { text: "Web + Mobile + Comparison analysis", included: true },
+      { text: "Desktop, mobile and side-by-side audits", included: true },
       { text: "Multi-step funnel diagnostics", included: true },
-      { text: "CRO recommendations & experiment ideas", included: true },
-      { text: "Test Copy Variant Generator", included: true },
+      { text: "Fix recommendations and test ideas", included: true },
+      { text: "Copy variants to test", included: true },
       { text: "Experiment workbench", included: true },
     ],
     extras: [
       { text: "Exportable reports", included: true },
     ],
     highlighted: true,
-    badge: "Most Popular",
+    badge: "Most popular",
     cta: "subscribe",
   },
   {
@@ -86,7 +86,7 @@ const plans: PlanDef[] = [
     price: "$399",
     period: "/mo",
     bestFor: "Agencies managing multiple clients",
-    description: "Scales with how many clients you manage",
+    description: "For agencies auditing client sites",
     audits: "800 page audits / month",
     includes: [
       { text: "Everything in Pro", included: true },
@@ -106,12 +106,12 @@ const plans: PlanDef[] = [
     price: "Custom",
     period: "",
     bestFor: "Large agencies and platforms managing many client accounts",
-    description: "Volume pricing that scales down per account",
+    description: "Volume pricing for many accounts",
     audits: "Custom audit volume",
     includes: [
       { text: "Everything in Agency", included: true },
       { text: "Volume discounts at 10 / 100 / 1,000+ accounts", included: true },
-      { text: "Dedicated onboarding & support", included: true },
+      { text: "Dedicated onboarding and support", included: true },
     ],
     extras: [],
     highlighted: false,
@@ -152,14 +152,14 @@ const Subscription = () => {
   const handleSubscribe = (planKey: string, planName: string) => {
     const paypalPlanId = PAYPAL_PLAN_IDS[planKey];
     if (!paypalPlanId || paypalPlanId.startsWith("PAYPAL_")) {
-      toast.error("PayPal Plan ID not configured yet. Please set up your PayPal plans.");
+      toast.error("Checkout for this plan isn’t set up yet. Contact us to upgrade.");
       return;
     }
     subscribe(paypalPlanId, planName.toLowerCase());
   };
 
   const getButtonLabel = (planName: string) => {
-    if (currentPlan.toLowerCase() === planName.toLowerCase()) return "Current Plan";
+    if (currentPlan.toLowerCase() === planName.toLowerCase()) return "Current plan";
     return `Get ${planName}`;
   };
 
@@ -172,7 +172,7 @@ const Subscription = () => {
         {/* Usage overview */}
         <Card>
           <CardHeader>
-            <CardTitle className="text-lg">Your Usage</CardTitle>
+            <CardTitle className="text-lg">Your usage</CardTitle>
             <CardDescription>
               {user ? `Signed in as ${user.email}` : "Sign in to unlock more audits"}
             </CardDescription>
@@ -186,10 +186,10 @@ const Subscription = () => {
             </div>
             <Progress value={usagePercent} className="h-2" />
             <div className="flex items-center gap-2 flex-wrap">
-              <Badge variant="outline" className="text-xs">{currentPlan} Plan</Badge>
+              <Badge variant="outline" className="text-xs">{currentPlan} plan</Badge>
               {usage.canAnalyze ? (
                 <span className="text-xs text-muted-foreground">
-                  {usage.limit - usage.used} audits remaining
+                  {usage.limit - usage.used} {usage.limit - usage.used === 1 ? "audit" : "audits"} left
                 </span>
               ) : (
                 <span className="text-xs text-destructive">
@@ -217,7 +217,7 @@ const Subscription = () => {
             Start free. Scale up as your team and clients grow.
           </h2>
           <p className="text-sm text-muted-foreground max-w-lg mx-auto">
-            Only pay for how much you use — and how you share it. Payments processed securely via PayPal.
+            You pay for how many pages you audit and how many sites you manage. Payments go through PayPal.
           </p>
         </div>
 
@@ -294,11 +294,11 @@ const Subscription = () => {
 
                 {plan.cta === "contact" ? (
                   <Button className="w-full" variant="outline" onClick={() => navigate("/contact")}>
-                    Contact Sales
+                    Contact sales
                   </Button>
                 ) : plan.cta === "default" ? (
                   <Button className="w-full" variant="outline" disabled>
-                    {isCurrentPlan(plan.name) ? "Current Plan" : "Default Plan"}
+                    {isCurrentPlan(plan.name) ? "Current plan" : "Default plan"}
                   </Button>
                 ) : (
                   <>

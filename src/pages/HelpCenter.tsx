@@ -17,7 +17,7 @@ interface FaqCategory {
 
 const faqData: FaqCategory[] = [
   {
-    label: "Getting Started",
+    label: "Getting started",
     icon: HelpCircle,
     items: [
       {
@@ -39,7 +39,7 @@ const faqData: FaqCategory[] = [
     ],
   },
   {
-    label: "Analysis & Scoring",
+    label: "Analysis and scoring",
     icon: BarChart3,
     items: [
       {
@@ -61,7 +61,7 @@ const faqData: FaqCategory[] = [
     ],
   },
   {
-    label: "Account & Billing",
+    label: "Account and billing",
     icon: CreditCard,
     items: [
       {
@@ -79,7 +79,7 @@ const faqData: FaqCategory[] = [
     ],
   },
   {
-    label: "Privacy & Security",
+    label: "Privacy and security",
     icon: Shield,
     items: [
       {
@@ -97,7 +97,7 @@ const faqData: FaqCategory[] = [
     ],
   },
   {
-    label: "Features & Tips",
+    label: "Features and tips",
     icon: Zap,
     items: [
       {
@@ -144,7 +144,7 @@ const HelpCenter = () => {
     <AppShell>
       <div className="max-w-3xl mx-auto w-full px-4 py-8 space-y-6">
         <div>
-          <h1 className="text-[1.75rem] leading-tight font-medium text-foreground font-display">Help Center</h1>
+          <h1 className="text-[1.75rem] leading-tight font-medium text-foreground font-display">Help center</h1>
           <p className="text-sm text-muted-foreground mt-1">
             Find answers to common questions about GenuineCRO
           </p>

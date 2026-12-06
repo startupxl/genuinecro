@@ -165,9 +165,9 @@ const ComparisonView = ({ desktopResult, mobileResult, onBack, onGoHome }: Compa
         <select
           value={categoryFilter}
           onChange={(e) => setCategoryFilter(e.target.value as FrictionCategory | "all")}
-          className="h-7 text-xs bg-secondary text-secondary-foreground rounded-md px-2 border-none outline-none cursor-pointer min-w-0"
+          className="chip-select min-w-0"
         >
-          <option value="all">All Categories</option>
+          <option value="all">All categories</option>
           {categories.map((cat) => (
             <option key={cat} value={cat}>{categoryLabels[cat]}</option>
           ))}
@@ -176,7 +176,7 @@ const ComparisonView = ({ desktopResult, mobileResult, onBack, onGoHome }: Compa
         <select
           value={severityFilter}
           onChange={(e) => setSeverityFilter(e.target.value as FrictionSeverity | "all")}
-          className="h-7 text-xs bg-secondary text-secondary-foreground rounded-md px-2 border-none outline-none cursor-pointer min-w-0"
+          className="chip-select min-w-0"
         >
           <option value="all">All severities</option>
           <option value="high">Critical</option>
@@ -200,7 +200,7 @@ const ComparisonView = ({ desktopResult, mobileResult, onBack, onGoHome }: Compa
         <select
           value={sortBy}
           onChange={(e) => setSortBy(e.target.value as SortOption)}
-          className="h-7 text-xs bg-secondary text-secondary-foreground rounded-md px-2 border-none outline-none cursor-pointer min-w-0"
+          className="chip-select min-w-0"
         >
           {(Object.entries(sortLabels) as [SortOption, string][]).map(([k, v]) => (
             <option key={k} value={k}>{v}</option>

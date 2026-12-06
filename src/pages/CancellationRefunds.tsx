@@ -5,7 +5,7 @@ const CancellationRefunds = () => {
   return (
     <AppShell>
       <div className="max-w-3xl mx-auto w-full px-4 py-8 space-y-6">
-        <h1 className="text-[1.75rem] leading-tight font-medium text-foreground font-display">Cancellation & Refunds</h1>
+        <h1 className="text-[1.75rem] leading-tight font-medium text-foreground font-display">Cancellations and refunds</h1>
         <p className="text-xs text-muted-foreground">Last updated: March 22, 2026</p>
 
         <div className="space-y-4">

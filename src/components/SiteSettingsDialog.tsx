@@ -6,7 +6,7 @@ import { saveSiteSettings, type SiteSettings, type SiteType } from "@/lib/fireba
 const SITE_TYPE_OPTIONS: { value: SiteType; label: string }[] = [
   { value: "ecommerce", label: "E-commerce" },
   { value: "saas", label: "SaaS / Subscription" },
-  { value: "lead-gen", label: "Lead Generation" },
+  { value: "lead-gen", label: "Lead generation" },
   { value: "content", label: "Content / Media" },
   { value: "marketplace", label: "Marketplace" },
   { value: "other", label: "Other" },
@@ -65,14 +65,14 @@ const SiteSettingsDialog = ({ open, onOpenChange, domain, initialSettings, onSav
         </DialogHeader>
         <div className="space-y-4">
           <div>
-            <label htmlFor="site-type" className="text-xs text-muted-foreground block mb-1">
+            <label htmlFor="site-type" className="text-[13px] font-medium text-foreground block mb-1.5">
               Site type
             </label>
             <select
               id="site-type"
               value={siteType}
               onChange={(e) => setSiteType(e.target.value as SiteType | "")}
-              className="w-full h-9 text-sm bg-secondary rounded-md px-3 border-none outline-none"
+              className="field w-full"
             >
               <option value="">Select a site type…</option>
               {SITE_TYPE_OPTIONS.map((opt) => (
@@ -91,7 +91,7 @@ const SiteSettingsDialog = ({ open, onOpenChange, domain, initialSettings, onSav
             </p>
           </div>
           <div>
-            <label htmlFor="monthly-traffic" className="text-xs text-muted-foreground block mb-1">
+            <label htmlFor="monthly-traffic" className="text-[13px] font-medium text-foreground block mb-1.5">
               Monthly traffic (visits)
             </label>
             <input
@@ -99,12 +99,12 @@ const SiteSettingsDialog = ({ open, onOpenChange, domain, initialSettings, onSav
               type="number"
               value={monthlyTraffic}
               onChange={(e) => setMonthlyTraffic(e.target.value)}
-              className="w-full h-9 text-sm bg-secondary rounded-md px-3 border-none outline-none"
+              className="field w-full"
               placeholder="e.g. 50000"
             />
           </div>
           <div>
-            <label htmlFor="average-order-value" className="text-xs text-muted-foreground block mb-1">
+            <label htmlFor="average-order-value" className="text-[13px] font-medium text-foreground block mb-1.5">
               Average order value ($)
             </label>
             <input
@@ -112,12 +112,12 @@ const SiteSettingsDialog = ({ open, onOpenChange, domain, initialSettings, onSav
               type="number"
               value={averageOrderValue}
               onChange={(e) => setAverageOrderValue(e.target.value)}
-              className="w-full h-9 text-sm bg-secondary rounded-md px-3 border-none outline-none"
+              className="field w-full"
               placeholder="e.g. 80"
             />
           </div>
           <div>
-            <label htmlFor="baseline-conversion-rate" className="text-xs text-muted-foreground block mb-1">
+            <label htmlFor="baseline-conversion-rate" className="text-[13px] font-medium text-foreground block mb-1.5">
               Baseline conversion rate (%)
             </label>
             <input
@@ -125,7 +125,7 @@ const SiteSettingsDialog = ({ open, onOpenChange, domain, initialSettings, onSav
               type="number"
               value={baselineConversionRate}
               onChange={(e) => setBaselineConversionRate(e.target.value)}
-              className="w-full h-9 text-sm bg-secondary rounded-md px-3 border-none outline-none"
+              className="field w-full"
               placeholder="e.g. 2.5"
             />
           </div>

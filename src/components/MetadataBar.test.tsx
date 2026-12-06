@@ -13,7 +13,7 @@ const baseProps = {
 describe("MetadataBar — conversion goal", () => {
   it("shows the conversion goal label when provided", () => {
     render(<MetadataBar {...baseProps} conversionGoal={{ type: "lead_form", isMacro: false }} />);
-    expect(screen.getByText("Lead Form Submission")).toBeInTheDocument();
+    expect(screen.getByText("Lead form submission")).toBeInTheDocument();
   });
 
   it("shows the custom label for a custom goal", () => {
@@ -28,7 +28,7 @@ describe("MetadataBar — conversion goal", () => {
 
   it("omits the goal chip when no goal is present (older records)", () => {
     render(<MetadataBar {...baseProps} />);
-    expect(screen.queryByText("Lead Form Submission")).not.toBeInTheDocument();
+    expect(screen.queryByText("Lead form submission")).not.toBeInTheDocument();
   });
 });
 

@@ -1,4 +1,5 @@
 import type { PageBreakdownEntry } from "@/lib/dashboardMetrics";
+import { analysisTypeLabels, type AnalysisType } from "@/lib/mockData";
 
 interface PageBreakdownTableProps {
   data: PageBreakdownEntry[];
@@ -27,7 +28,7 @@ const PageBreakdownTable = ({ data }: PageBreakdownTableProps) => {
         {data.map((page) => (
           <tr key={page.url} className="border-t border-border">
             <td className="py-2 pr-3 text-foreground truncate max-w-xs">{page.url}</td>
-            <td className="py-2 pr-3 text-muted-foreground">{page.analysisType}</td>
+            <td className="py-2 pr-3 text-muted-foreground">{analysisTypeLabels[page.analysisType as AnalysisType] ?? page.analysisType}</td>
             <td className="py-2 pr-3 tabular-nums font-medium text-foreground">{page.score}</td>
             <td className="py-2 pr-3 text-muted-foreground">{page.issueCount}</td>
             <td className="py-2 text-muted-foreground">{formatDate(page.lastCrawled)}</td>

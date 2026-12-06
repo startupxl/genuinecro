@@ -24,14 +24,14 @@ export interface ConversionGoalOption {
 }
 
 export const CONVERSION_GOAL_OPTIONS: ConversionGoalOption[] = [
-  { type: "purchase", label: "Purchase / Transaction", isMacro: true },
-  { type: "subscription", label: "Subscription / Signup", isMacro: true },
-  { type: "demo_request", label: "Demo Request", isMacro: true },
-  { type: "trial_signup", label: "Trial Signup", isMacro: false },
-  { type: "lead_form", label: "Lead Form Submission", isMacro: false },
-  { type: "newsletter_signup", label: "Newsletter Signup", isMacro: false },
-  { type: "content_download", label: "Content Download", isMacro: false },
-  { type: "webinar_registration", label: "Webinar Registration", isMacro: false },
+  { type: "purchase", label: "Purchase", isMacro: true },
+  { type: "subscription", label: "Sign-up or subscription", isMacro: true },
+  { type: "demo_request", label: "Demo request", isMacro: true },
+  { type: "trial_signup", label: "Free trial sign-up", isMacro: false },
+  { type: "lead_form", label: "Lead form submission", isMacro: false },
+  { type: "newsletter_signup", label: "Newsletter sign-up", isMacro: false },
+  { type: "content_download", label: "Content download", isMacro: false },
+  { type: "webinar_registration", label: "Webinar registration", isMacro: false },
   { type: "custom", label: "Custom goal…", isMacro: false },
 ];
 
