@@ -1,4 +1,4 @@
-import { Zap, Rocket, ArrowRight } from "lucide-react";
+import { Zap } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -62,13 +62,11 @@ const UpgradeWall = ({ used, limit, isAnon, onSignIn }: UpgradeWallProps) => {
 
           {isAnon ? (
             <Button className="w-full" onClick={onSignIn}>
-              <Rocket className="h-4 w-4 mr-1" />
               {cta}
             </Button>
           ) : (
             <Button className="w-full" onClick={() => navigate("/subscription")}>
               {cta}
-              <ArrowRight className="h-4 w-4 ml-1" />
             </Button>
           )}
 

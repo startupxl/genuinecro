@@ -130,11 +130,11 @@ describe("buildCategoryBreakdown", () => {
 });
 
 describe("getSeverityBand", () => {
-  it("bands scores into Critical / Needs Work / Good / Excellent", () => {
+  it("bands scores into Critical / Needs work / Good / Excellent", () => {
     expect(getSeverityBand(0)).toBe("Critical");
     expect(getSeverityBand(49)).toBe("Critical");
-    expect(getSeverityBand(50)).toBe("Needs Work");
-    expect(getSeverityBand(69)).toBe("Needs Work");
+    expect(getSeverityBand(50)).toBe("Needs work");
+    expect(getSeverityBand(69)).toBe("Needs work");
     expect(getSeverityBand(70)).toBe("Good");
     expect(getSeverityBand(89)).toBe("Good");
     expect(getSeverityBand(90)).toBe("Excellent");
@@ -262,7 +262,7 @@ describe("buildHeroScoreSummary", () => {
     const summary = buildHeroScoreSummary(sites, analyses);
 
     expect(summary.overallScore).toBe(60);
-    expect(summary.band).toBe("Needs Work");
+    expect(summary.band).toBe("Needs work");
   });
 
   it("averages the trend delta only across sites that have one", () => {

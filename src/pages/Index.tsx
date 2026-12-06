@@ -186,7 +186,7 @@ const Index = () => {
               style={{ width: "60%", transition: "width 1s cubic-bezier(0.25, 0.1, 0.25, 1)" }}
             />
           </div>
-          <p className="text-xs text-muted-foreground mt-3 font-mono">{progress}</p>
+          <p className="text-xs text-muted-foreground mt-3">{progress}</p>
         </div>
       </div>
     );

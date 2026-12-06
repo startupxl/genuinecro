@@ -5,26 +5,33 @@ import { resolve } from "path";
 const css = readFileSync(resolve(__dirname, "./index.css"), "utf-8");
 
 describe("index.css design tokens", () => {
-  it("uses the GenuineCRO evidence-on-paper palette (shared with genuinecro.com)", () => {
-    expect(css).toContain("--background: 150 12% 97%;");
-    expect(css).toContain("--foreground: 160 30% 8%;");
-    expect(css).toContain("--primary: 160 59% 30%;");
-    expect(css).toContain("--muted-foreground: 152 6% 38%;");
-    expect(css).toContain("--border: 146 12% 89%;");
-    expect(css).toContain("--destructive: 9 61% 45%;");
+  it("uses the genuinecro.com palette: bottle green, porcelain, ink, pen red", () => {
+    expect(css).toContain("--background: 100 13% 95%;"); // porcelain #F3F5F2
+    expect(css).toContain("--foreground: 157 25% 10%;"); // ink #13201B
+    expect(css).toContain("--primary: 160 62% 14%;"); // bottle #0E3B2C
+    expect(css).toContain("--muted-foreground: 155 6% 40%;"); // #5F6B66
+    expect(css).toContain("--border: 140 9% 86%;"); // #D9DFDB
+    expect(css).toContain("--destructive: 9 75% 45%;"); // pen red #C8361C
   });
 
-  it("self-hosts Instrument Serif and Hanken Grotesk (no third-party font CDN)", () => {
+  it("self-hosts Newsreader and Schibsted Grotesk (no third-party font CDN, no retired faces)", () => {
     expect(css).not.toContain("fonts.googleapis.com");
-    expect(css).toMatch(/@font-face\s*{[^}]*font-family:\s*'Instrument Serif'/);
-    expect(css).toMatch(/@font-face\s*{[^}]*font-family:\s*'Hanken Grotesk'/);
+    expect(css).toMatch(/@font-face\s*{[^}]*font-family:\s*'Newsreader'/);
+    expect(css).toMatch(/@font-face\s*{[^}]*font-family:\s*'Schibsted Grotesk'/);
+    expect(css).not.toMatch(/Instrument Serif|Hanken Grotesk|Geist/);
   });
 
-  it("sets the body font-family to Hanken Grotesk", () => {
-    expect(css).toContain("font-family: 'Hanken Grotesk', -apple-system");
+  it("sets the body font-family to Schibsted Grotesk", () => {
+    expect(css).toContain("font-family: 'Schibsted Grotesk', -apple-system");
   });
 
-  it("defines a font-display utility using Instrument Serif", () => {
-    expect(css).toMatch(/\.font-display\s*{[^}]*font-family:\s*'Instrument Serif'/);
+  it("defines a font-display utility using Newsreader", () => {
+    expect(css).toMatch(/\.font-display\s*{[^}]*font-family:\s*'Newsreader'/);
+  });
+
+  it("keeps labels in sentence case (no forced uppercase or wide tracking)", () => {
+    const label = css.match(/\.text-label\s*{[^}]*}/)?.[0] ?? "";
+    expect(label).not.toBe("");
+    expect(label).not.toMatch(/uppercase|tracking-wide/);
   });
 });

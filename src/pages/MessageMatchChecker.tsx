@@ -56,7 +56,7 @@ const MessageMatchChecker = () => {
   return (
     <AppShell>
       <div className="p-6 max-w-3xl">
-        <h1 className="text-xl font-semibold text-foreground font-display mb-1">Message Match Checker</h1>
+        <h1 className="text-[1.75rem] leading-tight font-medium text-foreground font-display mb-1">Message match checker</h1>
         <p className="text-sm text-muted-foreground mb-6">
           Compare the ad, email, or social message that drove traffic against what the landing page actually says.
         </p>
@@ -100,8 +100,8 @@ const MessageMatchChecker = () => {
           <div className="space-y-4">
             <div className="bg-surface border border-border rounded-lg p-4 flex items-center justify-between">
               <div>
-                <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">Match Score</p>
-                <p className="text-2xl font-semibold text-foreground">{result.matchScore}/100</p>
+                <p className="text-label text-muted-foreground mb-1">Match score</p>
+                <p className="font-display text-[1.75rem] leading-none tabular-nums text-foreground">{result.matchScore}/100</p>
               </div>
               {VerdictIcon && verdict && (
                 <div className={`flex items-center gap-1.5 text-sm font-medium ${verdict.className}`}>
@@ -113,14 +113,14 @@ const MessageMatchChecker = () => {
 
             {result.pageHeadline && (
               <div className="bg-surface border border-border rounded-lg p-4">
-                <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">Page Headline</p>
+                <p className="text-label text-muted-foreground mb-1">Page headline</p>
                 <p className="text-sm text-foreground">{result.pageHeadline}</p>
               </div>
             )}
 
             {result.alignedElements.length > 0 && (
               <div className="bg-surface border border-border rounded-lg p-4">
-                <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-2">What Matches</p>
+                <p className="text-label text-muted-foreground mb-2">What matches</p>
                 <ul className="space-y-1.5">
                   {result.alignedElements.map((el, i) => (
                     <li key={i} className="text-sm text-foreground flex items-start gap-1.5">
@@ -133,7 +133,7 @@ const MessageMatchChecker = () => {
 
             {result.misalignedElements.length > 0 && (
               <div className="bg-surface border border-border rounded-lg p-4">
-                <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-2">What Doesn't Match</p>
+                <p className="text-label text-muted-foreground mb-2">What doesn't match</p>
                 <ul className="space-y-1.5">
                   {result.misalignedElements.map((el, i) => (
                     <li key={i} className="text-sm text-foreground flex items-start gap-1.5">
@@ -146,7 +146,7 @@ const MessageMatchChecker = () => {
 
             {result.recommendations.length > 0 && (
               <div className="bg-primary/[0.04] border border-primary/20 rounded-lg p-4">
-                <p className="text-[10px] uppercase tracking-wider text-primary mb-2">Recommendations</p>
+                <p className="text-label text-primary mb-2">Recommendations</p>
                 <ul className="space-y-1.5">
                   {result.recommendations.map((rec, i) => (
                     <li key={i} className="text-sm text-foreground">

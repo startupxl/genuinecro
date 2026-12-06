@@ -87,7 +87,7 @@ const Funnels = () => {
     return (
       <AppShell>
         <div className="p-6 max-w-3xl">
-          <h1 className="text-xl font-semibold text-foreground font-display mb-1">Funnels</h1>
+          <h1 className="text-[1.75rem] leading-tight font-medium text-foreground font-display mb-1">Funnels</h1>
           <div className="bg-secondary rounded-md p-4 flex items-start gap-3 max-w-md mt-6">
             <Lock className="h-4 w-4 text-muted-foreground flex-shrink-0 mt-0.5" />
             <div>
@@ -204,7 +204,7 @@ const Funnels = () => {
     <AppShell>
       <div className="p-6 max-w-3xl">
         <div className="flex items-center justify-between mb-1">
-          <h1 className="text-xl font-semibold text-foreground font-display">Funnels</h1>
+          <h1 className="text-[1.75rem] leading-tight font-medium text-foreground font-display">Funnels</h1>
           <button
             onClick={() => setShowBuilder((v) => !v)}
             className="flex items-center gap-1.5 h-9 px-4 rounded-md bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors"
@@ -346,7 +346,7 @@ const Funnels = () => {
                                   isWeakest ? "border-friction-high bg-friction-high/5" : "border-border bg-background"
                                 }`}
                               >
-                                <p className="text-[10px] uppercase tracking-wider text-muted-foreground truncate">{step.label}</p>
+                                <p className="text-label text-muted-foreground truncate">{step.label}</p>
                                 <p className="text-lg font-semibold text-foreground">
                                   {step.score}
                                   <span className="text-[10px] font-normal text-muted-foreground">/100</span>
@@ -376,12 +376,12 @@ const Funnels = () => {
                       {run.insights && (
                         <div className="space-y-3">
                           <div className="bg-primary/[0.04] border border-primary/20 rounded-lg p-3">
-                            <p className="text-[10px] uppercase tracking-wider text-primary mb-1">Funnel Verdict</p>
+                            <p className="text-label text-primary mb-1">Funnel verdict</p>
                             <p className="text-sm text-foreground">{run.insights.summary}</p>
                           </div>
                           {run.insights.transitionIssues.length > 0 && (
                             <div className="bg-background border border-border rounded-lg p-3">
-                              <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1.5">Step-to-Step Issues</p>
+                              <p className="text-label text-muted-foreground mb-1.5">Step-to-step issues</p>
                               <ul className="space-y-1">
                                 {run.insights.transitionIssues.map((issue, i) => (
                                   <li key={i} className="text-sm text-foreground">• {issue}</li>
@@ -391,7 +391,7 @@ const Funnels = () => {
                           )}
                           {run.insights.recommendations.length > 0 && (
                             <div className="bg-background border border-border rounded-lg p-3">
-                              <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1.5">Fixes by Revenue Impact</p>
+                              <p className="text-label text-muted-foreground mb-1.5">Fixes by revenue impact</p>
                               <ol className="space-y-1">
                                 {run.insights.recommendations.map((rec, i) => (
                                   <li key={i} className="text-sm text-foreground">{i + 1}. {rec}</li>

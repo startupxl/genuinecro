@@ -25,7 +25,7 @@ const SignificanceCalculator = () => {
 
   return (
     <PublicToolLayout
-      title="A/B Test Significance Calculator"
+      title="A/B test significance calculator"
       description="Paste your test results from any platform and find out whether the difference is real or just noise."
     >
       <div className="grid grid-cols-2 gap-4 max-w-md">
@@ -103,15 +103,15 @@ const SignificanceCalculator = () => {
           </div>
           <div className="grid grid-cols-3 gap-3">
             <div className="bg-surface border border-border rounded-lg p-3">
-              <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">Control rate</p>
+              <p className="text-label text-muted-foreground mb-1">Control rate</p>
               <p className="text-lg font-semibold text-foreground">{result.controlRate.toFixed(2)}%</p>
             </div>
             <div className="bg-surface border border-border rounded-lg p-3">
-              <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">Variant rate</p>
+              <p className="text-label text-muted-foreground mb-1">Variant rate</p>
               <p className="text-lg font-semibold text-foreground">{result.variantRate.toFixed(2)}%</p>
             </div>
             <div className="bg-surface border border-border rounded-lg p-3">
-              <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">Relative lift</p>
+              <p className="text-label text-muted-foreground mb-1">Relative lift</p>
               <p className={`text-lg font-semibold ${result.relativeLift >= 0 ? "text-primary" : "text-destructive"}`}>
                 {result.relativeLift >= 0 ? "+" : ""}
                 {result.relativeLift.toFixed(1)}%

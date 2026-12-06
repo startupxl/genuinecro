@@ -122,7 +122,7 @@ const AppAudit = () => {
     return (
       <AppShell>
         <div className="p-6 max-w-3xl">
-          <h1 className="text-xl font-semibold text-foreground font-display mb-1">App Audit</h1>
+          <h1 className="text-[1.75rem] leading-tight font-medium text-foreground font-display mb-1">App audit</h1>
           <div className="bg-secondary rounded-md p-4 flex items-start gap-3 max-w-md mt-6">
             <Lock className="h-4 w-4 text-muted-foreground flex-shrink-0 mt-0.5" />
             <div>
@@ -142,7 +142,7 @@ const AppAudit = () => {
   return (
     <AppShell>
       <div className="p-6 max-w-2xl">
-        <h1 className="text-xl font-semibold text-foreground font-display mb-1">App Audit</h1>
+        <h1 className="text-[1.75rem] leading-tight font-medium text-foreground font-display mb-1">App audit</h1>
         <p className="text-sm text-muted-foreground mb-6">
           Screenshot an authenticated in-app screen — onboarding, a dashboard, settings, anything behind login — and get a
           product-experience audit: onboarding friction, feature discoverability, navigation, empty states, upgrade clarity.

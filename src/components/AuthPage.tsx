@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Mail, Lock, User, ArrowLeft, MousePointerClick, Zap, Search, TrendingUp } from "lucide-react";
+import { Mail, Lock, User, ArrowLeft, Search, TrendingUp } from "lucide-react";
 import {
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
@@ -162,7 +162,7 @@ const AuthPage = ({ onBack, message, initialMode = "login" }: AuthPageProps) => 
                 <div className="w-full border-t border-border" />
               </div>
               <div className="relative flex justify-center">
-                <span className="bg-background px-3 text-[10px] text-muted-foreground uppercase tracking-wider">or</span>
+                <span className="bg-background px-3 text-[10px] text-muted-foreground">or</span>
               </div>
             </div>
 
@@ -219,7 +219,7 @@ const AuthPage = ({ onBack, message, initialMode = "login" }: AuthPageProps) => 
                 disabled={loading}
                 className="w-full h-10 rounded-md bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors disabled:opacity-50"
               >
-                {loading ? "Please wait…" : mode === "login" ? "Sign In" : "Create Account"}
+                {loading ? "Please wait…" : mode === "login" ? "Sign in" : "Create account"}
               </button>
             </form>
 
@@ -247,24 +247,16 @@ const AuthPage = ({ onBack, message, initialMode = "login" }: AuthPageProps) => 
 
       <div
         data-testid="auth-preview-panel"
-        className="hidden md:flex flex-1 items-center justify-center relative overflow-hidden bg-gradient-to-br from-primary via-primary to-[#062e26] p-10"
+        className="hidden md:flex flex-1 items-center justify-center relative overflow-hidden bg-primary p-10"
       >
-        <div
-          className="absolute inset-0 opacity-[0.06] pointer-events-none"
-          style={{ backgroundImage: "radial-gradient(circle, white 1px, transparent 1px)", backgroundSize: "24px 24px" }}
-        />
-        <div className="absolute -top-24 -right-16 h-72 w-72 rounded-full bg-white/10 blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-24 -left-16 h-64 w-64 rounded-full bg-black/10 blur-3xl pointer-events-none" />
-
         <div className="max-w-md w-full relative">
-          <p className="text-2xl font-semibold text-primary-foreground font-display mb-8 leading-snug">
+          <p className="text-3xl font-medium text-primary-foreground font-display mb-8 leading-snug">
             See exactly where visitors drop off — and what it's costing you.
           </p>
 
-          <div className="relative" style={{ perspective: "1200px" }}>
+          <div className="relative">
             <div
-              className="bg-surface rounded-xl shadow-2xl shadow-black/40 border border-white/10 overflow-hidden text-left"
-              style={{ transform: "rotateY(-3deg) rotateX(1.5deg)" }}
+              className="bg-surface rounded-xl shadow-2xl shadow-black/30 overflow-hidden text-left"
             >
               <div className="flex items-center gap-1.5 px-3 py-2 bg-secondary/60 border-b border-border">
                 <span className="h-2 w-2 rounded-full bg-friction-high/70" />
@@ -272,18 +264,18 @@ const AuthPage = ({ onBack, message, initialMode = "login" }: AuthPageProps) => 
                 <span className="h-2 w-2 rounded-full bg-friction-low/70" />
                 <span className="ml-2 flex items-center gap-1 text-[9px] text-muted-foreground bg-background rounded-full px-2 py-0.5">
                   <Lock className="h-2.5 w-2.5" />
-                  startupxl.com/pricing
+                  haldenhome.com
                 </span>
               </div>
 
               <div className="p-4">
                 <div className="flex items-center justify-between mb-3">
                   <div>
-                    <span className="text-[10px] uppercase tracking-wider text-muted-foreground">Conversion Score</span>
-                    <p className="text-[10px] text-muted-foreground/70 mt-0.5">startupxl.com · Homepage</p>
+                    <span className="text-label text-muted-foreground">Conversion score</span>
+                    <p className="text-[10px] text-muted-foreground/70 mt-0.5">haldenhome.com, homepage</p>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="text-2xl font-semibold text-foreground">
+                    <span className="font-display text-[1.75rem] leading-none tabular-nums text-foreground">
                       72<span className="text-xs font-normal text-muted-foreground">/100</span>
                     </span>
                     <span className="text-[9px] font-medium px-1.5 py-0.5 rounded-full bg-friction-med/10 text-friction-med">
@@ -323,24 +315,22 @@ const AuthPage = ({ onBack, message, initialMode = "login" }: AuthPageProps) => 
                 </div>
 
                 <div className="space-y-2">
-                  <div className="flex items-start gap-2 border-l-2 border-l-friction-high bg-background rounded p-2">
-                    <MousePointerClick className="h-3.5 w-3.5 text-friction-high mt-0.5 flex-shrink-0" />
+                  <div className="flex items-start gap-2.5 bg-background rounded-md p-2.5">
+                    <span className="fix-pin" style={{ width: 18, height: 18, fontSize: 10 }}>1</span>
                     <div>
-                      <span className="text-[9px] uppercase tracking-wider text-muted-foreground">CTA Effectiveness</span>
-                      <p className="text-xs font-medium text-foreground mt-0.5">Weak call-to-action</p>
-                      <span className="inline-block text-[9px] font-medium text-primary bg-primary/10 rounded-full px-1.5 py-0.5 mt-1">
-                        +15–30% potential lift
-                      </span>
+                      <p className="text-xs font-medium text-foreground">Weak call-to-action</p>
+                      <p className="text-[10px] text-muted-foreground mt-0.5">
+                        <span className="font-semibold text-primary tabular-nums">+15–30% potential lift</span>
+                      </p>
                     </div>
                   </div>
-                  <div className="flex items-start gap-2 border-l-2 border-l-friction-med bg-background rounded p-2">
-                    <Zap className="h-3.5 w-3.5 text-friction-med mt-0.5 flex-shrink-0" />
+                  <div className="flex items-start gap-2.5 bg-background rounded-md p-2.5">
+                    <span className="fix-pin" style={{ width: 18, height: 18, fontSize: 10 }}>2</span>
                     <div>
-                      <span className="text-[9px] uppercase tracking-wider text-muted-foreground">Performance</span>
-                      <p className="text-xs font-medium text-foreground mt-0.5">Slow page load</p>
-                      <span className="inline-block text-[9px] font-medium text-primary bg-primary/10 rounded-full px-1.5 py-0.5 mt-1">
-                        −12–20% bounce
-                      </span>
+                      <p className="text-xs font-medium text-foreground">Slow page load</p>
+                      <p className="text-[10px] text-muted-foreground mt-0.5">
+                        <span className="font-semibold text-primary tabular-nums">−12–20% bounce</span>
+                      </p>
                     </div>
                   </div>
                 </div>
@@ -348,7 +338,7 @@ const AuthPage = ({ onBack, message, initialMode = "login" }: AuthPageProps) => 
             </div>
 
             <div className="absolute -top-3 -right-3 bg-background border border-border rounded-lg shadow-lg px-3 py-2 text-left">
-              <p className="text-[9px] uppercase tracking-wider text-muted-foreground flex items-center gap-1">
+              <p className="text-label text-muted-foreground flex items-center gap-1">
                 <TrendingUp className="h-2.5 w-2.5" />
                 Trend
               </p>

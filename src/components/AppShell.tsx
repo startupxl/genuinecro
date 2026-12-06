@@ -75,7 +75,7 @@ const AppShell = ({ children, onLogoClick, onSignIn }: AppShellProps) => {
         </div>
       )}
 
-      <main className="flex-1 overflow-y-auto min-h-0 relative">{children}</main>
+      <main className="flex-1 overflow-y-auto min-h-0 relative pt-14 md:pt-0">{children}</main>
     </div>
   );
 };

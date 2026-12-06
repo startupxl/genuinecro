@@ -45,7 +45,7 @@ const TestBriefWriter = () => {
     return (
       <AppShell>
         <div className="p-6 max-w-3xl">
-          <h1 className="text-xl font-semibold text-foreground font-display mb-1">Test Brief Writer</h1>
+          <h1 className="text-[1.75rem] leading-tight font-medium text-foreground font-display mb-1">Test Brief Writer</h1>
           <div className="bg-secondary rounded-md p-4 flex items-start gap-3 max-w-md mt-6">
             <Lock className="h-4 w-4 text-muted-foreground flex-shrink-0 mt-0.5" />
             <div>
@@ -61,7 +61,7 @@ const TestBriefWriter = () => {
   return (
     <AppShell>
       <div className="p-6 max-w-3xl">
-        <h1 className="text-xl font-semibold text-foreground font-display mb-1">Test Brief Writer</h1>
+        <h1 className="text-[1.75rem] leading-tight font-medium text-foreground font-display mb-1">Test Brief Writer</h1>
         <p className="text-sm text-muted-foreground mb-6">
           Turn a hypothesis into a complete, ready-to-share test brief for stakeholder review.
         </p>
@@ -124,34 +124,34 @@ const TestBriefWriter = () => {
         {result && (
           <div className="space-y-4">
             <div className="bg-surface border border-border rounded-lg p-4">
-              <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">Problem Statement</p>
+              <p className="text-label text-muted-foreground mb-1">Problem statement</p>
               <p className="text-sm text-foreground">{result.problemStatement}</p>
             </div>
 
             <div className="bg-surface border border-border rounded-lg p-4">
-              <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">Hypothesis</p>
+              <p className="text-label text-muted-foreground mb-1">Hypothesis</p>
               <p className="text-sm text-foreground">{result.hypothesis}</p>
             </div>
 
             <div className="bg-surface border border-border rounded-lg p-4 flex flex-wrap gap-6">
               <div>
-                <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">Success Metric</p>
+                <p className="text-label text-muted-foreground mb-1">Success metric</p>
                 <p className="text-sm font-medium text-foreground">{result.successMetric}</p>
               </div>
               {result.secondaryMetrics.length > 0 && (
                 <div>
-                  <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">Secondary Metrics</p>
+                  <p className="text-label text-muted-foreground mb-1">Secondary metrics</p>
                   <p className="text-sm text-foreground">{result.secondaryMetrics.join(", ")}</p>
                 </div>
               )}
             </div>
 
             <div className="bg-surface border border-border rounded-lg p-4">
-              <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-2">Variants</p>
+              <p className="text-label text-muted-foreground mb-2">Variants</p>
               <div className="space-y-3">
                 {result.variants.map((variant) => (
                   <div key={variant.name} className="bg-background rounded-md p-3 border border-border/50">
-                    <p className="text-xs font-medium text-primary uppercase tracking-wider">{variant.name}</p>
+                    <p className="text-xs font-medium text-primary">{variant.name}</p>
                     <p className="text-sm text-foreground mt-1">{variant.description}</p>
                   </div>
                 ))}
@@ -160,18 +160,18 @@ const TestBriefWriter = () => {
 
             <div className="bg-surface border border-border rounded-lg p-4 flex flex-wrap gap-6">
               <div>
-                <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">Audience &amp; Split</p>
+                <p className="text-label text-muted-foreground mb-1">Audience &amp; split</p>
                 <p className="text-sm text-foreground">{result.audienceAndSplit}</p>
               </div>
               <div>
-                <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">Estimated Duration</p>
+                <p className="text-label text-muted-foreground mb-1">Estimated duration</p>
                 <p className="text-sm text-foreground">{result.estimatedDuration}</p>
               </div>
             </div>
 
             {result.risks.length > 0 && (
               <div className="bg-primary/[0.04] border border-primary/20 rounded-lg p-4">
-                <p className="text-[10px] uppercase tracking-wider text-primary mb-2">Risks</p>
+                <p className="text-label text-primary mb-2">Risks</p>
                 <ul className="space-y-1.5">
                   {result.risks.map((risk, i) => (
                     <li key={i} className="text-sm text-foreground">

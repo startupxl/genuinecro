@@ -44,12 +44,12 @@ export function buildCategoryBreakdown(items: ActionItem[], domain: string | nul
     .sort((a, b) => b.count - a.count);
 }
 
-export type SeverityBand = "Critical" | "Needs Work" | "Good" | "Excellent";
+export type SeverityBand = "Critical" | "Needs work" | "Good" | "Excellent";
 
 export function getSeverityBand(score: number): SeverityBand {
   if (score >= 90) return "Excellent";
   if (score >= 70) return "Good";
-  if (score >= 50) return "Needs Work";
+  if (score >= 50) return "Needs work";
   return "Critical";
 }
 

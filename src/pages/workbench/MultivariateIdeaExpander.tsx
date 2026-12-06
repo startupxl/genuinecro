@@ -43,7 +43,7 @@ const MultivariateIdeaExpander = () => {
     return (
       <AppShell>
         <div className="p-6 max-w-3xl">
-          <h1 className="text-xl font-semibold text-foreground font-display mb-1">Multivariate Idea Expander</h1>
+          <h1 className="text-[1.75rem] leading-tight font-medium text-foreground font-display mb-1">Multivariate Idea Expander</h1>
           <div className="bg-secondary rounded-md p-4 flex items-start gap-3 max-w-md mt-6">
             <Lock className="h-4 w-4 text-muted-foreground flex-shrink-0 mt-0.5" />
             <div>
@@ -59,7 +59,7 @@ const MultivariateIdeaExpander = () => {
   return (
     <AppShell>
       <div className="p-6 max-w-3xl">
-        <h1 className="text-xl font-semibold text-foreground font-display mb-1">Multivariate Idea Expander</h1>
+        <h1 className="text-[1.75rem] leading-tight font-medium text-foreground font-display mb-1">Multivariate Idea Expander</h1>
         <p className="text-sm text-muted-foreground mb-6">
           Turn a single testing idea into factors, levels, and concrete combinations worth testing together.
         </p>
@@ -111,7 +111,7 @@ const MultivariateIdeaExpander = () => {
         {result && (
           <div className="space-y-4">
             <div className="bg-surface border border-border rounded-lg p-4">
-              <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-2">Factors</p>
+              <p className="text-label text-muted-foreground mb-2">Factors</p>
               <div className="space-y-3">
                 {result.factors.map((factor) => (
                   <div key={factor.name}>
@@ -129,11 +129,11 @@ const MultivariateIdeaExpander = () => {
             </div>
 
             <div className="bg-surface border border-border rounded-lg p-4">
-              <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-2">Suggested Combinations</p>
+              <p className="text-label text-muted-foreground mb-2">Suggested combinations</p>
               <div className="space-y-3">
                 {result.suggestedCombinations.map((combo) => (
                   <div key={combo.label} className="bg-background rounded-md p-3 border border-border/50">
-                    <p className="text-xs font-medium text-primary uppercase tracking-wider">{combo.label}</p>
+                    <p className="text-xs font-medium text-primary">{combo.label}</p>
                     <p className="text-sm text-foreground mt-1">{combo.description}</p>
                     <p className="text-xs text-muted-foreground mt-1">{combo.rationale}</p>
                   </div>
@@ -143,7 +143,7 @@ const MultivariateIdeaExpander = () => {
 
             {result.testingNote && (
               <div className="bg-primary/[0.04] border border-primary/20 rounded-lg p-4">
-                <p className="text-[10px] uppercase tracking-wider text-primary mb-1">Testing Note</p>
+                <p className="text-label text-primary mb-1">Testing note</p>
                 <p className="text-sm text-foreground">{result.testingNote}</p>
               </div>
             )}

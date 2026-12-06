@@ -30,7 +30,7 @@ describe("PublicToolLayout", () => {
   it("does not render the logged-in app navigation (Dashboard, Audits, etc.)", () => {
     renderLayout();
     expect(screen.queryByText("Dashboard")).not.toBeInTheDocument();
-    expect(screen.queryByText("Action Center")).not.toBeInTheDocument();
+    expect(screen.queryByText("Action center")).not.toBeInTheDocument();
   });
 
   it("shows a CTA linking back to GenuineCRO's homepage", () => {

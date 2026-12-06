@@ -13,9 +13,9 @@ const HeroScoreCard = ({ summary }: HeroScoreCardProps) => {
 
   return (
     <div className="bg-primary rounded-lg p-5 text-primary-foreground mb-6">
-      <p className="text-[10px] uppercase tracking-wider text-primary-foreground/70 mb-2">Overall CRO Score</p>
+      <p className="text-label text-primary-foreground/70 mb-2">Overall CRO score</p>
       <div className="flex items-end gap-3 mb-2">
-        <span className="text-5xl font-semibold leading-none">{overallScore}</span>
+        <span className="font-display text-6xl leading-none tabular-nums">{overallScore}</span>
         <span className="text-xs font-medium px-2 py-1 rounded-full bg-primary-foreground/15 mb-1">{band}</span>
       </div>
       {trendDelta !== null && (

@@ -52,8 +52,8 @@ const SharedReport = () => {
     >
       <div className="bg-surface border border-border rounded-lg p-4 mb-6">
         <div className="flex items-center justify-between mb-1">
-          <span className="text-[10px] uppercase tracking-wider text-muted-foreground">Conversion Score</span>
-          <span className="text-2xl font-semibold text-foreground">
+          <span className="text-label text-muted-foreground">Conversion score</span>
+          <span className="font-display text-[1.75rem] leading-none tabular-nums text-foreground">
             {reportData.conversionScore}<span className="text-xs font-normal text-muted-foreground">/100</span>
           </span>
         </div>
@@ -68,7 +68,7 @@ const SharedReport = () => {
             className={`bg-surface border border-border rounded-lg p-4 border-l-4 ${severityClass[point.severity] ?? ""}`}
           >
             <div className="flex items-center justify-between mb-1">
-              <span className="text-[10px] uppercase tracking-wider text-muted-foreground">
+              <span className="text-label text-muted-foreground">
                 {categoryLabels[point.category] ?? point.category}
               </span>
               <span className="text-[10px] font-medium text-muted-foreground">

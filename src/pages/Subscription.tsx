@@ -71,7 +71,7 @@ const plans: PlanDef[] = [
       { text: "Multi-step funnel diagnostics", included: true },
       { text: "CRO recommendations & experiment ideas", included: true },
       { text: "Test Copy Variant Generator", included: true },
-      { text: "Experiment Workbench", included: true },
+      { text: "Experiment workbench", included: true },
     ],
     extras: [
       { text: "Exportable reports", included: true },
@@ -213,7 +213,7 @@ const Subscription = () => {
 
         {/* Pricing header */}
         <div className="text-center space-y-2">
-          <h2 className="text-2xl font-bold text-foreground font-display">
+          <h2 className="text-3xl font-medium text-foreground font-display">
             Start free. Scale up as your team and clients grow.
           </h2>
           <p className="text-sm text-muted-foreground max-w-lg mx-auto">
@@ -243,7 +243,7 @@ const Subscription = () => {
                   {plan.name}
                 </CardTitle>
                 <div className="flex items-baseline gap-0.5">
-                  <span className="text-3xl font-bold text-foreground">{plan.price}</span>
+                  <span className="font-display text-4xl text-foreground tabular-nums">{plan.price}</span>
                   <span className="text-sm text-muted-foreground">{plan.period}</span>
                 </div>
                 <CardDescription className="text-xs">{plan.description}</CardDescription>
@@ -269,7 +269,7 @@ const Subscription = () => {
                 {/* Extras / Limitations */}
                 {plan.extras.length > 0 && (
                   <div className="pt-1 border-t border-border/40">
-                    <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1.5">
+                    <p className="text-label text-muted-foreground mb-1.5">
                       {plan.extras.some(e => e.included) ? "Extras" : "Limitations"}
                     </p>
                     <ul className="space-y-1">

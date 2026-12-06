@@ -155,7 +155,7 @@ const Monitoring = () => {
   return (
     <AppShell>
       <div className="p-6 max-w-3xl">
-        <h1 className="text-xl font-semibold text-foreground font-display mb-1">Monitoring</h1>
+        <h1 className="text-[1.75rem] leading-tight font-medium text-foreground font-display mb-1">Monitoring</h1>
         <p className="text-sm text-muted-foreground mb-6">
           Turn on monitoring for a site, then use Check now to re-scan it and see if anything has changed since the last audit.
         </p>

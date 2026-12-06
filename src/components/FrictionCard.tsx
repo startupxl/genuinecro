@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Clock, Eye, MousePointer, Code, ScanLine, Copy, Check, Sparkles, LayoutGrid, DoorOpen, MessageSquareDiff, Filter as FilterIcon, ArrowUpFromLine, Compass, Layers, BookOpen, ListTree, Search, Heart, ShoppingCart, CreditCard, ShieldCheck, LogOut, TextCursorInput, BadgeCheck, Target, Zap, TrendingUp, BarChart3, Globe, Gauge, StickyNote } from "lucide-react";
+import { Clock, Eye, MousePointer, Code, ScanLine, Copy, Check, Sparkles, LayoutGrid, DoorOpen, MessageSquareDiff, Filter as FilterIcon, ArrowUpFromLine, Compass, Layers, BookOpen, ListTree, Search, Heart, ShoppingCart, CreditCard, ShieldCheck, LogOut, TextCursorInput, BadgeCheck, Target, Zap, BarChart3, Globe, Gauge, StickyNote } from "lucide-react";
 import { useState } from "react";
 import type { FrictionPoint, FrictionSeverity, EffortLevel, ConfidenceLevel } from "@/lib/mockData";
 import { categoryLabels } from "@/lib/mockData";
@@ -18,12 +18,6 @@ const categoryIconMap: Record<string, React.ElementType> = {
   // New scoring categories
   "ux-clarity": Eye, "trust-credibility": ShieldCheck, "friction-effort": Zap,
   "speed-performance": Clock, "intent-match": Target, "funnel-health": BarChart3,
-};
-
-const severityBorderClass: Record<FrictionSeverity, string> = {
-  high: "border-l-4 border-l-friction-high",
-  med: "border-l-4 border-l-friction-med",
-  low: "border-l-4 border-l-friction-low",
 };
 
 const severityTextClass: Record<FrictionSeverity, string> = {
@@ -57,16 +51,17 @@ const FrictionCard = ({ point, index, isSelected, onClick }: FrictionCardProps) 
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25, delay: index * 0.05, ease: [0.25, 0.1, 0.25, 1] }}
-      whileHover={{ y: -1 }}
       onClick={onClick}
-      className={`group relative bg-surface p-4 shadow-card rounded-lg transition-shadow cursor-pointer ${severityBorderClass[point.severity]} ${
-        isSelected ? "shadow-card-hover ring-1 ring-primary/20" : "hover:shadow-card-hover"
+      className={`group relative bg-surface p-4 pl-12 shadow-card rounded-lg transition-shadow cursor-pointer ${
+        isSelected ? "shadow-card-hover ring-1 ring-primary/30" : "hover:shadow-card-hover"
       }`}
     >
-      <div className="flex items-center justify-between mb-2">
+      {/* Numbered pen mark, as in genuinecro.com's "What to fix first" notes: red for the top three only. */}
+      <span className={`fix-pin absolute left-4 top-4 ${index < 3 ? "" : "fix-pin--quiet"}`}>{index + 1}</span>
+      <div className="flex items-center justify-between mb-1.5">
         <div className="flex items-center gap-2">
           <Icon className="h-3 w-3 text-muted-foreground" />
-          <span className="text-label text-muted-foreground" style={{ fontSize: "10px" }}>
+          <span className="text-label text-muted-foreground">
             {categoryLabels[point.category] || point.category}
           </span>
           {point.insightCluster && (
@@ -92,17 +87,16 @@ const FrictionCard = ({ point, index, isSelected, onClick }: FrictionCardProps) 
         </span>
       </div>
 
-      <h3 className="text-sm font-medium text-foreground mb-1">{point.title}</h3>
+      <h3 className="text-[15px] font-semibold leading-snug text-foreground mb-1">{point.title}</h3>
       <p className="text-xs text-muted-foreground leading-relaxed mb-2 line-clamp-2">
         {point.description}
       </p>
 
       {/* ROI Estimate */}
       {point.roiEstimate && (
-        <div className="flex items-center gap-1.5 mb-3 px-2 py-1 rounded-md bg-primary/5 w-fit">
-          <TrendingUp className="h-3 w-3 text-primary" />
-          <span className="text-[11px] text-primary font-medium">{point.roiEstimate}</span>
-        </div>
+        <p className="mb-3">
+          <span className="text-[13px] font-semibold text-primary">{point.roiEstimate}</span>
+        </p>
       )}
 
       {/* Affected pages (domain-aggregated view only) */}
@@ -134,7 +128,7 @@ const FrictionCard = ({ point, index, isSelected, onClick }: FrictionCardProps) 
       )}
 
       <div className="flex items-center justify-between">
-        <code className="text-[10px] bg-secondary px-1.5 py-0.5 rounded text-muted-foreground font-mono">
+        <code className="text-[10px] bg-secondary px-1.5 py-0.5 rounded text-muted-foreground">
           {point.selector}
         </code>
         <button
@@ -144,7 +138,7 @@ const FrictionCard = ({ point, index, isSelected, onClick }: FrictionCardProps) 
           {copied ? (
             <><Check className="h-3 w-3" /> Copied</>
           ) : (
-            <><Copy className="h-3 w-3" /> Copy Fix</>
+            <><Copy className="h-3 w-3" /> Copy fix</>
           )}
         </button>
       </div>

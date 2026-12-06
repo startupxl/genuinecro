@@ -25,7 +25,7 @@ const SampleSizeCalculator = () => {
 
   return (
     <PublicToolLayout
-      title="A/B Test Sample Size Calculator"
+      title="A/B test sample size calculator"
       description="Figure out how many visitors each variant needs before you can trust your test's results. Works with any A/B testing tool — Optimizely, VWO, Google Optimize, or a homegrown setup."
     >
       <div className="space-y-4 max-w-md">
@@ -95,12 +95,12 @@ const SampleSizeCalculator = () => {
       {result && (
         <div className="mt-6 grid grid-cols-2 gap-3 max-w-md">
           <div className="bg-surface border border-border rounded-lg p-4">
-            <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">Sample size per variant</p>
-            <p className="text-2xl font-semibold text-foreground">{result.samplePerVariant.toLocaleString()}</p>
+            <p className="text-label text-muted-foreground mb-1">Sample size per variant</p>
+            <p className="font-display text-[1.75rem] leading-none tabular-nums text-foreground">{result.samplePerVariant.toLocaleString()}</p>
           </div>
           <div className="bg-surface border border-border rounded-lg p-4">
-            <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">Total sample needed</p>
-            <p className="text-2xl font-semibold text-foreground">{result.totalSample.toLocaleString()}</p>
+            <p className="text-label text-muted-foreground mb-1">Total sample needed</p>
+            <p className="font-display text-[1.75rem] leading-none tabular-nums text-foreground">{result.totalSample.toLocaleString()}</p>
           </div>
         </div>
       )}

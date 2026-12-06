@@ -94,7 +94,7 @@ describe("Dashboard", () => {
       expect(screen.getByTestId("new-audit-modal")).toHaveTextContent("closed");
     });
 
-    fireEvent.click(screen.getByText("New Audit"));
+    fireEvent.click(screen.getByText("New audit"));
 
     expect(screen.getByTestId("new-audit-modal")).toHaveTextContent("open");
     expect(navigateMock).not.toHaveBeenCalledWith("/");
@@ -130,12 +130,12 @@ describe("Dashboard", () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText("Overall CRO Score")).toBeInTheDocument();
+      expect(screen.getByText("Overall CRO score")).toBeInTheDocument();
     });
-    const heroCard = screen.getByText("Overall CRO Score").closest("div.bg-primary");
+    const heroCard = screen.getByText("Overall CRO score").closest("div.bg-primary");
     expect(heroCard).not.toBeNull();
 
-    const sitesTrackedCard = screen.getByText("Sites Tracked").closest("div");
+    const sitesTrackedCard = screen.getByText("Sites tracked").closest("div");
     expect(sitesTrackedCard).not.toHaveClass("bg-primary");
   });
 
@@ -214,11 +214,11 @@ describe("Dashboard", () => {
       expect(screen.getByText("healthy.com")).toBeInTheDocument();
     });
 
-    fireEvent.click(screen.getByText("Critical (Score < 50)"));
+    fireEvent.click(screen.getByText("Critical (score < 50)"));
     expect(screen.queryByText("healthy.com")).not.toBeInTheDocument();
     expect(screen.getByText("critical.com")).toBeInTheDocument();
 
-    fireEvent.click(screen.getByText("Critical (Score < 50)"));
+    fireEvent.click(screen.getByText("Critical (score < 50)"));
     expect(screen.getByText("healthy.com")).toBeInTheDocument();
   });
 
@@ -235,9 +235,9 @@ describe("Dashboard", () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText("Score Trend")).toBeInTheDocument();
+      expect(screen.getByText("Score trend")).toBeInTheDocument();
     });
-    expect(screen.getByText("Category Scores")).toBeInTheDocument();
+    expect(screen.getByText("Category scores")).toBeInTheDocument();
     expect(screen.getByText("Navigation")).toBeInTheDocument();
   });
 
@@ -256,7 +256,7 @@ describe("Dashboard", () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText("Category Scores")).toBeInTheDocument();
+      expect(screen.getByText("Category scores")).toBeInTheDocument();
     });
     expect(screen.getByText("+50")).toBeInTheDocument();
   });
@@ -278,16 +278,16 @@ describe("Dashboard", () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText("Friction Points Identified")).toBeInTheDocument();
+      expect(screen.getByText("Friction points identified")).toBeInTheDocument();
     });
 
-    const frictionCard = screen.getByText("Friction Points Identified").closest("div.bg-surface")!;
+    const frictionCard = screen.getByText("Friction points identified").closest("div.bg-surface")!;
     expect(within(frictionCard).getByText("3")).toBeInTheDocument();
 
-    const abTestCard = screen.getByText("A/B Tests Recommended").closest("div.bg-surface")!;
+    const abTestCard = screen.getByText("A/B tests recommended").closest("div.bg-surface")!;
     expect(within(abTestCard).getByText("1")).toBeInTheDocument();
 
-    const resolvedCard = screen.getByText("Issues Resolved").closest("div.bg-surface")!;
+    const resolvedCard = screen.getByText("Issues resolved").closest("div.bg-surface")!;
     expect(within(resolvedCard).getByText("1")).toBeInTheDocument();
   });
 
@@ -311,7 +311,7 @@ describe("Dashboard", () => {
     });
     expect(screen.getByText("Trust issue")).toBeInTheDocument();
 
-    const categoryRow = screen.getByText("Category Scores").parentElement!
+    const categoryRow = screen.getByText("Category scores").parentElement!
       .querySelector("[data-testid='category-delta-row']")!;
     fireEvent.click(within(categoryRow).getByText("Navigation"));
 
@@ -399,7 +399,7 @@ describe("Dashboard", () => {
     await waitFor(() => {
       expect(screen.getByText(/new/)).toBeInTheDocument();
     });
-    expect(screen.getByText(/resolved/)).toBeInTheDocument();
+    expect(screen.getByText(/−\d+ resolved/)).toBeInTheDocument();
   });
 
   it("shows the pages audited count in the hero card", async () => {
@@ -434,9 +434,9 @@ describe("Dashboard", () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText("Issues by Severity")).toBeInTheDocument();
+      expect(screen.getByText("Issues by severity")).toBeInTheDocument();
     });
-    expect(screen.getByText("Top Issues")).toBeInTheDocument();
+    expect(screen.getByText("Top issues")).toBeInTheDocument();
     expect(screen.getByText("Weak headline")).toBeInTheDocument();
   });
 
@@ -452,9 +452,9 @@ describe("Dashboard", () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText("Page Breakdown")).toBeInTheDocument();
+      expect(screen.getByText("Page breakdown")).toBeInTheDocument();
     });
-    const pageBreakdownPanel = screen.getByText("Page Breakdown").parentElement!;
+    const pageBreakdownPanel = screen.getByText("Page breakdown").parentElement!;
     expect(within(pageBreakdownPanel).getByText("https://example.com/checkout")).toBeInTheDocument();
   });
 });

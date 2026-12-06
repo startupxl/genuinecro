@@ -56,11 +56,11 @@ const Sidebar = ({ result, onEditRevenueSettings, hasSiteSettings }: SidebarProp
 
       {/* Conversion Score */}
       <div className="px-4 py-4 border-b border-border/50">
-        <h2 className="text-label text-muted-foreground mb-3" style={{ fontSize: "10px" }}>
-          Conversion Score
+        <h2 className="text-label text-muted-foreground mb-3">
+          Conversion score
         </h2>
         <div className="flex items-end gap-3 mb-1">
-          <span className="text-3xl font-bold text-foreground font-mono leading-none">
+          <span className="font-display text-[2.6rem] text-foreground tabular-nums leading-none">
             {score}
           </span>
           <span className="text-[10px] text-muted-foreground mb-1">/100</span>
@@ -104,8 +104,8 @@ const Sidebar = ({ result, onEditRevenueSettings, hasSiteSettings }: SidebarProp
       {/* Revenue impact settings entry point */}
       {onEditRevenueSettings && (
         <div className="px-4 py-3 border-b border-border/50 flex items-center justify-between">
-          <h2 className="text-label text-muted-foreground" style={{ fontSize: "10px" }}>
-            Revenue Impact
+          <h2 className="text-label text-muted-foreground">
+            Revenue impact
           </h2>
           <button
             onClick={onEditRevenueSettings}
@@ -119,8 +119,8 @@ const Sidebar = ({ result, onEditRevenueSettings, hasSiteSettings }: SidebarProp
       {/* Top Issues */}
       {result.topIssues && result.topIssues.length > 0 && (
         <div className="px-4 py-3 border-b border-border/50">
-          <h2 className="text-label text-muted-foreground mb-2" style={{ fontSize: "10px" }}>
-            Top Issues (Revenue Impact)
+          <h2 className="text-label text-muted-foreground mb-2">
+            Top issues (revenue impact)
           </h2>
           <div className="space-y-1.5">
             {result.topIssues.slice(0, 3).map((issue, i) => (
@@ -136,14 +136,14 @@ const Sidebar = ({ result, onEditRevenueSettings, hasSiteSettings }: SidebarProp
       {/* Insight Gaps */}
       {insightEntries.length > 0 && (
         <div className="px-4 py-3 border-b border-border/50">
-          <h2 className="text-label text-muted-foreground mb-2" style={{ fontSize: "10px" }}>
-            Insight Clusters
+          <h2 className="text-label text-muted-foreground mb-2">
+            Insight clusters
           </h2>
           <div className="space-y-2">
             {insightEntries.map(([key, value]) => (
               <div key={key} className="text-[11px]">
-                <span className="font-medium text-foreground capitalize">
-                  {key.replace(/Gap$/, " Gap").replace(/([A-Z])/g, ' $1').trim()}:
+                <span className="font-medium text-foreground">
+                  {key.charAt(0).toUpperCase() + key.slice(1).replace(/Gap$/, " gap").replace(/([A-Z])/g, (c) => " " + c.toLowerCase())}:
                 </span>
                 <span className="text-muted-foreground ml-1">{value}</span>
               </div>
@@ -155,8 +155,8 @@ const Sidebar = ({ result, onEditRevenueSettings, hasSiteSettings }: SidebarProp
       {/* Category Breakdown */}
       {catEntries.length > 0 && (
         <div className="px-4 py-4 border-b border-border/50">
-          <h2 className="text-label text-muted-foreground mb-3" style={{ fontSize: "10px" }}>
-            Category Scores
+          <h2 className="text-label text-muted-foreground mb-3">
+            Category scores
           </h2>
           <div className="space-y-2.5">
             {catEntries.map(([cat, catScore]) => {
@@ -172,11 +172,11 @@ const Sidebar = ({ result, onEditRevenueSettings, hasSiteSettings }: SidebarProp
                     <span className="text-[10px] text-muted-foreground">{label}</span>
                     <div className="flex items-center gap-2">
                       {passed !== undefined && total !== undefined && (
-                        <span className="text-[9px] text-muted-foreground font-mono">{passed}/{total}</span>
+                        <span className="text-[9px] text-muted-foreground tabular-nums">{passed}/{total}</span>
                       )}
-                      <span className="text-[10px] font-mono text-foreground">{s}</span>
+                      <span className="text-[10px] tabular-nums text-foreground">{s}</span>
                       <span
-                        className={`text-[10px] font-mono ${
+                        className={`text-[10px] tabular-nums ${
                           delta < 0 ? "text-friction-high" : "text-primary"
                         }`}
                       >
@@ -207,13 +207,13 @@ const Sidebar = ({ result, onEditRevenueSettings, hasSiteSettings }: SidebarProp
 
       {/* Issue Breakdown */}
       <div className="px-4 py-4 border-b border-border/50">
-        <h2 className="text-label text-muted-foreground mb-3" style={{ fontSize: "10px" }}>
-          Issue Breakdown
+        <h2 className="text-label text-muted-foreground mb-3">
+          Issue breakdown
         </h2>
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-xs text-muted-foreground">Total Issues</span>
-            <span className="text-xs font-mono font-medium text-foreground">
+            <span className="text-xs text-muted-foreground">Total issues</span>
+            <span className="text-xs tabular-nums font-medium text-foreground">
               {result.frictionPoints.length}
             </span>
           </div>
@@ -222,21 +222,21 @@ const Sidebar = ({ result, onEditRevenueSettings, hasSiteSettings }: SidebarProp
               <span className="h-1.5 w-1.5 rounded-full bg-friction-high" />
               <span className="text-xs text-muted-foreground">Critical</span>
             </div>
-            <span className="text-xs font-mono font-medium text-foreground">{counts.high}</span>
+            <span className="text-xs tabular-nums font-medium text-foreground">{counts.high}</span>
           </div>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5">
               <span className="h-1.5 w-1.5 rounded-full bg-friction-med" />
               <span className="text-xs text-muted-foreground">Warning</span>
             </div>
-            <span className="text-xs font-mono font-medium text-foreground">{counts.med}</span>
+            <span className="text-xs tabular-nums font-medium text-foreground">{counts.med}</span>
           </div>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5">
               <span className="h-1.5 w-1.5 rounded-full bg-friction-low" />
               <span className="text-xs text-muted-foreground">Info</span>
             </div>
-            <span className="text-xs font-mono font-medium text-foreground">{counts.low}</span>
+            <span className="text-xs tabular-nums font-medium text-foreground">{counts.low}</span>
           </div>
         </div>
       </div>
@@ -244,8 +244,8 @@ const Sidebar = ({ result, onEditRevenueSettings, hasSiteSettings }: SidebarProp
       {/* Page Screenshot */}
       {result.screenshotUrl && (
         <div className="px-4 py-4 border-b border-border/50">
-          <h2 className="text-label text-muted-foreground mb-2" style={{ fontSize: "10px" }}>
-            Page Screenshot ({result.device})
+          <h2 className="text-label text-muted-foreground mb-2">
+            Page screenshot ({result.device})
           </h2>
           <div
             className="relative group cursor-pointer rounded-md overflow-hidden border border-border/50"
@@ -271,14 +271,14 @@ const Sidebar = ({ result, onEditRevenueSettings, hasSiteSettings }: SidebarProp
 
       {/* History */}
       <div className="px-4 py-4 flex-1">
-        <h2 className="text-label text-muted-foreground mb-3" style={{ fontSize: "10px" }}>
+        <h2 className="text-label text-muted-foreground mb-3">
           History
         </h2>
         <div className="space-y-2">
           <div className="p-2 rounded-md bg-secondary/50 cursor-pointer hover:bg-secondary transition-colors">
             <div className="flex items-center gap-1.5 mb-1">
               <Globe className="h-3 w-3 text-muted-foreground" />
-              <span className="text-[10px] font-mono text-foreground truncate">
+              <span className="text-[10px] text-foreground truncate">
                 {result.url.replace(/^https?:\/\//, "").slice(0, 30)}
               </span>
             </div>

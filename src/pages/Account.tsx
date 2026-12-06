@@ -80,7 +80,7 @@ const Account = () => {
   return (
     <AppShell>
       <div className="max-w-3xl mx-auto w-full px-4 py-8 space-y-6">
-        <h1 className="text-xl font-semibold text-foreground font-display">Account Settings</h1>
+        <h1 className="text-[1.75rem] leading-tight font-medium text-foreground font-display">Account Settings</h1>
 
         <Card>
           <CardHeader>

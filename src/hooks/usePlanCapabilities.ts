@@ -88,7 +88,7 @@ export function getUpgradeMessage(feature: string): { title: string; description
       requiredPlan: "Pro",
     },
     workbench: {
-      title: "Experiment Workbench requires Pro plan",
+      title: "Experiment workbench requires Pro plan",
       description: "Upgrade to Pro ($199/mo) to expand hypotheses into multivariate test ideas and generate ready-to-share test briefs.",
       requiredPlan: "Pro",
     },

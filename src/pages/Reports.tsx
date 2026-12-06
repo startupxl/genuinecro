@@ -56,7 +56,7 @@ const Reports = () => {
   return (
     <AppShell>
       <div className="p-6 max-w-3xl">
-        <h1 className="text-xl font-semibold text-foreground font-display mb-1">Reports</h1>
+        <h1 className="text-[1.75rem] leading-tight font-medium text-foreground font-display mb-1">Reports</h1>
         <p className="text-sm text-muted-foreground mb-6">
           Manage the read-only report links you've shared. Open any audit and use its Share button to create a new one.
         </p>

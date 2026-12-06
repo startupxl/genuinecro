@@ -18,7 +18,7 @@ const AuditsTable = ({ data, onSelect, onRescan }: AuditsTableProps) => {
   return (
     <table className="w-full text-sm">
       <thead>
-        <tr className="text-[10px] uppercase tracking-wider text-muted-foreground text-left">
+        <tr className="text-label text-muted-foreground text-left">
           <th className="font-medium pb-2 pr-3">URL</th>
           <th className="font-medium pb-2 pr-3">Score</th>
           <th className="font-medium pb-2 pr-3">Issues</th>
@@ -36,13 +36,13 @@ const AuditsTable = ({ data, onSelect, onRescan }: AuditsTableProps) => {
             <td className="py-2 pr-3 text-foreground truncate max-w-xs">
               {entry.url}
               {entry.isCritical && (
-                <span className="ml-2 inline-block text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-destructive/10 text-destructive">
+                <span className="ml-2 inline-block text-label px-1.5 py-0.5 rounded bg-destructive/10 text-destructive">
                   Critical
                 </span>
               )}
             </td>
             <td className="py-2 pr-3">
-              <span className="font-mono font-medium text-foreground">{entry.score}</span>
+              <span className="tabular-nums font-medium text-foreground">{entry.score}</span>
               {entry.scoreDelta !== null && (
                 <span className={`ml-1.5 inline-flex items-center gap-0.5 text-xs ${entry.scoreDelta >= 0 ? "text-primary" : "text-destructive"}`}>
                   {entry.scoreDelta >= 0 ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}

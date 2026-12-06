@@ -215,16 +215,16 @@ const AnalysisView = ({ result, onNewAnalysis, onGoHome, analysisId }: AnalysisV
                   Real data from <span className="text-foreground font-medium">{ga4Metrics.propertyDisplayName}</span> (last 30 days):
                 </span>
                 <span className="text-foreground">
-                  <span className="font-mono">{ga4Metrics.behavioral.sessions}</span> sessions
+                  <span className="tabular-nums">{ga4Metrics.behavioral.sessions}</span> sessions
                 </span>
                 <span className="text-foreground">
-                  <span className="font-mono">{ga4Metrics.behavioral.bounceRate}%</span> bounce
+                  <span className="tabular-nums">{ga4Metrics.behavioral.bounceRate}%</span> bounce
                 </span>
                 <span className="text-foreground">
-                  <span className="font-mono">{ga4Metrics.behavioral.engagementRate}%</span> engaged
+                  <span className="tabular-nums">{ga4Metrics.behavioral.engagementRate}%</span> engaged
                 </span>
                 <span className="text-foreground">
-                  <span className="font-mono">{ga4Metrics.behavioral.conversions}</span> conversions
+                  <span className="tabular-nums">{ga4Metrics.behavioral.conversions}</span> conversions
                 </span>
                 {(ga4Metrics.conversionEventNames?.length ?? 0) === 0 && (
                   <span className="flex items-center gap-1 text-amber-500">
@@ -265,7 +265,7 @@ const AnalysisView = ({ result, onNewAnalysis, onGoHome, analysisId }: AnalysisV
             onChange={(e) => setSeverityFilter(e.target.value as FrictionSeverity | "all")}
             className="h-7 text-xs bg-secondary text-secondary-foreground rounded-md px-2 border-none outline-none cursor-pointer min-w-0"
           >
-            <option value="all">All Severity</option>
+            <option value="all">All severities</option>
             <option value="high">Critical</option>
             <option value="med">Warning</option>
             <option value="low">Info</option>
@@ -358,7 +358,7 @@ const AnalysisView = ({ result, onNewAnalysis, onGoHome, analysisId }: AnalysisV
             ))}
           </select>
 
-          <span className="text-[10px] text-muted-foreground font-mono ml-1">
+          <span className="text-[10px] text-muted-foreground tabular-nums ml-1">
             {filteredPoints.length}/{result.frictionPoints.length}
           </span>
         </div>

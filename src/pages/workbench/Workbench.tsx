@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Lock, Layers, FileText, ArrowRight } from "lucide-react";
+import { Lock, Layers, FileText } from "lucide-react";
 import AppShell from "@/components/AppShell";
 import { usePlanCapabilities, getUpgradeMessage } from "@/hooks/usePlanCapabilities";
 
@@ -25,7 +25,7 @@ const Workbench = () => {
   return (
     <AppShell>
       <div className="p-6 max-w-3xl">
-        <h1 className="text-xl font-semibold text-foreground font-display mb-1">Experiment Workbench</h1>
+        <h1 className="text-[1.75rem] leading-tight font-medium text-foreground font-display mb-1">Experiment workbench</h1>
         <p className="text-sm text-muted-foreground mb-6">
           The audit tells you what's broken. The Workbench helps you plan and write up the tests that fix it.
         </p>
@@ -42,7 +42,6 @@ const Workbench = () => {
                 <div className="flex-1">
                   <p className="text-sm font-medium text-foreground flex items-center gap-1">
                     {tool.label}
-                    <ArrowRight className="h-3 w-3 opacity-0 group-hover:opacity-100 transition-opacity" />
                   </p>
                   <p className="text-xs text-muted-foreground mt-0.5">{tool.description}</p>
                 </div>

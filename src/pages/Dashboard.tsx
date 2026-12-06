@@ -96,13 +96,13 @@ const Dashboard = () => {
     <AppShell>
       <div className="p-6">
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-xl font-semibold text-foreground font-display">Dashboard</h1>
+        <h1 className="text-[1.75rem] leading-tight font-medium text-foreground font-display">Dashboard</h1>
         <button
           onClick={() => setIsNewAuditOpen(true)}
           className="flex items-center gap-1.5 h-9 px-4 rounded-md bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors"
         >
           <Plus className="h-4 w-4" />
-          New Audit
+          New audit
         </button>
       </div>
 
@@ -120,21 +120,21 @@ const Dashboard = () => {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
             <div className="bg-surface border border-border rounded-lg p-4">
               <div className="flex items-center justify-between mb-1">
-                <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Sites Tracked</p>
+                <p className="text-label text-muted-foreground">Sites tracked</p>
                 <div className="h-7 w-7 rounded-full bg-primary/10 flex items-center justify-center">
                   <Globe className="h-3.5 w-3.5 text-primary" />
                 </div>
               </div>
-              <p className="text-2xl font-semibold text-foreground">{sites.length}</p>
+              <p className="font-display text-[1.75rem] leading-none tabular-nums text-foreground">{sites.length}</p>
             </div>
             <div className="bg-surface border border-border rounded-lg p-4">
               <div className="flex items-center justify-between mb-1">
-                <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Pages Audited</p>
+                <p className="text-label text-muted-foreground">Pages audited</p>
                 <div className="h-7 w-7 rounded-full bg-primary/10 flex items-center justify-center">
                   <FileText className="h-3.5 w-3.5 text-primary" />
                 </div>
               </div>
-              <p className="text-2xl font-semibold text-foreground">{heroSummary.pagesAudited}</p>
+              <p className="font-display text-[1.75rem] leading-none tabular-nums text-foreground">{heroSummary.pagesAudited}</p>
             </div>
             <button
               type="button"
@@ -144,45 +144,46 @@ const Dashboard = () => {
               }`}
             >
               <div className="flex items-center justify-between mb-1">
-                <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Critical (Score &lt; 50)</p>
-                <div className="h-7 w-7 rounded-full bg-destructive/10 flex items-center justify-center">
-                  <AlertTriangle className="h-3.5 w-3.5 text-destructive" />
+                <p className="text-label text-muted-foreground">Critical (score &lt; 50)</p>
+                <div className={`h-7 w-7 rounded-full flex items-center justify-center ${criticalCount > 0 ? "bg-destructive/10" : "bg-primary/10"}`}>
+                  <AlertTriangle className={`h-3.5 w-3.5 ${criticalCount > 0 ? "text-destructive" : "text-primary"}`} />
                 </div>
               </div>
-              <p className="text-2xl font-semibold text-destructive">{criticalCount}</p>
+              {/* Pen red only when there is something to fix. */}
+              <p className={`font-display text-[1.75rem] leading-none tabular-nums ${criticalCount > 0 ? "text-destructive" : "text-foreground"}`}>{criticalCount}</p>
             </button>
             <div className="bg-surface border border-border rounded-lg p-4">
               <div className="flex items-center justify-between mb-1">
-                <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Friction Points Identified</p>
+                <p className="text-label text-muted-foreground">Friction points identified</p>
                 <div className="h-7 w-7 rounded-full bg-primary/10 flex items-center justify-center">
                   <Search className="h-3.5 w-3.5 text-primary" />
                 </div>
               </div>
-              <p className="text-2xl font-semibold text-foreground">{keyMetrics.totalFrictionPoints}</p>
+              <p className="font-display text-[1.75rem] leading-none tabular-nums text-foreground">{keyMetrics.totalFrictionPoints}</p>
             </div>
             <div className="bg-surface border border-border rounded-lg p-4">
               <div className="flex items-center justify-between mb-1">
-                <p className="text-[10px] uppercase tracking-wider text-muted-foreground">A/B Tests Recommended</p>
+                <p className="text-label text-muted-foreground">A/B tests recommended</p>
                 <div className="h-7 w-7 rounded-full bg-primary/10 flex items-center justify-center">
                   <FlaskConical className="h-3.5 w-3.5 text-primary" />
                 </div>
               </div>
-              <p className="text-2xl font-semibold text-foreground">{keyMetrics.abTestsRecommended}</p>
+              <p className="font-display text-[1.75rem] leading-none tabular-nums text-foreground">{keyMetrics.abTestsRecommended}</p>
             </div>
             <div className="bg-surface border border-border rounded-lg p-4">
               <div className="flex items-center justify-between mb-1">
-                <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Issues Resolved</p>
+                <p className="text-label text-muted-foreground">Issues resolved</p>
                 <div className="h-7 w-7 rounded-full bg-primary/10 flex items-center justify-center">
                   <CheckCircle2 className="h-3.5 w-3.5 text-primary" />
                 </div>
               </div>
-              <p className="text-2xl font-semibold text-foreground">{keyMetrics.issuesResolved}</p>
+              <p className="font-display text-[1.75rem] leading-none tabular-nums text-foreground">{keyMetrics.issuesResolved}</p>
             </div>
           </div>
 
           <div className="bg-surface border border-border rounded-lg overflow-hidden mb-6">
             <div className="px-4 py-2.5 border-b border-border flex items-center justify-between">
-              <span className="text-[10px] uppercase tracking-wider text-muted-foreground">Client Sites</span>
+              <span className="text-label text-muted-foreground">Client sites</span>
               {criticalOnly && (
                 <button
                   onClick={() => setCriticalOnly(false)}
@@ -239,7 +240,7 @@ const Dashboard = () => {
                     <button
                       onClick={(e) => handleRescan(e, site.domain)}
                       disabled={isScanning}
-                      className={`flex items-center gap-1 text-[10px] px-2 py-1 rounded transition-colors ${
+                      className={`flex items-center gap-1 whitespace-nowrap text-[10px] px-2 py-1 rounded transition-colors ${
                         isScanning
                           ? "text-muted-foreground/40 cursor-not-allowed"
                           : "text-muted-foreground hover:text-foreground hover:bg-secondary"
@@ -270,8 +271,8 @@ const Dashboard = () => {
           )}
 
           <div className="bg-surface border border-border rounded-lg overflow-hidden">
-            <div className="px-4 py-2.5 border-b border-border text-[10px] uppercase tracking-wider text-muted-foreground">
-              Score Trend
+            <div className="px-4 py-2.5 border-b border-border text-label text-muted-foreground">
+              Score trend
             </div>
             <div className="p-4">
               <ScoreTrendChart data={scoreTrendData} />
@@ -280,8 +281,8 @@ const Dashboard = () => {
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mt-3">
             <div className="bg-surface border border-border rounded-lg overflow-hidden">
-              <div className="px-4 py-2.5 border-b border-border text-[10px] uppercase tracking-wider text-muted-foreground">
-                Category Scores
+              <div className="px-4 py-2.5 border-b border-border text-label text-muted-foreground">
+                Category scores
               </div>
               <div className="p-4">
                 <CategoryDeltaBar
@@ -293,8 +294,8 @@ const Dashboard = () => {
             </div>
 
             <div className="bg-surface border border-border rounded-lg overflow-hidden">
-              <div className="px-4 py-2.5 border-b border-border text-[10px] uppercase tracking-wider text-muted-foreground">
-                Top Issues
+              <div className="px-4 py-2.5 border-b border-border text-label text-muted-foreground">
+                Top issues
               </div>
               <div className="p-4">
                 <TopIssuesList items={topIssues} />
@@ -303,8 +304,8 @@ const Dashboard = () => {
           </div>
 
           <div className="bg-surface border border-border rounded-lg overflow-hidden mt-3 mb-6">
-            <div className="px-4 py-2.5 border-b border-border text-[10px] uppercase tracking-wider text-muted-foreground">
-              Issues by Severity
+            <div className="px-4 py-2.5 border-b border-border text-label text-muted-foreground">
+              Issues by severity
             </div>
             <div className="p-4">
               <CategoryBreakdownChart data={severityData} />
@@ -320,8 +321,8 @@ const Dashboard = () => {
           </div>
 
           <div className="bg-surface border border-border rounded-lg overflow-hidden">
-            <div className="px-4 py-2.5 border-b border-border text-[10px] uppercase tracking-wider text-muted-foreground">
-              Page Breakdown
+            <div className="px-4 py-2.5 border-b border-border text-label text-muted-foreground">
+              Page breakdown
             </div>
             <div className="p-4 overflow-x-auto">
               <PageBreakdownTable data={pageData} />

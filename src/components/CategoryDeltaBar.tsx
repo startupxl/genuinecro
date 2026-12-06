@@ -25,8 +25,8 @@ const CategoryDeltaBar = ({ data, onCategoryClick, selectedCategory }: CategoryD
           <div className="flex items-center justify-between mb-1">
             <span className="text-xs text-foreground">{entry.label}</span>
             <div className="flex items-center gap-1.5">
-              <span className="text-xs font-mono font-medium text-foreground">{entry.score}</span>
-              <span className={`text-xs font-mono ${entry.deltaVsBenchmark >= 0 ? "text-primary" : "text-destructive"}`}>
+              <span className="text-xs tabular-nums font-medium text-foreground">{entry.score}</span>
+              <span className={`text-xs tabular-nums ${entry.deltaVsBenchmark >= 0 ? "text-primary" : "text-destructive"}`}>
                 {entry.deltaVsBenchmark >= 0 ? "+" : ""}{entry.deltaVsBenchmark}
               </span>
             </div>

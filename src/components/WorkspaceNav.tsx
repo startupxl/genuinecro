@@ -25,14 +25,14 @@ const sections: NavSection[] = [
   { label: "Home", path: "/", icon: Home },
   { label: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
   { label: "Audits", path: "/audits", icon: ClipboardList },
-  { label: "Action Center", path: "/action-center", icon: CheckSquare },
+  { label: "Action center", path: "/action-center", icon: CheckSquare },
   { label: "Monitoring", path: "/monitoring", icon: Activity },
   { label: "Funnels", path: "/funnels", icon: GitBranch },
-  { label: "App Audit", path: "/app-audit", icon: MonitorSmartphone },
+  { label: "App audit", path: "/app-audit", icon: MonitorSmartphone },
   { label: "Reports", path: "/reports", icon: FileBarChart },
-  { label: "Message Match", path: "/message-match", icon: Target },
-  { label: "Competitor Comparison", path: "/competitor-analysis", icon: Swords },
-  { label: "Experiment Workbench", path: "/workbench", icon: FlaskConical },
+  { label: "Message match", path: "/message-match", icon: Target },
+  { label: "Competitor comparison", path: "/competitor-analysis", icon: Swords },
+  { label: "Experiment workbench", path: "/workbench", icon: FlaskConical },
 ];
 
 interface WorkspaceNavProps {

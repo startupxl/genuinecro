@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
 import BrandLogo from "@/components/BrandLogo";
 
 interface PublicToolLayoutProps {
@@ -28,7 +27,7 @@ const PublicToolLayout = ({ title, description, children }: PublicToolLayoutProp
 
       <main className="flex-1">
         <div className="max-w-3xl mx-auto px-4 py-8">
-          <h1 className="text-xl font-semibold text-foreground font-display mb-1">{title}</h1>
+          <h1 className="text-[1.75rem] leading-tight font-medium text-foreground font-display mb-1">{title}</h1>
           <p className="text-sm text-muted-foreground mb-6">{description}</p>
           {children}
         </div>
@@ -43,7 +42,7 @@ const PublicToolLayout = ({ title, description, children }: PublicToolLayoutProp
             to="/"
             className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:text-primary/80 transition-colors"
           >
-            Try GenuineCRO free <ArrowRight className="h-3.5 w-3.5" />
+            Try GenuineCRO free
           </Link>
         </div>
       </footer>

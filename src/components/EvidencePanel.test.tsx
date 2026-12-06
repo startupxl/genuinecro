@@ -46,7 +46,7 @@ describe("EvidencePanel", () => {
         point={buildPoint({ sourceCitation: "Baymard Institute's publicly published checkout usability research" })}
       />
     );
-    expect(screen.getByText("Evidence Base")).toBeInTheDocument();
+    expect(screen.getByText("Evidence base")).toBeInTheDocument();
     expect(
       screen.getByText("Baymard Institute's publicly published checkout usability research")
     ).toBeInTheDocument();
@@ -54,7 +54,7 @@ describe("EvidencePanel", () => {
 
   it("does not show the Evidence Base section when sourceCitation is absent", () => {
     render(<EvidencePanel point={buildPoint({ sourceCitation: undefined })} />);
-    expect(screen.queryByText("Evidence Base")).not.toBeInTheDocument();
+    expect(screen.queryByText("Evidence base")).not.toBeInTheDocument();
   });
 
   it("shows the empty-state prompt when no point is selected", () => {
@@ -70,7 +70,7 @@ describe("EvidencePanel", () => {
         point={buildPoint({ affectedUrls: ["https://a.com/", "https://a.com/pricing"] })}
       />
     );
-    expect(screen.getByText("Affected Pages (2)")).toBeInTheDocument();
+    expect(screen.getByText("Affected pages (2)")).toBeInTheDocument();
     expect(screen.getByText("https://a.com/")).toBeInTheDocument();
     expect(screen.getByText("https://a.com/pricing")).toBeInTheDocument();
   });
@@ -121,13 +121,13 @@ describe("EvidencePanel", () => {
         siteSettings={{ monthlyTraffic: 100000, averageOrderValue: 80, baselineConversionRate: 2.5 }}
       />
     );
-    expect(screen.getByText("Estimated Revenue Impact")).toBeInTheDocument();
+    expect(screen.getByText("Estimated revenue impact")).toBeInTheDocument();
     expect(screen.getByText("$30,000 – $60,000 / month")).toBeInTheDocument();
   });
 
   it("omits the revenue impact section when there are no site settings", () => {
     render(<EvidencePanel point={buildPoint({ roiEstimate: "Could increase conversion by 15-30%" })} siteSettings={null} />);
-    expect(screen.queryByText("Estimated Revenue Impact")).not.toBeInTheDocument();
+    expect(screen.queryByText("Estimated revenue impact")).not.toBeInTheDocument();
   });
 
   it("omits the revenue impact section when the roiEstimate has no parseable percentage", () => {
@@ -137,7 +137,7 @@ describe("EvidencePanel", () => {
         siteSettings={{ monthlyTraffic: 100000, averageOrderValue: 80, baselineConversionRate: 2.5 }}
       />
     );
-    expect(screen.queryByText("Estimated Revenue Impact")).not.toBeInTheDocument();
+    expect(screen.queryByText("Estimated revenue impact")).not.toBeInTheDocument();
   });
 
   describe("Your Supporting Evidence", () => {

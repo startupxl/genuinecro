@@ -156,7 +156,7 @@ const LandingView = ({ onAnalyze, usage, user, onSignIn, initialUrl }: LandingVi
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, ease: [0.25, 0.1, 0.25, 1] }}
         >
-          <h1 className="font-display text-5xl sm:text-6xl font-normal text-foreground tracking-normal leading-[1.05] mb-4">
+          <h1 className="font-display text-5xl sm:text-6xl font-medium text-foreground tracking-[-0.03em] leading-[1.02] mb-4">
             Conversion Friction Checker
           </h1>
           <p className="text-body text-muted-foreground mb-8">
@@ -178,7 +178,7 @@ const LandingView = ({ onAnalyze, usage, user, onSignIn, initialUrl }: LandingVi
               value={url}
               onChange={(e) => handleUrlChange(e.target.value)}
               placeholder="https://example.com"
-              className="w-full h-12 pl-10 pr-24 rounded-lg bg-surface shadow-input text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary border border-border transition-shadow font-mono"
+              className="w-full h-12 pl-10 pr-24 rounded-lg bg-surface shadow-input text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary border border-border transition-shadow"
               required
             />
             <button
@@ -354,7 +354,7 @@ const LandingView = ({ onAnalyze, usage, user, onSignIn, initialUrl }: LandingVi
           transition={{ duration: 0.5, delay: 0.4 }}
           className="mt-4"
         >
-          <p className="text-[10px] text-muted-foreground font-mono">
+          <p className="text-[10px] text-muted-foreground tabular-nums">
             {usage.used}/{usage.limit} audits used
             {!user && usage.used > 0 && (
               <> · <button onClick={onSignIn} className="text-primary hover:text-primary/80 transition-colors">Sign in for more</button></>
@@ -370,7 +370,7 @@ const LandingView = ({ onAnalyze, usage, user, onSignIn, initialUrl }: LandingVi
       {/* Footer with legal links */}
       <div className="flex-shrink-0 flex justify-center py-4">
         <nav className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[10px] text-muted-foreground">
-          <a href="/free-cro-tools" className="hover:text-foreground transition-colors">Free CRO Tools</a>
+          <a href="/free-cro-tools" className="hover:text-foreground transition-colors">Free CRO tools</a>
           <span className="hidden sm:inline">·</span>
           <a href="/privacy" className="hover:text-foreground transition-colors">Privacy Policy</a>
           <span className="hidden sm:inline">·</span>

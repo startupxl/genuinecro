@@ -78,7 +78,7 @@ const NewAuditModal = ({ open, onOpenChange }: NewAuditModalProps) => {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>New Audit</DialogTitle>
+          <DialogTitle>New audit</DialogTitle>
         </DialogHeader>
         <div className="space-y-4">
           <input

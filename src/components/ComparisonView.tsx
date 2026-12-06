@@ -73,7 +73,7 @@ const ComparisonView = ({ desktopResult, mobileResult, onBack, onGoHome }: Compa
           <Smartphone className="h-3.5 w-3.5 text-muted-foreground" />
         )}
         <span className="text-xs font-medium text-foreground capitalize">{device}</span>
-        <span className="text-[10px] font-mono text-muted-foreground ml-auto">
+        <span className="text-[10px] tabular-nums text-muted-foreground ml-auto">
           {filtered.length}/{result.frictionPoints.length}
         </span>
       </div>
@@ -135,7 +135,7 @@ const ComparisonView = ({ desktopResult, mobileResult, onBack, onGoHome }: Compa
         </button>
 
         <div className="flex-1 min-w-0">
-          <p className="text-xs font-mono text-foreground truncate">{desktopResult.url}</p>
+          <p className="text-xs text-foreground truncate">{desktopResult.url}</p>
         </div>
 
         {/* View toggle for mobile */}
@@ -178,7 +178,7 @@ const ComparisonView = ({ desktopResult, mobileResult, onBack, onGoHome }: Compa
           onChange={(e) => setSeverityFilter(e.target.value as FrictionSeverity | "all")}
           className="h-7 text-xs bg-secondary text-secondary-foreground rounded-md px-2 border-none outline-none cursor-pointer min-w-0"
         >
-          <option value="all">All Severity</option>
+          <option value="all">All severities</option>
           <option value="high">Critical</option>
           <option value="med">Warning</option>
           <option value="low">Info</option>

@@ -4,6 +4,7 @@ import { Lock } from "lucide-react";
 import { confirmPasswordReset } from "firebase/auth";
 import { auth } from "@/integrations/firebase/client";
 import { toast } from "sonner";
+import BrandLogo from "@/components/BrandLogo";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
 const ResetPassword = () => {
@@ -37,7 +38,9 @@ const ResetPassword = () => {
       className="flex min-h-svh items-center justify-center bg-background px-4"
     >
       <div className="w-full max-w-sm">
-        <h1 className="text-xl font-semibold text-foreground mb-1 font-display">GenuineCRO</h1>
+        <h1 className="mb-3">
+          <BrandLogo />
+        </h1>
         <p className="text-sm text-muted-foreground mb-6">Set your new password.</p>
         <form onSubmit={handleSubmit} className="space-y-3">
           <div className="relative">

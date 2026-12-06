@@ -54,7 +54,7 @@ const ActionCenter = () => {
   return (
     <AppShell>
       <div className="p-6">
-      <h1 className="text-xl font-semibold text-foreground font-display mb-6">Action Center</h1>
+      <h1 className="text-[1.75rem] leading-tight font-medium text-foreground font-display mb-6">Action center</h1>
 
       {loading ? (
         <p className="text-sm text-muted-foreground">Loading open issues…</p>
@@ -71,7 +71,7 @@ const ActionCenter = () => {
               className={`bg-surface p-4 shadow-card rounded-lg ${severityBorderClass[item.severity]}`}
             >
               <div className="flex items-center justify-between mb-2">
-                <span className="text-[10px] uppercase tracking-wider text-muted-foreground">{item.url.replace(/^https?:\/\//, "")}</span>
+                <span className="text-label text-muted-foreground">{item.url.replace(/^https?:\/\//, "")}</span>
                 <div className="flex items-center gap-1">
                   {statusOptions.map((option) => (
                     <button

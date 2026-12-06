@@ -26,7 +26,7 @@ const AATestChecker = () => {
 
   return (
     <PublicToolLayout
-      title="A/A Test Checker"
+      title="A/A test checker"
       description="Run two identical variants against each other. If the difference is 'significant,' something's wrong with your test setup — not your users."
     >
       <div className="grid grid-cols-2 gap-4 max-w-md">
