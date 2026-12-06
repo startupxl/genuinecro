@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
-import logoImg from "@/assets/logo.svg";
+import BrandLogo from "@/components/BrandLogo";
 
 interface PublicToolLayoutProps {
   title: string;
@@ -15,7 +15,7 @@ const PublicToolLayout = ({ title, description, children }: PublicToolLayoutProp
       <header className="border-b border-border px-4 py-3">
         <div className="max-w-3xl mx-auto flex items-center justify-between">
           <Link to="/" aria-label="GenuineCRO">
-            <img src={logoImg} alt="GenuineCRO" className="h-9 object-contain" />
+            <BrandLogo size="sm" />
           </Link>
           <Link
             to="/"

@@ -7,6 +7,24 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Brand wordmark: "GenuineCRO" in Newsreader, self-hosted, matching genuinecro.com. Used only by BrandLogo. */
+@font-face {
+  font-family: 'Newsreader';
+  src: url('./assets/fonts/Newsreader-var.woff2') format('woff2-variations'), url('./assets/fonts/Newsreader-var.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+.brand-wordmark {
+  font-family: 'Newsreader', Georgia, serif;
+  font-weight: 560;
+  letter-spacing: -0.025em;
+  line-height: 1;
+  padding-top: 0.25em; /* Newsreader's box sits 0.1em high: this centres the capitals instead */
+  font-variation-settings: "opsz" 72;
+  white-space: nowrap;
+}
+
 @layer base {
   :root {
     --background: 150 12% 97%;

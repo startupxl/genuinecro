@@ -256,4 +256,22 @@ describe("Index — login-gated results", () => {
       expect(screen.getByTestId("initial-url")).toHaveTextContent("https://stripe.com");
     });
   });
+
+  it("prefills the URL field from ?url= (the link box on genuinecro.com)", () => {
+    render(
+      <MemoryRouter initialEntries={["/?url=yourstore.com%2Fproducts%2Fbest-seller"]}>
+        <Index />
+      </MemoryRouter>
+    );
+    expect(screen.getByTestId("initial-url")).toHaveTextContent("https://yourstore.com/products/best-seller");
+  });
+
+  it("ignores a ?url= that isn't a web address", () => {
+    render(
+      <MemoryRouter initialEntries={["/?url=javascript%3Aalert(1)"]}>
+        <Index />
+      </MemoryRouter>
+    );
+    expect(screen.getByTestId("initial-url")).toHaveTextContent("");
+  });
 });
