@@ -32,7 +32,7 @@ const ConversionGoalSelect = ({ value, onChange, disabled }: ConversionGoalSelec
         value={value?.type ?? ""}
         onChange={handleSelectChange}
         disabled={disabled}
-        className="w-full h-10 px-3 rounded-md border border-border bg-background text-sm text-foreground"
+        className="field w-full"
       >
         <option value="" disabled>Select a conversion goal…</option>
         <optgroup label="Macro">
@@ -55,7 +55,7 @@ const ConversionGoalSelect = ({ value, onChange, disabled }: ConversionGoalSelec
           onChange={handleCustomLabelChange}
           disabled={disabled}
           placeholder="Describe the goal…"
-          className="w-full h-10 px-3 rounded-md border border-border bg-background text-sm text-foreground"
+          className="field w-full"
         />
       )}
     </div>

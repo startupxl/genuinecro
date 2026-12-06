@@ -121,7 +121,7 @@ describe("Audits", () => {
       expect(screen.getByTestId("new-audit-modal")).toHaveTextContent("closed");
     });
 
-    fireEvent.click(screen.getByText("New Audit"));
+    fireEvent.click(screen.getByText("New audit"));
 
     expect(screen.getByTestId("new-audit-modal")).toHaveTextContent("open");
     expect(navigateMock).not.toHaveBeenCalledWith("/");

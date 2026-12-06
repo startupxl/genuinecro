@@ -32,7 +32,7 @@ function fillForm() {
   fireEvent.change(screen.getByLabelText("Name"), { target: { value: "Jane Doe" } });
   fireEvent.change(screen.getByLabelText("Email"), { target: { value: "jane@example.com" } });
   fireEvent.click(screen.getByRole("combobox"));
-  fireEvent.click(screen.getByRole("option", { name: "General Inquiry" }));
+  fireEvent.click(screen.getByRole("option", { name: "General inquiry" }));
   fireEvent.change(screen.getByLabelText("Message"), { target: { value: "Something is broken." } });
 }
 
@@ -68,7 +68,7 @@ describe("ContactUs", () => {
     );
 
     fillForm();
-    fireEvent.click(screen.getByText("Send Message"));
+    fireEvent.click(screen.getByText("Send message"));
 
     await waitFor(() => {
       expect(fetchMock).toHaveBeenCalledWith(
@@ -93,7 +93,7 @@ describe("ContactUs", () => {
     );
 
     fillForm();
-    fireEvent.click(screen.getByText("Send Message"));
+    fireEvent.click(screen.getByText("Send message"));
 
     await waitFor(() => {
       expect(toastErrorMock).toHaveBeenCalledWith("Couldn't send your message. Please try again or email us directly.");

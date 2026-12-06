@@ -33,7 +33,7 @@ const sortLabels: Record<SortOption, string> = {
 
 const TABLET_BREAKPOINT = 1024;
 
-const CATEGORY_TABS = ["All", "Technical", "Content", "Conversion", "Trust & Credibility", "Navigation", "Accessibility", "Performance"];
+const CATEGORY_TABS = ["All", "Technical", "Content", "Conversion", "Trust", "Navigation", "Accessibility", "Performance"];
 
 interface AnalysisViewProps {
   result: AnalysisResult;
@@ -215,16 +215,16 @@ const AnalysisView = ({ result, onNewAnalysis, onGoHome, analysisId }: AnalysisV
                   Real data from <span className="text-foreground font-medium">{ga4Metrics.propertyDisplayName}</span> (last 30 days):
                 </span>
                 <span className="text-foreground">
-                  <span className="font-mono">{ga4Metrics.behavioral.sessions}</span> sessions
+                  <span className="tabular-nums">{ga4Metrics.behavioral.sessions}</span> sessions
                 </span>
                 <span className="text-foreground">
-                  <span className="font-mono">{ga4Metrics.behavioral.bounceRate}%</span> bounce
+                  <span className="tabular-nums">{ga4Metrics.behavioral.bounceRate}%</span> bounce
                 </span>
                 <span className="text-foreground">
-                  <span className="font-mono">{ga4Metrics.behavioral.engagementRate}%</span> engaged
+                  <span className="tabular-nums">{ga4Metrics.behavioral.engagementRate}%</span> engaged
                 </span>
                 <span className="text-foreground">
-                  <span className="font-mono">{ga4Metrics.behavioral.conversions}</span> conversions
+                  <span className="tabular-nums">{ga4Metrics.behavioral.conversions}</span> conversions
                 </span>
                 {(ga4Metrics.conversionEventNames?.length ?? 0) === 0 && (
                   <span className="flex items-center gap-1 text-amber-500">
@@ -244,9 +244,9 @@ const AnalysisView = ({ result, onNewAnalysis, onGoHome, analysisId }: AnalysisV
               key={tab}
               type="button"
               onClick={() => setCategoryTab(tab)}
-              className={`px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap transition-colors ${
+              className={`h-8 px-3.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors ${
                 categoryTab === tab
-                  ? "bg-primary text-primary-foreground"
+                  ? "bg-foreground text-background"
                   : "text-muted-foreground hover:text-foreground hover:bg-secondary"
               }`}
             >
@@ -263,9 +263,9 @@ const AnalysisView = ({ result, onNewAnalysis, onGoHome, analysisId }: AnalysisV
           <select
             value={severityFilter}
             onChange={(e) => setSeverityFilter(e.target.value as FrictionSeverity | "all")}
-            className="h-7 text-xs bg-secondary text-secondary-foreground rounded-md px-2 border-none outline-none cursor-pointer min-w-0"
+            className="chip-select min-w-0"
           >
-            <option value="all">All Severity</option>
+            <option value="all">All severities</option>
             <option value="high">Critical</option>
             <option value="med">Warning</option>
             <option value="low">Info</option>
@@ -351,14 +351,14 @@ const AnalysisView = ({ result, onNewAnalysis, onGoHome, analysisId }: AnalysisV
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as SortOption)}
-            className="h-7 text-xs bg-secondary text-secondary-foreground rounded-md px-2 border-none outline-none cursor-pointer min-w-0"
+            className="chip-select min-w-0"
           >
             {(Object.entries(sortLabels) as [SortOption, string][]).map(([k, v]) => (
               <option key={k} value={k}>{v}</option>
             ))}
           </select>
 
-          <span className="text-[10px] text-muted-foreground font-mono ml-1">
+          <span className="text-[10px] text-muted-foreground tabular-nums ml-1">
             {filteredPoints.length}/{result.frictionPoints.length}
           </span>
         </div>

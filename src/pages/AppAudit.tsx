@@ -122,7 +122,7 @@ const AppAudit = () => {
     return (
       <AppShell>
         <div className="p-6 max-w-3xl">
-          <h1 className="text-xl font-semibold text-foreground font-display mb-1">App Audit</h1>
+          <h1 className="text-[1.75rem] leading-tight font-medium text-foreground font-display mb-1">App audit</h1>
           <div className="bg-secondary rounded-md p-4 flex items-start gap-3 max-w-md mt-6">
             <Lock className="h-4 w-4 text-muted-foreground flex-shrink-0 mt-0.5" />
             <div>
@@ -142,7 +142,7 @@ const AppAudit = () => {
   return (
     <AppShell>
       <div className="p-6 max-w-2xl">
-        <h1 className="text-xl font-semibold text-foreground font-display mb-1">App Audit</h1>
+        <h1 className="text-[1.75rem] leading-tight font-medium text-foreground font-display mb-1">App audit</h1>
         <p className="text-sm text-muted-foreground mb-6">
           Screenshot an authenticated in-app screen — onboarding, a dashboard, settings, anything behind login — and get a
           product-experience audit: onboarding friction, feature discoverability, navigation, empty states, upgrade clarity.
@@ -194,24 +194,24 @@ const AppAudit = () => {
 
         <div className="mt-4 space-y-3">
           <div>
-            <label className="text-xs text-muted-foreground block mb-1">Screen name</label>
+            <label className="text-[13px] font-medium text-foreground block mb-1.5">Screen name</label>
             <input
               type="text"
               value={screenLabel}
               onChange={(e) => setScreenLabel(e.target.value)}
               placeholder="e.g. Onboarding — Step 2, or Client App — Dashboard"
-              className="w-full h-10 px-3 rounded-md border border-border bg-background text-sm text-foreground"
+              className="field w-full"
               disabled={running}
             />
           </div>
           <div>
-            <label className="text-xs text-muted-foreground block mb-1">What should this screen let the user do? (optional)</label>
+            <label className="text-[13px] font-medium text-foreground block mb-1.5">What should this screen let the user do? (optional)</label>
             <textarea
               value={context}
               onChange={(e) => setContext(e.target.value)}
               placeholder="e.g. Create their first project within 2 minutes of signing up"
               rows={2}
-              className="w-full px-3 py-2 rounded-md border border-border bg-background text-sm text-foreground resize-none"
+              className="field w-full resize-none"
               disabled={running}
             />
           </div>
@@ -220,10 +220,10 @@ const AppAudit = () => {
         <button
           onClick={handleRun}
           disabled={!canRun}
-          className="mt-4 flex items-center gap-1.5 h-9 px-4 rounded-md bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors disabled:opacity-50"
+          className="mt-4 flex items-center gap-1.5 h-9 px-4 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary-hover transition-colors active:translate-y-px disabled:opacity-50"
         >
           {running ? <RefreshCw className="h-3.5 w-3.5 animate-spin" /> : null}
-          {running ? "Auditing…" : "Run Audit"}
+          {running ? "Auditing…" : "Run audit"}
         </button>
       </div>
     </AppShell>

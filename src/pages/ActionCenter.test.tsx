@@ -66,7 +66,7 @@ describe("ActionCenter", () => {
       expect(screen.getByText("Weak headline")).toBeInTheDocument();
     });
 
-    fireEvent.click(screen.getByText("In Progress"));
+    fireEvent.click(screen.getByText("In progress"));
 
     await waitFor(() => {
       expect(updateActionItemStatusMock).toHaveBeenCalledWith("item-1", "in_progress");
@@ -108,7 +108,7 @@ describe("ActionCenter", () => {
       expect(screen.getByText("Weak headline")).toBeInTheDocument();
     });
 
-    expect(screen.getByText("In Progress")).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByText("To Do")).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByText("In progress")).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByText("To do")).toHaveAttribute("aria-pressed", "false");
   });
 });

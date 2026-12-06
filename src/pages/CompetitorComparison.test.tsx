@@ -109,8 +109,8 @@ describe("CompetitorComparison", () => {
       expect(screen.getByText("78/100")).toBeInTheDocument();
     });
     expect(screen.getByText("65/100")).toBeInTheDocument();
-    expect(screen.getByText("Where You're Ahead")).toBeInTheDocument();
-    expect(screen.getByText("Where They're Ahead")).toBeInTheDocument();
+    expect(screen.getByText("Where you're ahead")).toBeInTheDocument();
+    expect(screen.getByText("Where they're ahead")).toBeInTheDocument();
     expect(runMergedAuditMock).toHaveBeenCalledWith("https://yoursite.com", "homepage", "desktop");
   });
 

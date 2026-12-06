@@ -47,9 +47,9 @@ const categoryIconMap: Record<FrictionCategory, React.ElementType> = {
 };
 
 const severityLabel: Record<string, string> = {
-  high: "Critical Impact",
-  med: "Moderate Impact",
-  low: "Low Impact",
+  high: "Critical impact",
+  med: "Moderate impact",
+  low: "Low impact",
 };
 
 interface EvidencePanelProps {
@@ -117,8 +117,8 @@ const EvidencePanel = ({ point, siteSettings }: EvidencePanelProps) => {
   return (
     <div className="h-full flex flex-col bg-surface">
       <div className="px-4 py-3 border-b border-border/50">
-        <h2 className="text-label text-muted-foreground" style={{ fontSize: "10px" }}>
-          Evidence & Fix
+        <h2 className="text-label text-muted-foreground">
+          Evidence and fix
         </h2>
       </div>
 
@@ -140,7 +140,7 @@ const EvidencePanel = ({ point, siteSettings }: EvidencePanelProps) => {
                     const Icon = categoryIconMap[point.category] || Eye;
                     return <Icon className="h-3.5 w-3.5 text-muted-foreground" />;
                   })()}
-                  <span className="text-label text-muted-foreground" style={{ fontSize: "10px" }}>
+                  <span className="text-label text-muted-foreground">
                     {categoryLabels[point.category]}
                   </span>
                 </div>
@@ -150,8 +150,8 @@ const EvidencePanel = ({ point, siteSettings }: EvidencePanelProps) => {
               {/* Visual Evidence */}
               {point.screenshotUrl && (
                 <div>
-                  <h4 className="text-label text-muted-foreground mb-2" style={{ fontSize: "10px" }}>
-                    Visual Evidence
+                  <h4 className="text-label text-muted-foreground mb-2">
+                    Visual evidence
                   </h4>
                   <div
                     className="relative group cursor-pointer rounded-md overflow-hidden border border-border/50"
@@ -179,8 +179,8 @@ const EvidencePanel = ({ point, siteSettings }: EvidencePanelProps) => {
               <div className="space-y-3">
                 <div>
                   <div className="flex items-center justify-between mb-1">
-                    <span className="text-xs text-muted-foreground">Conversion Impact</span>
-                    <span className="text-xs font-mono font-medium text-foreground">
+                    <span className="text-xs text-muted-foreground">Conversion impact</span>
+                    <span className="text-xs tabular-nums font-medium text-foreground">
                       {point.impactScore}/100
                     </span>
                   </div>
@@ -203,8 +203,8 @@ const EvidencePanel = ({ point, siteSettings }: EvidencePanelProps) => {
                 {/* Estimated revenue impact */}
                 {revenueImpact && (
                   <div className="bg-primary/[0.04] rounded-md p-3 border border-primary/20">
-                    <h4 className="text-label text-primary mb-1.5" style={{ fontSize: "10px" }}>
-                      Estimated Revenue Impact
+                    <h4 className="text-label text-primary mb-1.5">
+                      Estimated revenue impact
                     </h4>
                     <p className="text-sm font-medium text-foreground">
                       ${revenueImpact.low.toLocaleString()} – ${revenueImpact.high.toLocaleString()} / month
@@ -232,8 +232,8 @@ const EvidencePanel = ({ point, siteSettings }: EvidencePanelProps) => {
 
                 {/* Benchmark comparison */}
                 <div className="bg-background rounded-md p-3 border border-border/50">
-                  <h4 className="text-label text-muted-foreground mb-2.5" style={{ fontSize: "10px" }}>
-                    Industry Benchmark
+                  <h4 className="text-label text-muted-foreground mb-2.5">
+                    Industry benchmark
                   </h4>
                   <p className="text-xs text-foreground/70 mb-3 leading-relaxed">
                     {point.benchmark.label}
@@ -241,11 +241,11 @@ const EvidencePanel = ({ point, siteSettings }: EvidencePanelProps) => {
                   <div className="grid grid-cols-2 gap-3">
                     <div>
                       <span className="text-[10px] text-muted-foreground block mb-1">Sites affected</span>
-                      <span className="text-sm font-mono font-medium text-foreground">{point.benchmark.industryAvg}%</span>
+                      <span className="text-sm tabular-nums font-medium text-foreground">{point.benchmark.industryAvg}%</span>
                     </div>
                     <div>
                       <span className="text-[10px] text-muted-foreground block mb-1">Top quartile</span>
-                      <span className="text-sm font-mono font-medium text-primary">{point.benchmark.topPerformers}%</span>
+                      <span className="text-sm tabular-nums font-medium text-primary">{point.benchmark.topPerformers}%</span>
                     </div>
                   </div>
                   <div className="mt-2.5 relative h-1.5 bg-secondary rounded-full overflow-hidden">
@@ -267,7 +267,7 @@ const EvidencePanel = ({ point, siteSettings }: EvidencePanelProps) => {
 
               {/* Description */}
               <div>
-                <h4 className="text-label text-muted-foreground mb-2" style={{ fontSize: "10px" }}>
+                <h4 className="text-label text-muted-foreground mb-2">
                   Analysis
                 </h4>
                 <p className="text-body text-foreground/80">{point.description}</p>
@@ -276,8 +276,8 @@ const EvidencePanel = ({ point, siteSettings }: EvidencePanelProps) => {
               {/* Evidence Base */}
               {point.sourceCitation && (
                 <div className="bg-primary/[0.04] rounded-md p-3 border border-primary/20">
-                  <h4 className="text-label text-primary mb-1.5" style={{ fontSize: "10px" }}>
-                    Evidence Base
+                  <h4 className="text-label text-primary mb-1.5">
+                    Evidence base
                   </h4>
                   <p className="text-xs text-foreground/80 leading-relaxed">{point.sourceCitation}</p>
                 </div>
@@ -288,9 +288,8 @@ const EvidencePanel = ({ point, siteSettings }: EvidencePanelProps) => {
                 <label
                   htmlFor="user-evidence"
                   className="text-label text-muted-foreground mb-2 block"
-                  style={{ fontSize: "10px" }}
                 >
-                  Your Supporting Evidence
+                  Your supporting evidence
                 </label>
                 <textarea
                   id="user-evidence"
@@ -298,7 +297,7 @@ const EvidencePanel = ({ point, siteSettings }: EvidencePanelProps) => {
                   onChange={(e) => setEvidenceDraft(e.target.value)}
                   placeholder="Add your own notes, links, or screenshots backing this finding — useful when presenting to a client."
                   rows={3}
-                  className="w-full text-xs text-foreground bg-background rounded-md p-3 border border-border/50 resize-none placeholder:text-muted-foreground"
+                  className="field w-full text-xs resize-none"
                 />
                 <button
                   onClick={handleSaveEvidence}
@@ -312,12 +311,12 @@ const EvidencePanel = ({ point, siteSettings }: EvidencePanelProps) => {
               {/* Affected pages (domain-aggregated view only) */}
               {point.affectedUrls && (
                 <div>
-                  <h4 className="text-label text-muted-foreground mb-2" style={{ fontSize: "10px" }}>
-                    Affected Pages ({point.affectedUrls.length})
+                  <h4 className="text-label text-muted-foreground mb-2">
+                    Affected pages ({point.affectedUrls.length})
                   </h4>
                   <div className="bg-background rounded-md p-3 border border-border/50 space-y-1 max-h-32 overflow-y-auto">
                     {point.affectedUrls.map((url) => (
-                      <p key={url} className="text-xs font-mono text-foreground truncate">{url}</p>
+                      <p key={url} className="text-xs text-foreground truncate">{url}</p>
                     ))}
                   </div>
                 </div>
@@ -325,19 +324,19 @@ const EvidencePanel = ({ point, siteSettings }: EvidencePanelProps) => {
 
               {/* Selector */}
               <div>
-                <h4 className="text-label text-muted-foreground mb-2" style={{ fontSize: "10px" }}>
-                  Affected Element
+                <h4 className="text-label text-muted-foreground mb-2">
+                  Affected element
                 </h4>
                 <div className="bg-background rounded-md p-3 border border-border/50">
-                  <code className="text-xs font-mono text-foreground">{point.selector}</code>
+                  <code className="text-xs text-foreground">{point.selector}</code>
                 </div>
               </div>
 
               {/* Fix */}
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <h4 className="text-label text-muted-foreground" style={{ fontSize: "10px" }}>
-                    Recommended Fix
+                  <h4 className="text-label text-muted-foreground">
+                    Recommended fix
                   </h4>
                   <button
                     onClick={handleCopy}
@@ -355,7 +354,7 @@ const EvidencePanel = ({ point, siteSettings }: EvidencePanelProps) => {
                   </button>
                 </div>
                 <div className="bg-foreground/[0.03] rounded-md p-3 border border-border/50">
-                  <code className="text-xs font-mono text-foreground whitespace-pre-wrap leading-relaxed">
+                  <code className="text-xs text-foreground whitespace-pre-wrap leading-relaxed">
                     {point.fix}
                   </code>
                 </div>
@@ -365,8 +364,8 @@ const EvidencePanel = ({ point, siteSettings }: EvidencePanelProps) => {
               <div>
                 <div className="flex items-center gap-2 mb-2">
                   <Wand2 className="h-3.5 w-3.5 text-primary" />
-                  <h4 className="text-label text-muted-foreground" style={{ fontSize: "10px" }}>
-                    Test Copy Variants
+                  <h4 className="text-label text-muted-foreground">
+                    Test copy variants
                   </h4>
                 </div>
                 {capabilities.canGenerateVariants ? (
@@ -374,17 +373,17 @@ const EvidencePanel = ({ point, siteSettings }: EvidencePanelProps) => {
                     <button
                       onClick={handleGenerateVariants}
                       disabled={generatingVariants}
-                      className="flex items-center gap-1.5 h-8 px-3 rounded-md bg-primary text-primary-foreground text-xs font-medium hover:bg-primary/90 transition-colors disabled:opacity-50"
+                      className="flex items-center gap-1.5 h-8 px-3 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary-hover transition-colors active:translate-y-px disabled:opacity-50"
                     >
                       <Wand2 className="h-3 w-3" />
-                      {generatingVariants ? "Generating…" : "Generate Test Copy"}
+                      {generatingVariants ? "Generating…" : "Generate test copy"}
                     </button>
                     {variants && (
                       <div className="mt-3 space-y-2">
                         {variants.map((variant) => (
                           <div key={variant.label} className="bg-background rounded-md p-3 border border-border/50">
                             <div className="flex items-center justify-between mb-1">
-                              <span className="text-[10px] font-medium text-primary uppercase tracking-wider">
+                              <span className="text-label text-primary">
                                 {variant.label}
                               </span>
                               <button
@@ -417,13 +416,13 @@ const EvidencePanel = ({ point, siteSettings }: EvidencePanelProps) => {
               <div>
                 <div className="flex items-center gap-2 mb-2">
                   <FlaskConical className="h-3.5 w-3.5 text-primary" />
-                  <h4 className="text-label text-muted-foreground" style={{ fontSize: "10px" }}>
-                    A/B Test Recommendation
+                  <h4 className="text-label text-muted-foreground">
+                    A/B test recommendation
                   </h4>
                 </div>
                 <div className="bg-primary/[0.04] rounded-md p-3 border border-primary/20 space-y-3">
                   <div>
-                    <span className="text-[10px] font-medium text-primary uppercase tracking-wider">{point.abTest.testName}</span>
+                    <span className="text-label text-primary">{point.abTest.testName}</span>
                   </div>
                   <div>
                     <span className="text-[10px] text-muted-foreground block mb-0.5">Hypothesis</span>
@@ -441,12 +440,12 @@ const EvidencePanel = ({ point, siteSettings }: EvidencePanelProps) => {
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <span className="text-[10px] text-muted-foreground block mb-0.5">Primary Metric</span>
-                      <span className="text-xs font-mono font-medium text-foreground">{point.abTest.metric}</span>
+                      <span className="text-[10px] text-muted-foreground block mb-0.5">Primary metric</span>
+                      <span className="text-xs font-medium text-foreground">{point.abTest.metric}</span>
                     </div>
                     <div>
                       <span className="text-[10px] text-muted-foreground block mb-0.5">Duration</span>
-                      <span className="text-xs font-mono font-medium text-foreground">{point.abTest.duration}</span>
+                      <span className="text-xs font-medium text-foreground">{point.abTest.duration}</span>
                     </div>
                   </div>
                   {point.abTest.durationRationale && (
@@ -462,7 +461,7 @@ const EvidencePanel = ({ point, siteSettings }: EvidencePanelProps) => {
                   <span className="text-xs text-muted-foreground">
                     {severityLabel[point.severity]}
                   </span>
-                  <span className="text-xs font-mono text-muted-foreground">
+                  <span className="text-xs text-muted-foreground">
                     ID: {point.id}
                   </span>
                 </div>

@@ -58,7 +58,7 @@ const MetadataBar = ({ url, timestamp, device, issueCount, analysisType, convers
           type="url"
           value={newUrl}
           onChange={(e) => setNewUrl(e.target.value)}
-          className="flex-1 text-xs font-mono bg-transparent text-foreground placeholder:text-muted-foreground focus:outline-none min-w-0"
+          className="flex-1 text-xs bg-transparent text-foreground placeholder:text-muted-foreground focus:outline-none min-w-0"
           placeholder="Enter URL..."
         />
       </form>

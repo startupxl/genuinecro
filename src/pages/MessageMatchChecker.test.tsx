@@ -62,7 +62,7 @@ describe("MessageMatchChecker", () => {
     await waitFor(() => {
       expect(screen.getByText("85/100")).toBeInTheDocument();
     });
-    expect(screen.getByText("Strong Match")).toBeInTheDocument();
+    expect(screen.getByText("Strong match")).toBeInTheDocument();
     expect(screen.getByText("50% Off Everything Today")).toBeInTheDocument();
     expect(screen.getByText("Headline restates the 50% off offer")).toBeInTheDocument();
     expect(checkMessageMatchMock).toHaveBeenCalledWith("https://example.com", "Get 50% off your first order");

@@ -48,7 +48,7 @@ describe("WorkspaceNav", () => {
       </MemoryRouter>
     );
 
-    ["Home", "Dashboard", "Audits", "Action Center", "Monitoring", "Funnels", "App Audit", "Reports", "Message Match", "Competitor Comparison", "Experiment Workbench"].forEach((label) => {
+    ["Home", "Dashboard", "Audits", "Action center", "Monitoring", "Funnels", "App audit", "Reports", "Message match", "Competitor comparison", "Experiment workbench"].forEach((label) => {
       expect(screen.getByText(label)).toBeInTheDocument();
     });
     ["Technical", "Content", "Conversion", "Analysis"].forEach((label) => {
@@ -131,7 +131,7 @@ describe("WorkspaceNav", () => {
     );
 
     const profileEl = screen.getByText("Jane");
-    const lastNavEl = screen.getByText("Experiment Workbench");
+    const lastNavEl = screen.getByText("Experiment workbench");
     // eslint-disable-next-line no-bitwise
     expect(lastNavEl.compareDocumentPosition(profileEl) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 
@@ -160,7 +160,7 @@ describe("WorkspaceNav", () => {
     );
 
     const signInEl = screen.getByText("Sign in");
-    const lastNavEl = screen.getByText("Experiment Workbench");
+    const lastNavEl = screen.getByText("Experiment workbench");
     // eslint-disable-next-line no-bitwise
     expect(lastNavEl.compareDocumentPosition(signInEl) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });

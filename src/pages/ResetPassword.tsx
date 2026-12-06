@@ -4,6 +4,7 @@ import { Lock } from "lucide-react";
 import { confirmPasswordReset } from "firebase/auth";
 import { auth } from "@/integrations/firebase/client";
 import { toast } from "sonner";
+import BrandLogo from "@/components/BrandLogo";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
 const ResetPassword = () => {
@@ -22,7 +23,7 @@ const ResetPassword = () => {
     setLoading(true);
     try {
       await confirmPasswordReset(auth, oobCode, password);
-      toast.success("Password updated successfully!");
+      toast.success("Password updated");
       navigate("/");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Failed to update password");
@@ -37,7 +38,9 @@ const ResetPassword = () => {
       className="flex min-h-svh items-center justify-center bg-background px-4"
     >
       <div className="w-full max-w-sm">
-        <h1 className="text-xl font-semibold text-foreground mb-1 font-display">GenuineCRO</h1>
+        <h1 className="mb-3">
+          <BrandLogo />
+        </h1>
         <p className="text-sm text-muted-foreground mb-6">Set your new password.</p>
         <form onSubmit={handleSubmit} className="space-y-3">
           <div className="relative">
@@ -47,7 +50,7 @@ const ResetPassword = () => {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="New password"
-              className="w-full h-10 pl-10 pr-3 rounded-md bg-surface border border-border text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/20"
+              className="field w-full pl-10"
               required
               minLength={6}
             />
@@ -55,9 +58,9 @@ const ResetPassword = () => {
           <button
             type="submit"
             disabled={loading}
-            className="w-full h-10 rounded-md bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors disabled:opacity-50"
+            className="w-full h-10 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary-hover transition-colors active:translate-y-px disabled:opacity-50"
           >
-            {loading ? "Updating…" : "Update Password"}
+            {loading ? "Updating…" : "Update password"}
           </button>
         </form>
       </div>

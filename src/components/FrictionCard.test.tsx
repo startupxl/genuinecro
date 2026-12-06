@@ -22,28 +22,42 @@ function buildPoint(overrides: Partial<FrictionPoint> = {}): FrictionPoint {
 }
 
 describe("FrictionCard", () => {
-  it("applies a red left-border stripe and 'Critical' label for high severity", () => {
+  it("labels severity in words: Critical, Warning, Info", () => {
+    for (const [severity, label] of [["high", "Critical"], ["med", "Warning"], ["low", "Info"]] as const) {
+      const { unmount } = render(
+        <FrictionCard point={buildPoint({ severity })} index={0} isSelected={false} onClick={() => {}} />
+      );
+      expect(screen.getByText(label)).toBeInTheDocument();
+      unmount();
+    }
+  });
+
+  it("marks its place in the list with a numbered pin, like the homepage's 'What to fix first' notes", () => {
+    render(<FrictionCard point={buildPoint()} index={4} isSelected={false} onClick={() => {}} />);
+    expect(screen.getByText("5")).toHaveClass("fix-pin");
+  });
+
+  it("uses the red pen pin only for the top three, a quiet pin after that", () => {
+    const { unmount } = render(<FrictionCard point={buildPoint()} index={2} isSelected={false} onClick={() => {}} />);
+    expect(screen.getByText("3")).not.toHaveClass("fix-pin--quiet");
+    unmount();
+    render(<FrictionCard point={buildPoint()} index={3} isSelected={false} onClick={() => {}} />);
+    expect(screen.getByText("4")).toHaveClass("fix-pin--quiet");
+  });
+
+  it("drops the coloured left-border stripe", () => {
     const { container } = render(
       <FrictionCard point={buildPoint({ severity: "high" })} index={0} isSelected={false} onClick={() => {}} />
     );
-    expect(container.firstChild).toHaveClass("border-l-friction-high");
-    expect(screen.getByText("Critical")).toBeInTheDocument();
+    expect((container.firstChild as HTMLElement).className).not.toMatch(/border-l-/);
   });
 
-  it("applies the medium-severity border and 'Warning' label", () => {
-    const { container } = render(
-      <FrictionCard point={buildPoint({ severity: "med" })} index={0} isSelected={false} onClick={() => {}} />
-    );
-    expect(container.firstChild).toHaveClass("border-l-friction-med");
-    expect(screen.getByText("Warning")).toBeInTheDocument();
-  });
-
-  it("applies the low-severity border and 'Info' label", () => {
-    const { container } = render(
-      <FrictionCard point={buildPoint({ severity: "low" })} index={0} isSelected={false} onClick={() => {}} />
-    );
-    expect(container.firstChild).toHaveClass("border-l-friction-low");
-    expect(screen.getByText("Info")).toBeInTheDocument();
+  it("shows what the fix is worth as plain text, not a pill", () => {
+    render(<FrictionCard point={buildPoint()} index={0} isSelected={false} onClick={() => {}} />);
+    const worth = screen.getByText("Could increase conversion by 10%");
+    expect(worth.className).not.toMatch(/rounded|bg-/);
+    expect(worth.parentElement?.className ?? "").not.toMatch(/rounded|bg-/);
+    expect(worth).toHaveClass("text-primary");
   });
 
   it("no longer renders a pill-shaped severity badge", () => {

@@ -38,7 +38,7 @@ const SiteDetail = () => {
     return (
       <AppShell>
         <div className="p-6">
-          <p className="text-muted-foreground">Please sign in to view this site.</p>
+          <p className="text-muted-foreground">Sign in to see this site.</p>
         </div>
       </AppShell>
     );

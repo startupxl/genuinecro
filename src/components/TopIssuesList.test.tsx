@@ -25,14 +25,19 @@ describe("TopIssuesList", () => {
   it("renders each issue with title, category, fix, and impact score", () => {
     render(<TopIssuesList items={[buildItem()]} />);
     expect(screen.getByText("Weak headline")).toBeInTheDocument();
-    expect(screen.getByText("UX Clarity")).toBeInTheDocument();
+    expect(screen.getByText("UX clarity")).toBeInTheDocument();
     expect(screen.getByText("Rewrite the hero headline to state the value prop.")).toBeInTheDocument();
     expect(screen.getByText("80")).toBeInTheDocument();
   });
 
-  it("applies the severity border color per item", () => {
-    const { container } = render(<TopIssuesList items={[buildItem({ severity: "low" })]} />);
-    expect(container.querySelector(".border-l-friction-low")).not.toBeNull();
+  it("numbers issues in rank order with pen-red pins for the top three, quiet after, and no severity stripe", () => {
+    const items = [1, 2, 3, 4].map((n) => buildItem({ id: `i${n}`, title: `Issue ${n}` }));
+    const { container } = render(<TopIssuesList items={items} />);
+    const pins = Array.from(container.querySelectorAll(".fix-pin"));
+    expect(pins.map((p) => p.textContent)).toEqual(["1", "2", "3", "4"]);
+    expect(pins.slice(0, 3).every((p) => !p.classList.contains("fix-pin--quiet"))).toBe(true);
+    expect(pins[3]).toHaveClass("fix-pin--quiet");
+    expect(container.querySelector("[class*='border-l-']")).toBeNull();
   });
 
   it("shows an empty state when there are no issues", () => {

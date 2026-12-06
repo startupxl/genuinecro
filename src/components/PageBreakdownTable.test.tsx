@@ -19,7 +19,7 @@ describe("PageBreakdownTable", () => {
   it("renders a row per page with url, type, score, issue count, and date", () => {
     render(<PageBreakdownTable data={[buildEntry()]} />);
     expect(screen.getByText("https://example.com/checkout")).toBeInTheDocument();
-    expect(screen.getByText("checkout")).toBeInTheDocument();
+    expect(screen.getByText("Checkout")).toBeInTheDocument();
     expect(screen.getByText("55")).toBeInTheDocument();
     expect(screen.getByText("4")).toBeInTheDocument();
     expect(screen.getByText(/Jun 5, 2026/)).toBeInTheDocument();

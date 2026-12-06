@@ -26,12 +26,12 @@ const AATestChecker = () => {
 
   return (
     <PublicToolLayout
-      title="A/A Test Checker"
+      title="A/A test checker"
       description="Run two identical variants against each other. If the difference is 'significant,' something's wrong with your test setup — not your users."
     >
       <div className="grid grid-cols-2 gap-4 max-w-md">
         <div>
-          <label htmlFor="a-visitors" className="text-xs text-muted-foreground block mb-1">
+          <label htmlFor="a-visitors" className="text-[13px] font-medium text-foreground block mb-1.5">
             Variant A visitors
           </label>
           <input
@@ -39,11 +39,11 @@ const AATestChecker = () => {
             type="number"
             value={aVisitors}
             onChange={(e) => setAVisitors(e.target.value)}
-            className="w-full h-10 px-3 rounded-md border border-border bg-surface text-sm text-foreground"
+            className="field w-full"
           />
         </div>
         <div>
-          <label htmlFor="a-conversions" className="text-xs text-muted-foreground block mb-1">
+          <label htmlFor="a-conversions" className="text-[13px] font-medium text-foreground block mb-1.5">
             Variant A conversions
           </label>
           <input
@@ -51,11 +51,11 @@ const AATestChecker = () => {
             type="number"
             value={aConversions}
             onChange={(e) => setAConversions(e.target.value)}
-            className="w-full h-10 px-3 rounded-md border border-border bg-surface text-sm text-foreground"
+            className="field w-full"
           />
         </div>
         <div>
-          <label htmlFor="b-visitors" className="text-xs text-muted-foreground block mb-1">
+          <label htmlFor="b-visitors" className="text-[13px] font-medium text-foreground block mb-1.5">
             Variant B visitors
           </label>
           <input
@@ -63,11 +63,11 @@ const AATestChecker = () => {
             type="number"
             value={bVisitors}
             onChange={(e) => setBVisitors(e.target.value)}
-            className="w-full h-10 px-3 rounded-md border border-border bg-surface text-sm text-foreground"
+            className="field w-full"
           />
         </div>
         <div>
-          <label htmlFor="b-conversions" className="text-xs text-muted-foreground block mb-1">
+          <label htmlFor="b-conversions" className="text-[13px] font-medium text-foreground block mb-1.5">
             Variant B conversions
           </label>
           <input
@@ -75,7 +75,7 @@ const AATestChecker = () => {
             type="number"
             value={bConversions}
             onChange={(e) => setBConversions(e.target.value)}
-            className="w-full h-10 px-3 rounded-md border border-border bg-surface text-sm text-foreground"
+            className="field w-full"
           />
         </div>
       </div>
@@ -83,7 +83,7 @@ const AATestChecker = () => {
       <button
         onClick={handleCheck}
         disabled={!isComplete}
-        className="mt-4 h-10 px-4 rounded-md bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors disabled:opacity-50"
+        className="mt-4 h-10 px-4 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary-hover transition-colors active:translate-y-px disabled:opacity-50"
       >
         Check
       </button>

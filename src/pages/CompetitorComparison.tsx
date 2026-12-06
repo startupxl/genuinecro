@@ -68,31 +68,31 @@ const CompetitorComparison = () => {
   return (
     <AppShell>
       <div className="p-6 max-w-3xl">
-        <h1 className="text-xl font-semibold text-foreground font-display mb-1">Competitor Comparison</h1>
+        <h1 className="text-[1.75rem] leading-tight font-medium text-foreground font-display mb-1">Competitor comparison</h1>
         <p className="text-sm text-muted-foreground mb-6">
           See how your page's conversion score stacks up against a competitor's, category by category.
         </p>
 
         <div className="space-y-3 mb-6">
           <div>
-            <label className="text-xs text-muted-foreground block mb-1">Your page URL</label>
+            <label className="text-[13px] font-medium text-foreground block mb-1.5">Your page URL</label>
             <input
               type="text"
               value={yourUrl}
               onChange={(e) => setYourUrl(e.target.value)}
               placeholder="yoursite.com/page"
-              className="w-full h-10 px-3 rounded-md border border-border bg-surface text-sm text-foreground"
+              className="field w-full"
               disabled={isRunning}
             />
           </div>
           <div>
-            <label className="text-xs text-muted-foreground block mb-1">Competitor's page URL</label>
+            <label className="text-[13px] font-medium text-foreground block mb-1.5">Competitor's page URL</label>
             <input
               type="text"
               value={competitorUrl}
               onChange={(e) => setCompetitorUrl(e.target.value)}
               placeholder="competitor.com/page"
-              className="w-full h-10 px-3 rounded-md border border-border bg-surface text-sm text-foreground"
+              className="field w-full"
               disabled={isRunning}
             />
           </div>
@@ -119,7 +119,7 @@ const CompetitorComparison = () => {
           <button
             onClick={handleCompare}
             disabled={isRunning || !yourUrl.trim() || !competitorUrl.trim()}
-            className="flex items-center gap-1.5 h-10 px-4 rounded-md bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors disabled:opacity-50"
+            className="flex items-center gap-1.5 h-10 px-4 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary-hover transition-colors active:translate-y-px disabled:opacity-50"
           >
             {isRunning ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Swords className="h-4 w-4" />}
             {isRunning ? "Comparing…" : "Compare"}
@@ -130,18 +130,18 @@ const CompetitorComparison = () => {
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-3">
               <div className="bg-surface border border-border rounded-lg p-4">
-                <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">Your Score</p>
-                <p className="text-2xl font-semibold text-foreground">{yourResult.conversionScore}/100</p>
+                <p className="text-label text-muted-foreground mb-1">Your score</p>
+                <p className="font-display text-[1.75rem] leading-none tabular-nums text-foreground">{yourResult.conversionScore}/100</p>
               </div>
               <div className="bg-surface border border-border rounded-lg p-4">
-                <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">Competitor Score</p>
-                <p className="text-2xl font-semibold text-foreground">{competitorResult.conversionScore}/100</p>
+                <p className="text-label text-muted-foreground mb-1">Competitor score</p>
+                <p className="font-display text-[1.75rem] leading-none tabular-nums text-foreground">{competitorResult.conversionScore}/100</p>
               </div>
             </div>
 
             {ahead.length > 0 && (
               <div className="bg-surface border border-border rounded-lg p-4">
-                <p className="text-[10px] uppercase tracking-wider text-primary mb-2">Where You're Ahead</p>
+                <p className="text-label text-primary mb-2">Where you're ahead</p>
                 <ul className="space-y-1.5">
                   {ahead.map((row) => (
                     <li key={row.category} className="text-sm text-foreground flex items-center gap-1.5">
@@ -155,7 +155,7 @@ const CompetitorComparison = () => {
 
             {behind.length > 0 && (
               <div className="bg-surface border border-border rounded-lg p-4">
-                <p className="text-[10px] uppercase tracking-wider text-friction-high mb-2">Where They're Ahead</p>
+                <p className="text-label text-friction-high mb-2">Where they're ahead</p>
                 <ul className="space-y-1.5">
                   {behind.map((row) => (
                     <li key={row.category} className="text-sm text-foreground flex items-center gap-1.5">
@@ -168,12 +168,12 @@ const CompetitorComparison = () => {
             )}
 
             <div className="bg-surface border border-border rounded-lg p-4">
-              <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-2">Full Category Breakdown</p>
+              <p className="text-label text-muted-foreground mb-2">Full category breakdown</p>
               <div className="space-y-2">
                 {comparisonRows.map((row) => (
                   <div key={row.category} className="flex items-center justify-between text-sm">
                     <span className="text-muted-foreground">{categoryLabels[row.category] || row.category}</span>
-                    <span className="font-mono text-foreground">
+                    <span className="tabular-nums text-foreground">
                       {row.yourScore} <span className="text-muted-foreground">vs</span> {row.competitorScore}
                     </span>
                   </div>

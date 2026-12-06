@@ -25,12 +25,12 @@ const SampleSizeCalculator = () => {
 
   return (
     <PublicToolLayout
-      title="A/B Test Sample Size Calculator"
+      title="A/B test sample size calculator"
       description="Figure out how many visitors each variant needs before you can trust your test's results. Works with any A/B testing tool — Optimizely, VWO, Google Optimize, or a homegrown setup."
     >
       <div className="space-y-4 max-w-md">
         <div>
-          <label htmlFor="baseline-rate" className="text-xs text-muted-foreground block mb-1">
+          <label htmlFor="baseline-rate" className="text-[13px] font-medium text-foreground block mb-1.5">
             Baseline conversion rate (%)
           </label>
           <input
@@ -38,11 +38,11 @@ const SampleSizeCalculator = () => {
             type="number"
             value={baselineConversionRate}
             onChange={(e) => setBaselineConversionRate(e.target.value)}
-            className="w-full h-10 px-3 rounded-md border border-border bg-surface text-sm text-foreground"
+            className="field w-full"
           />
         </div>
         <div>
-          <label htmlFor="mde" className="text-xs text-muted-foreground block mb-1">
+          <label htmlFor="mde" className="text-[13px] font-medium text-foreground block mb-1.5">
             Minimum detectable effect (% relative lift)
           </label>
           <input
@@ -50,19 +50,19 @@ const SampleSizeCalculator = () => {
             type="number"
             value={minimumDetectableEffect}
             onChange={(e) => setMinimumDetectableEffect(e.target.value)}
-            className="w-full h-10 px-3 rounded-md border border-border bg-surface text-sm text-foreground"
+            className="field w-full"
           />
         </div>
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label htmlFor="confidence-level" className="text-xs text-muted-foreground block mb-1">
+            <label htmlFor="confidence-level" className="text-[13px] font-medium text-foreground block mb-1.5">
               Confidence level (%)
             </label>
             <select
               id="confidence-level"
               value={confidenceLevel}
               onChange={(e) => setConfidenceLevel(e.target.value)}
-              className="w-full h-10 px-3 rounded-md border border-border bg-surface text-sm text-foreground"
+              className="field w-full"
             >
               <option value="90">90%</option>
               <option value="95">95%</option>
@@ -70,14 +70,14 @@ const SampleSizeCalculator = () => {
             </select>
           </div>
           <div>
-            <label htmlFor="statistical-power" className="text-xs text-muted-foreground block mb-1">
+            <label htmlFor="statistical-power" className="text-[13px] font-medium text-foreground block mb-1.5">
               Statistical power (%)
             </label>
             <select
               id="statistical-power"
               value={statisticalPower}
               onChange={(e) => setStatisticalPower(e.target.value)}
-              className="w-full h-10 px-3 rounded-md border border-border bg-surface text-sm text-foreground"
+              className="field w-full"
             >
               <option value="80">80%</option>
               <option value="90">90%</option>
@@ -86,7 +86,7 @@ const SampleSizeCalculator = () => {
         </div>
         <button
           onClick={handleCalculate}
-          className="h-10 px-4 rounded-md bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors"
+          className="h-10 px-4 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary-hover transition-colors active:translate-y-px"
         >
           Calculate
         </button>
@@ -95,12 +95,12 @@ const SampleSizeCalculator = () => {
       {result && (
         <div className="mt-6 grid grid-cols-2 gap-3 max-w-md">
           <div className="bg-surface border border-border rounded-lg p-4">
-            <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">Sample size per variant</p>
-            <p className="text-2xl font-semibold text-foreground">{result.samplePerVariant.toLocaleString()}</p>
+            <p className="text-label text-muted-foreground mb-1">Sample size per variant</p>
+            <p className="font-display text-[1.75rem] leading-none tabular-nums text-foreground">{result.samplePerVariant.toLocaleString()}</p>
           </div>
           <div className="bg-surface border border-border rounded-lg p-4">
-            <p className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">Total sample needed</p>
-            <p className="text-2xl font-semibold text-foreground">{result.totalSample.toLocaleString()}</p>
+            <p className="text-label text-muted-foreground mb-1">Total sample needed</p>
+            <p className="font-display text-[1.75rem] leading-none tabular-nums text-foreground">{result.totalSample.toLocaleString()}</p>
           </div>
         </div>
       )}

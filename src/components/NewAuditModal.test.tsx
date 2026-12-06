@@ -71,7 +71,7 @@ describe("NewAuditModal", () => {
         <NewAuditModal open={false} onOpenChange={vi.fn()} />
       </MemoryRouter>
     );
-    expect(screen.queryByText("New Audit")).not.toBeInTheDocument();
+    expect(screen.queryByText("New audit")).not.toBeInTheDocument();
   });
 
   it("runs a merged scan and navigates to the new audit's detail page on success", async () => {

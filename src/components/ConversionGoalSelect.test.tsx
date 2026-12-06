@@ -11,8 +11,8 @@ describe("ConversionGoalSelect", () => {
     expect(optgroups).toHaveLength(2);
     expect(optgroups[0]).toHaveAttribute("label", "Macro");
     expect(optgroups[1]).toHaveAttribute("label", "Micro");
-    expect(screen.getByRole("option", { name: "Purchase / Transaction" })).toBeInTheDocument();
-    expect(screen.getByRole("option", { name: "Lead Form Submission" })).toBeInTheDocument();
+    expect(screen.getByRole("option", { name: "Purchase" })).toBeInTheDocument();
+    expect(screen.getByRole("option", { name: "Lead form submission" })).toBeInTheDocument();
     expect(screen.getByRole("option", { name: "Custom goal…" })).toBeInTheDocument();
   });
 

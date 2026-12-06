@@ -69,7 +69,7 @@ const Settings = () => {
       toast.success("Google Analytics connected — add your first site below");
       refreshGa4Status();
     } else if (ga4Param === "error") {
-      toast.error("Failed to connect Google Analytics. Please try again.");
+      toast.error("Couldn’t connect Google Analytics. Try again in a moment.");
     }
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev);
@@ -153,7 +153,7 @@ const Settings = () => {
       <div className="max-w-3xl mx-auto w-full px-4 py-8 space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-xl font-semibold text-foreground font-display">Settings</h1>
+            <h1 className="text-[1.75rem] leading-tight font-medium text-foreground font-display">Settings</h1>
             <p className="text-sm text-muted-foreground mt-1">Manage your notifications and preferences</p>
           </div>
           {dirty && (
@@ -176,11 +176,11 @@ const Settings = () => {
           <CardContent className="space-y-5">
             <div className="flex items-center justify-between">
               <div className="space-y-0.5">
-                <Label className="text-sm">Email Notifications</Label>
+                <Label className="text-sm">Email notifications</Label>
                 <p className="text-xs text-muted-foreground">Receive important updates via email</p>
               </div>
               <Switch
-                aria-label="Email Notifications"
+                aria-label="Email notifications"
                 checked={settings.emailNotifications}
                 onCheckedChange={(v) => update("emailNotifications", v)}
               />
@@ -188,11 +188,11 @@ const Settings = () => {
             <Separator />
             <div className="flex items-center justify-between">
               <div className="space-y-0.5">
-                <Label className="text-sm">Analysis Alerts</Label>
+                <Label className="text-sm">Analysis alerts</Label>
                 <p className="text-xs text-muted-foreground">Get notified when your analysis is ready</p>
               </div>
               <Switch
-                aria-label="Analysis Alerts"
+                aria-label="Analysis alerts"
                 checked={settings.analysisAlerts}
                 onCheckedChange={(v) => update("analysisAlerts", v)}
               />
@@ -200,11 +200,11 @@ const Settings = () => {
             <Separator />
             <div className="flex items-center justify-between">
               <div className="space-y-0.5">
-                <Label className="text-sm">Weekly Digest</Label>
+                <Label className="text-sm">Weekly digest</Label>
                 <p className="text-xs text-muted-foreground">Receive a weekly summary of your CRO insights</p>
               </div>
               <Switch
-                aria-label="Weekly Digest"
+                aria-label="Weekly digest"
                 checked={settings.weeklyDigest}
                 onCheckedChange={(v) => update("weeklyDigest", v)}
               />
@@ -212,11 +212,11 @@ const Settings = () => {
             <Separator />
             <div className="flex items-center justify-between">
               <div className="space-y-0.5">
-                <Label className="text-sm">Marketing Emails</Label>
+                <Label className="text-sm">Marketing emails</Label>
                 <p className="text-xs text-muted-foreground">Product news, tips, and feature announcements</p>
               </div>
               <Switch
-                aria-label="Marketing Emails"
+                aria-label="Marketing emails"
                 checked={settings.marketingEmails}
                 onCheckedChange={(v) => update("marketingEmails", v)}
               />
@@ -229,14 +229,14 @@ const Settings = () => {
           <CardHeader>
             <CardTitle className="text-lg flex items-center gap-2">
               <Globe className="h-4 w-4 text-primary" />
-              Analysis Preferences
+              Analysis preferences
             </CardTitle>
             <CardDescription>Customize your default analysis settings</CardDescription>
           </CardHeader>
           <CardContent className="space-y-5">
             <div className="flex items-center justify-between">
               <div className="space-y-0.5">
-                <Label className="text-sm">Default Device</Label>
+                <Label className="text-sm">Default device</Label>
                 <p className="text-xs text-muted-foreground">Pre-selected device when starting a new analysis</p>
               </div>
               <Select
@@ -256,11 +256,11 @@ const Settings = () => {
             <Separator />
             <div className="flex items-center justify-between">
               <div className="space-y-0.5">
-                <Label className="text-sm">Auto-detect Page Type</Label>
+                <Label className="text-sm">Auto-detect page type</Label>
                 <p className="text-xs text-muted-foreground">Automatically detect page type from URL patterns</p>
               </div>
               <Switch
-                aria-label="Auto-detect Page Type"
+                aria-label="Auto-detect page type"
                 checked={settings.autoDetectPageType}
                 onCheckedChange={(v) => update("autoDetectPageType", v)}
               />
@@ -344,14 +344,14 @@ const Settings = () => {
                       value={newSiteDomain}
                       onChange={(e) => setNewSiteDomain(e.target.value)}
                       placeholder="example.com"
-                      className="h-9 px-3 rounded-md border border-border bg-background text-sm text-foreground flex-1 min-w-[140px]"
+                      className="field field--sm flex-1 min-w-[140px]"
                       disabled={addingSite}
                     />
                     <select
                       aria-label="GA4 property"
                       value={newSitePropertyId}
                       onChange={(e) => setNewSitePropertyId(e.target.value)}
-                      className="h-9 px-3 rounded-md border border-border bg-background text-sm text-foreground min-w-[200px]"
+                      className="field field--sm min-w-[200px]"
                       disabled={addingSite}
                     >
                       <option value="">Choose GA4 property</option>

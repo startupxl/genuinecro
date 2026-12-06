@@ -1,80 +1,69 @@
-@font-face { font-family: 'Instrument Serif'; src: url('/fonts/InstrumentSerif-400.woff2') format('woff2'); font-weight: 400 700; font-style: normal; font-display: swap; }
-@font-face { font-family: 'Instrument Serif'; src: url('/fonts/InstrumentSerif-400-italic.woff2') format('woff2'); font-weight: 400 700; font-style: italic; font-display: swap; }
-@font-face { font-family: 'Hanken Grotesk'; src: url('/fonts/HankenGrotesk-var.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; }
-@font-face { font-family: 'Geist Mono'; src: url('/fonts/GeistMono-500.woff') format('woff'); font-weight: 400 600; font-style: normal; font-display: swap; }
+/*
+ * GenuineCRO app theme, matched to genuinecro.com.
+ * Type: Newsreader for page titles and score numbers, Schibsted Grotesk for everything else.
+ * Colour: bottle green brand on porcelain. Pen red only marks what to fix (and destructive actions);
+ * highlighter yellow only for text selection.
+ */
+@font-face { font-family: 'Newsreader'; src: url('/fonts/Newsreader-var.woff2') format('woff2'); font-weight: 400 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Schibsted Grotesk'; src: url('/fonts/SchibstedGrotesk-var.woff2') format('woff2'); font-weight: 400 800; font-style: normal; font-display: swap; }
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* Brand wordmark: "GenuineCRO" in Newsreader, self-hosted, matching genuinecro.com. Used only by BrandLogo. */
-@font-face {
-  font-family: 'Newsreader';
-  src: url('./assets/fonts/Newsreader-var.woff2') format('woff2-variations'), url('./assets/fonts/Newsreader-var.woff2') format('woff2');
-  font-weight: 400 700;
-  font-style: normal;
-  font-display: swap;
-}
-.brand-wordmark {
-  font-family: 'Newsreader', Georgia, serif;
-  font-weight: 560;
-  letter-spacing: -0.025em;
-  line-height: 1;
-  padding-top: 0.25em; /* Newsreader's box sits 0.1em high: this centres the capitals instead */
-  font-variation-settings: "opsz" 72;
-  white-space: nowrap;
-}
-
 @layer base {
   :root {
-    --background: 150 12% 97%;
-    --foreground: 160 30% 8%;
+    --background: 100 13% 95%;      /* porcelain #F3F5F2 */
+    --foreground: 157 25% 10%;      /* ink #13201B */
 
     --card: 0 0% 100%;
-    --card-foreground: 160 30% 8%;
+    --card-foreground: 157 25% 10%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 160 30% 8%;
+    --popover-foreground: 157 25% 10%;
 
-    --primary: 160 59% 30%;
+    --primary: 160 62% 14%;         /* bottle #0E3B2C */
     --primary-foreground: 0 0% 100%;
+    --primary-hover: 161 58% 21%;   /* #165440 */
 
-    --secondary: 150 12% 94%;
-    --secondary-foreground: 160 30% 8%;
+    --secondary: 135 11% 93%;       /* #EAEEEB */
+    --secondary-foreground: 157 25% 10%;
 
-    --muted: 150 12% 94%;
-    --muted-foreground: 152 6% 38%;
+    --muted: 135 11% 93%;
+    --muted-foreground: 155 6% 40%; /* #5F6B66 */
 
-    --accent: 150 27% 91%;
-    --accent-foreground: 160 30% 8%;
+    --accent: 147 18% 90%;          /* #E1EAE5 */
+    --accent-foreground: 157 25% 10%;
 
-    --destructive: 9 61% 45%;
+    --destructive: 9 75% 45%;       /* pen red #C8361C */
     --destructive-foreground: 0 0% 100%;
 
-    --border: 146 12% 89%;
-    --input: 146 12% 89%;
-    --ring: 160 59% 30%;
+    --border: 140 9% 86%;           /* #D9DFDB */
+    --input: 147 8% 78%;            /* #C3CCC7, field and outline-button borders (site --line-strong) */
+    --ring: 160 62% 14%;
 
-    --radius: 0.5rem;
+    --radius: 0.625rem;
 
-    --friction-high: 9 61% 45%;
-    --friction-med: 34 88% 36%;
-    --friction-low: 160 59% 30%;
+    --friction-high: 9 75% 45%;
+    --friction-med: 34 87% 32%;     /* #9A5B0B, AA on white */
+    --friction-low: 160 62% 14%;
+
+    --highlighter: 63 81% 64%;      /* #E6EE5A */
 
     --surface: 0 0% 100%;
 
-    --shadow-card: 0 0 0 1px rgba(14,26,22,0.06), 0 2px 4px rgba(14,26,22,0.03);
-    --shadow-card-hover: 0 0 0 1px rgba(14,26,22,0.12), 0 4px 12px rgba(14,26,22,0.06);
-    --shadow-input: inset 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-card: 0 0 0 1px rgba(19,32,27,0.07), 0 1px 2px rgba(19,32,27,0.04);
+    --shadow-card-hover: 0 0 0 1px rgba(19,32,27,0.14), 0 6px 18px -6px rgba(19,32,27,0.12);
+    --shadow-input: inset 0 1px 2px rgba(19,32,27,0.05);
 
     --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 160 30% 8%;
-    --sidebar-primary: 160 59% 30%;
+    --sidebar-foreground: 157 25% 10%;
+    --sidebar-primary: 160 62% 14%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 150 27% 91%;
-    --sidebar-accent-foreground: 160 30% 8%;
-    --sidebar-border: 146 12% 89%;
-    --sidebar-ring: 160 59% 30%;
+    --sidebar-accent: 147 18% 90%;
+    --sidebar-accent-foreground: 157 25% 10%;
+    --sidebar-border: 140 9% 86%;
+    --sidebar-ring: 160 62% 14%;
   }
 }
 
@@ -85,7 +74,12 @@
 
   body {
     @apply bg-background text-foreground antialiased;
-    font-family: 'Hanken Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-family: 'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+
+  ::selection {
+    background: hsl(var(--highlighter));
+    color: hsl(var(--foreground));
   }
 
   :focus-visible {
@@ -93,20 +87,23 @@
     outline-offset: 2px;
   }
 
-  code, .font-mono {
-    font-family: 'Geist Mono', 'SF Mono', 'Fira Code', monospace;
+  /* Monospace is for real code only (selectors, fix snippets), never for labels or numbers. */
+  code, kbd, pre {
+    font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   }
 }
 
 @layer components {
   .font-display {
-    font-family: 'Instrument Serif', Georgia, serif;
-    font-weight: 400;
+    font-family: 'Newsreader', Georgia, serif;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    font-variation-settings: "opsz" 72;
   }
 
   .text-display {
-    @apply text-xl leading-tight tracking-tight;
-    letter-spacing: -0.02em;
+    @apply text-xl leading-tight;
+    letter-spacing: -0.015em;
     line-height: 1.1;
   }
 
@@ -114,17 +111,24 @@
     @apply text-sm leading-relaxed tracking-normal;
   }
 
+  /* Small section labels: sentence case, no tracking. */
   .text-label {
-    @apply text-xs leading-tight tracking-widest uppercase font-bold;
+    @apply text-xs font-semibold;
+    line-height: 1.3;
+    letter-spacing: 0;
   }
 
   .text-small {
     @apply text-xs leading-tight;
-    letter-spacing: 0.04em;
   }
 
   .shadow-card {
     box-shadow: var(--shadow-card);
+  }
+
+  /* The site's "document" shadow, for bordered cards (no ring, so it doesn't double the border). */
+  .shadow-doc {
+    box-shadow: 0 1px 2px rgba(14, 59, 44, 0.04), 0 10px 30px -14px rgba(14, 59, 44, 0.12);
   }
 
   .shadow-card-hover {
@@ -147,4 +151,91 @@
   .badge-low {
     @apply bg-primary/10 text-primary;
   }
+
+  /* A numbered pen mark, as in genuinecro.com's "What to fix first" notes. */
+  .fix-pin {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 9999px;
+    font-size: 11px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    background: hsl(var(--destructive));
+    color: #fff;
+  }
+  /*
+   * Form fields, as on genuinecro.com: white, 1.5px line-strong border, 10px radius, bottle focus ring.
+   * Layout (width, flex, icon padding) stays with Tailwind utilities, which win over this layer.
+   */
+  .field {
+    height: 2.75rem;
+    padding: 0 0.875rem;
+    background-color: hsl(var(--surface));
+    color: hsl(var(--foreground));
+    border: 1.5px solid hsl(var(--input));
+    border-radius: var(--radius);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .field::placeholder { color: hsl(var(--muted-foreground)); opacity: 0.85; }
+  .field:hover:not(:disabled) { border-color: hsl(var(--foreground) / 0.4); }
+  .field:focus, .field:focus-visible {
+    outline: none;
+    border-color: hsl(var(--primary));
+    box-shadow: 0 0 0 3px hsl(var(--primary) / 0.15);
+  }
+  .field[aria-invalid="true"] { border-color: hsl(var(--destructive)); }
+  .field:disabled { opacity: 0.55; cursor: not-allowed; }
+  textarea.field { height: auto; padding: 0.625rem 0.875rem; line-height: 1.5; }
+  select.field, select.chip-select {
+    appearance: none;
+    padding-right: 2.25rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%235F6B66' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    background-size: 14px;
+    cursor: pointer;
+  }
+  .field--sm { height: 2.25rem; padding: 0 0.75rem; font-size: 0.8125rem; }
+  select.field--sm { padding-right: 2rem; background-position: right 0.6rem center; }
+
+  /* Compact filter/sort selects in toolbars: the site's pill chip, outlined. */
+  .chip-select {
+    height: 2rem;
+    padding-left: 0.875rem;
+    padding-right: 2rem;
+    background-color: hsl(var(--surface));
+    background-position: right 0.6rem center;
+    color: hsl(var(--foreground));
+    border: 1.5px solid hsl(var(--input));
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .chip-select:hover { border-color: hsl(var(--foreground) / 0.5); }
+  .chip-select:focus-visible { outline: none; border-color: hsl(var(--primary)); box-shadow: 0 0 0 3px hsl(var(--primary) / 0.15); }
+
+  .fix-pin--quiet {
+    background: transparent;
+    color: hsl(var(--muted-foreground));
+    box-shadow: inset 0 0 0 1px hsl(var(--border));
+  }
+}
+
+/* Brand wordmark: "GenuineCRO" in Newsreader, matching genuinecro.com. Used only by BrandLogo. */
+.brand-wordmark {
+  font-family: 'Newsreader', Georgia, serif;
+  font-weight: 560;
+  letter-spacing: -0.025em;
+  line-height: 1;
+  padding-top: 0.25em; /* Newsreader's box sits 0.1em high: this centres the capitals instead */
+  font-variation-settings: "opsz" 72;
+  white-space: nowrap;
 }

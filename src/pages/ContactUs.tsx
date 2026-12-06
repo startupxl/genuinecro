@@ -46,7 +46,7 @@ const ContactUs = () => {
     <AppShell>
       <div className="max-w-3xl mx-auto w-full px-4 py-8 space-y-6">
         <div>
-          <h1 className="text-xl font-semibold text-foreground font-display">Contact Us</h1>
+          <h1 className="text-[1.75rem] leading-tight font-medium text-foreground font-display">Contact us</h1>
           <p className="text-sm text-muted-foreground mt-1">
             Help us improve GenuineCRO by reporting bugs, suggesting features, or sharing your thoughts.
           </p>
@@ -58,7 +58,7 @@ const ContactUs = () => {
             <CardContent className="pt-5 space-y-4">
               <div className="flex items-center gap-2 mb-1">
                 <MessageSquare className="h-4 w-4 text-primary" />
-                <h2 className="text-sm font-semibold text-foreground">Send a Message</h2>
+                <h2 className="text-sm font-semibold text-foreground">Send a message</h2>
               </div>
               <form onSubmit={handleSubmit} className="space-y-3">
                 <div className="space-y-1.5">
@@ -76,11 +76,11 @@ const ContactUs = () => {
                       <SelectValue placeholder="Select a topic" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="general">General Inquiry</SelectItem>
-                      <SelectItem value="billing">Billing & Subscription</SelectItem>
-                      <SelectItem value="technical">Technical Support</SelectItem>
-                      <SelectItem value="feature">Feature Request</SelectItem>
-                      <SelectItem value="bug">Bug Report</SelectItem>
+                      <SelectItem value="general">General inquiry</SelectItem>
+                      <SelectItem value="billing">Billing and subscription</SelectItem>
+                      <SelectItem value="technical">Technical support</SelectItem>
+                      <SelectItem value="feature">Feature request</SelectItem>
+                      <SelectItem value="bug">Bug report</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -89,7 +89,7 @@ const ContactUs = () => {
                   <Textarea id="message" value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Describe your question or issue…" rows={4} />
                 </div>
                 <Button type="submit" disabled={sending} className="w-full">
-                  {sending ? "Sending…" : <><Send className="h-3.5 w-3.5 mr-1.5" /> Send Message</>}
+                  {sending ? "Sending…" : <><Send className="h-3.5 w-3.5 mr-1.5" /> Send message</>}
                 </Button>
               </form>
             </CardContent>
@@ -101,7 +101,7 @@ const ContactUs = () => {
               <CardContent className="pt-5 space-y-3">
                 <div className="flex items-center gap-2">
                   <Mail className="h-4 w-4 text-primary" />
-                  <h2 className="text-sm font-semibold text-foreground">Email Us</h2>
+                  <h2 className="text-sm font-semibold text-foreground">Email us</h2>
                 </div>
                 <p className="text-sm text-muted-foreground">
                   For general inquiries &amp; support, use the form — it reaches the same team and gets tracked so nothing slips through.
@@ -111,7 +111,7 @@ const ContactUs = () => {
 
             <Card>
               <CardContent className="pt-5 space-y-3">
-                <h2 className="text-sm font-semibold text-foreground">Response Times</h2>
+                <h2 className="text-sm font-semibold text-foreground">Response times</h2>
                 <div className="space-y-2 text-sm text-muted-foreground">
                   <div className="flex justify-between">
                     <span>General inquiries</span>

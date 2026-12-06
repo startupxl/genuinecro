@@ -46,7 +46,7 @@ describe("EvidencePanel", () => {
         point={buildPoint({ sourceCitation: "Baymard Institute's publicly published checkout usability research" })}
       />
     );
-    expect(screen.getByText("Evidence Base")).toBeInTheDocument();
+    expect(screen.getByText("Evidence base")).toBeInTheDocument();
     expect(
       screen.getByText("Baymard Institute's publicly published checkout usability research")
     ).toBeInTheDocument();
@@ -54,7 +54,7 @@ describe("EvidencePanel", () => {
 
   it("does not show the Evidence Base section when sourceCitation is absent", () => {
     render(<EvidencePanel point={buildPoint({ sourceCitation: undefined })} />);
-    expect(screen.queryByText("Evidence Base")).not.toBeInTheDocument();
+    expect(screen.queryByText("Evidence base")).not.toBeInTheDocument();
   });
 
   it("shows the empty-state prompt when no point is selected", () => {
@@ -70,7 +70,7 @@ describe("EvidencePanel", () => {
         point={buildPoint({ affectedUrls: ["https://a.com/", "https://a.com/pricing"] })}
       />
     );
-    expect(screen.getByText("Affected Pages (2)")).toBeInTheDocument();
+    expect(screen.getByText("Affected pages (2)")).toBeInTheDocument();
     expect(screen.getByText("https://a.com/")).toBeInTheDocument();
     expect(screen.getByText("https://a.com/pricing")).toBeInTheDocument();
   });
@@ -121,13 +121,13 @@ describe("EvidencePanel", () => {
         siteSettings={{ monthlyTraffic: 100000, averageOrderValue: 80, baselineConversionRate: 2.5 }}
       />
     );
-    expect(screen.getByText("Estimated Revenue Impact")).toBeInTheDocument();
+    expect(screen.getByText("Estimated revenue impact")).toBeInTheDocument();
     expect(screen.getByText("$30,000 – $60,000 / month")).toBeInTheDocument();
   });
 
   it("omits the revenue impact section when there are no site settings", () => {
     render(<EvidencePanel point={buildPoint({ roiEstimate: "Could increase conversion by 15-30%" })} siteSettings={null} />);
-    expect(screen.queryByText("Estimated Revenue Impact")).not.toBeInTheDocument();
+    expect(screen.queryByText("Estimated revenue impact")).not.toBeInTheDocument();
   });
 
   it("omits the revenue impact section when the roiEstimate has no parseable percentage", () => {
@@ -137,10 +137,10 @@ describe("EvidencePanel", () => {
         siteSettings={{ monthlyTraffic: 100000, averageOrderValue: 80, baselineConversionRate: 2.5 }}
       />
     );
-    expect(screen.queryByText("Estimated Revenue Impact")).not.toBeInTheDocument();
+    expect(screen.queryByText("Estimated revenue impact")).not.toBeInTheDocument();
   });
 
-  describe("Your Supporting Evidence", () => {
+  describe("Your supporting evidence", () => {
     beforeEach(() => {
       updateActionItemEvidenceMock.mockReset();
       updateActionItemEvidenceMock.mockResolvedValue(undefined);
@@ -169,7 +169,7 @@ describe("EvidencePanel", () => {
     });
   });
 
-  describe("Test Copy Variant Generator", () => {
+  describe("Test copy variant generator", () => {
     beforeEach(() => {
       generateVariantCopyMock.mockReset();
       mockCanGenerateVariants = true;
@@ -178,8 +178,8 @@ describe("EvidencePanel", () => {
     it("generates and displays copy variants for a Pro-plan user", async () => {
       generateVariantCopyMock.mockResolvedValue({
         variants: [
-          { label: "Variant A", copy: "Get Started Free", rationale: "Lowers perceived risk" },
-          { label: "Variant B", copy: "Start Your Trial", rationale: "Implies urgency" },
+          { label: "Variant A", copy: "Get started free", rationale: "Lowers perceived risk" },
+          { label: "Variant B", copy: "Start your trial", rationale: "Implies urgency" },
         ],
       });
 
@@ -187,9 +187,9 @@ describe("EvidencePanel", () => {
       fireEvent.click(screen.getByRole("button", { name: /Generate Test Copy/i }));
 
       await waitFor(() => {
-        expect(screen.getByText("Get Started Free")).toBeInTheDocument();
+        expect(screen.getByText("Get started free")).toBeInTheDocument();
       });
-      expect(screen.getByText("Start Your Trial")).toBeInTheDocument();
+      expect(screen.getByText("Start your trial")).toBeInTheDocument();
       expect(screen.getByText("Lowers perceived risk")).toBeInTheDocument();
       expect(generateVariantCopyMock).toHaveBeenCalledWith({
         category: "cta-effectiveness",
