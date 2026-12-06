@@ -96,6 +96,7 @@
     "vitest": "^3.2.6"
   },
   "overrides": {
-    "@grpc/grpc-js": "^1.14.4"
+    "@grpc/grpc-js": "^1.14.4",
+    "tinypool": "^2.1.2"
   }
 }
