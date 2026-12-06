@@ -71,7 +71,7 @@ const WorkspaceNav = ({ onLogoClick, onSignIn, isOpen = false, onNavigate, isCol
       <div className="flex items-center gap-1 px-3 pb-4 mb-2 border-b border-border">
         <button
           onClick={handleLogoClick}
-          className="flex-1 flex items-center justify-center hover:opacity-80 transition-opacity"
+          className="flex-1 flex items-center justify-start pl-1 hover:opacity-80 transition-opacity"
           title="Back to home"
         >
           <BrandLogo size="sm" />

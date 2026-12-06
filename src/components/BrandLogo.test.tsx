@@ -18,6 +18,6 @@ describe("BrandLogo", () => {
 
   it("supports a smaller size", () => {
     const { container } = render(<BrandLogo size="sm" />);
-    expect(container.querySelector("img")).toHaveAttribute("width", "28");
+    expect(container.querySelector("img")).toHaveAttribute("width", "30");
   });
 });

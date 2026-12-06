@@ -20,6 +20,7 @@
   font-weight: 560;
   letter-spacing: -0.025em;
   line-height: 1;
+  padding-top: 0.25em; /* Newsreader's box sits 0.1em high: this centres the capitals instead */
   font-variation-settings: "opsz" 72;
   white-space: nowrap;
 }
