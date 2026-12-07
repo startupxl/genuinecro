@@ -139,7 +139,7 @@ describe("SiteDetail", () => {
     expect(screen.queryByText("On b.com")).not.toBeInTheDocument();
   });
 
-  it("navigates to the dashboard via onGoHome", async () => {
+  it("goes back to the site home via onGoHome", async () => {
     getRecentAnalysesMock.mockResolvedValue([
       { id: "1", url: "https://a.com/", analysisType: "homepage", device: "desktop", conversionScore: 60, createdAt: "2026-06-01T00:00:00.000Z" },
     ]);
@@ -151,7 +151,7 @@ describe("SiteDetail", () => {
     });
 
     capturedOnGoHome?.();
-    expect(navigateMock).toHaveBeenCalledWith("/dashboard");
+    expect(navigateMock).toHaveBeenCalledWith("/sites/a.com");
   });
 
   it("navigates home via onNewAnalysis", async () => {
