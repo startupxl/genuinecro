@@ -10,6 +10,10 @@ vi.mock("@/lib/firebase/actionItems", () => ({
   updateActionItemStatus: (...args: unknown[]) => updateActionItemStatusMock(...args),
 }));
 
+vi.mock("@/lib/firebase/siteSettings", () => ({
+  getSiteSettings: () => Promise.resolve(null),
+}));
+
 vi.mock("@/hooks/useAuth", () => ({
   useAuth: () => ({ user: { uid: "uid-1" } }),
 }));
@@ -110,5 +114,51 @@ describe("ActionCenter", () => {
 
     expect(screen.getByText("In progress")).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByText("To do")).toHaveAttribute("aria-pressed", "false");
+  });
+
+  it("merges the same issue from repeat checks and updates every copy", async () => {
+    getActiveActionItemsMock.mockResolvedValue([
+      { ...baseItem, id: "old", status: "open", url: "https://example.com/job/?gh_src=1", createdAt: "2026-12-01T00:00:00.000Z" },
+      { ...baseItem, id: "new", status: "open", url: "https://example.com/job?gh_src=2", createdAt: "2026-12-05T00:00:00.000Z" },
+    ]);
+
+    render(
+      <MemoryRouter>
+        <ActionCenter />
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      expect(screen.getAllByText("Weak headline")).toHaveLength(1);
+    });
+    expect(screen.getByText("Seen in 2 checks")).toBeInTheDocument();
+    expect(screen.getByText("/job")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText("Done"));
+
+    await waitFor(() => {
+      expect(updateActionItemStatusMock).toHaveBeenCalledWith("old", "resolved");
+      expect(updateActionItemStatusMock).toHaveBeenCalledWith("new", "resolved");
+      expect(screen.queryByText("Weak headline")).not.toBeInTheDocument();
+    });
+  });
+
+  it("shows the fix and groups issues under their site", async () => {
+    getActiveActionItemsMock.mockResolvedValue([
+      { ...baseItem, id: "a", status: "open" },
+      { ...baseItem, id: "b", status: "open", url: "https://other.com/", title: "Slow page" },
+    ]);
+
+    render(
+      <MemoryRouter>
+        <ActionCenter />
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByRole("heading", { name: /example\.com/ })).toBeInTheDocument();
+    });
+    expect(screen.getByRole("heading", { name: /other\.com/ })).toBeInTheDocument();
+    expect(screen.getAllByText("Do this").length).toBeGreaterThan(0);
   });
 });
