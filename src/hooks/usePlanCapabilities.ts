@@ -12,6 +12,8 @@ export interface PlanCapabilities {
   canFunnelAnalysis: boolean;
   canGA4Integration: boolean;
   canAppAudit: boolean;
+  /** Automatic scheduled re-scans of monitored sites (enforced server-side too). */
+  canScheduledMonitoring: boolean;
   auditLimit: number;
 }
 
@@ -26,6 +28,7 @@ const PLAN_CAPABILITIES: Record<string, Omit<PlanCapabilities, "isLoading">> = {
     canFunnelAnalysis: false,
     canGA4Integration: false,
     canAppAudit: false,
+    canScheduledMonitoring: false,
     auditLimit: 3,
   },
   pro: {
@@ -38,6 +41,7 @@ const PLAN_CAPABILITIES: Record<string, Omit<PlanCapabilities, "isLoading">> = {
     canFunnelAnalysis: true,
     canGA4Integration: true,
     canAppAudit: true,
+    canScheduledMonitoring: true,
     auditLimit: 250,
   },
   agency: {
@@ -50,6 +54,7 @@ const PLAN_CAPABILITIES: Record<string, Omit<PlanCapabilities, "isLoading">> = {
     canFunnelAnalysis: true,
     canGA4Integration: true,
     canAppAudit: true,
+    canScheduledMonitoring: true,
     auditLimit: 800,
   },
 };

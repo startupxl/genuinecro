@@ -1,7 +1,10 @@
 import { useEffect, useState, useCallback } from "react";
+import { Link } from "react-router-dom";
+import { format } from "date-fns";
 import { Activity, RefreshCw, AlertTriangle } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useUsageTracking } from "@/hooks/useUsageTracking";
+import { usePlanCapabilities } from "@/hooks/usePlanCapabilities";
 import AppShell from "@/components/AppShell";
 import { Switch } from "@/components/ui/switch";
 import { getRecentAnalyses, groupAnalysesByDomain, type AnalysisRecord, type SiteSummary } from "@/lib/firebase/analyses";
@@ -11,11 +14,26 @@ import { extractCategoryScores } from "@/lib/mockData";
 import { createActionItems, getActiveActionItems } from "@/lib/firebase/actionItems";
 import { createMonitoringAlert, getMonitoringAlerts, type MonitoringAlert } from "@/lib/firebase/monitoringAlerts";
 import { detectMonitoringAlert } from "@/lib/monitoringCheck";
+import { getMonitoringSchedules, type MonitoringSchedule } from "@/lib/firebase/monitoringSchedule";
 import { toast } from "sonner";
+
+/** One line under a monitored site saying when the server's automatic check runs. */
+function automaticCheckNote(schedule: MonitoringSchedule | undefined): string {
+  if (!schedule) return "First automatic check is queued.";
+  if (schedule.lastStatus === "quota_exceeded") {
+    return "Automatic checks are paused: you've used this period's audits. They resume when your allowance resets.";
+  }
+  if (schedule.lastStatus === "plan_required") return "Automatic checks need the Pro or Agency plan.";
+  const next = schedule.nextRunAt ? new Date(schedule.nextRunAt) : null;
+  if (!next || Number.isNaN(next.getTime()) || next.getTime() <= Date.now()) return "Next automatic check: soon.";
+  return `Next automatic check: ${format(next, "MMM d")}.`;
+}
 
 const Monitoring = () => {
   const { user } = useAuth();
   const { usage, trackAnalysis } = useUsageTracking();
+  const { canScheduledMonitoring, isLoading: planLoading } = usePlanCapabilities();
+  const [schedules, setSchedules] = useState<Record<string, MonitoringSchedule>>({});
   const [records, setRecords] = useState<AnalysisRecord[]>([]);
   const [monitoringEnabled, setMonitoringEnabled] = useState<Record<string, boolean>>({});
   const [alerts, setAlerts] = useState<MonitoringAlert[]>([]);
@@ -35,6 +53,10 @@ const Monitoring = () => {
       ]);
       setRecords(analysisRecords);
       setAlerts(alertRecords);
+      // Only a nice-to-have status line: never let it blank the page.
+      getMonitoringSchedules(user.uid)
+        .then(setSchedules)
+        .catch((err) => console.error("Failed to load monitoring schedules:", err));
 
       const sites = groupAnalysesByDomain(analysisRecords);
       const settingsEntries = await Promise.all(
@@ -164,8 +186,15 @@ const Monitoring = () => {
       <div className="p-6 max-w-3xl">
         <h1 className="text-[1.75rem] leading-tight font-medium text-foreground font-display mb-1">Monitoring</h1>
         <p className="text-sm text-muted-foreground mb-6">
-          Turn on monitoring for a site, then use Check now to re-scan it and see if anything has changed since the last audit.
+          Turn on monitoring for a site and we'll re-scan it automatically every week, then email you if the score drops or a new
+          critical issue appears. Each automatic check uses one audit from your plan. Use Check now to re-scan any time.
         </p>
+        {!planLoading && !canScheduledMonitoring && (
+          <p className="text-sm text-muted-foreground mb-6 -mt-3">
+            Automatic monitoring is included in the Pro and Agency plans.{" "}
+            <Link to="/subscription" className="text-primary hover:text-primary/80 transition-colors">Upgrade</Link>
+          </p>
+        )}
 
         {loading ? (
           <p className="text-sm text-muted-foreground">Loading sites…</p>
@@ -182,12 +211,18 @@ const Monitoring = () => {
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-3 min-w-0">
                       <Switch
+                        aria-label={`Monitor ${site.domain}`}
                         checked={!!monitoringEnabled[site.domain]}
+                        // Free accounts can't turn it on, but can always turn it off.
+                        disabled={!canScheduledMonitoring && !monitoringEnabled[site.domain]}
                         onCheckedChange={(checked) => handleToggle(site.domain, checked)}
                       />
                       <div className="min-w-0">
                         <p className="text-sm font-medium text-foreground truncate">{site.domain}</p>
                         <p className="text-xs text-muted-foreground">Last score: {site.latestScore}</p>
+                        {monitoringEnabled[site.domain] && canScheduledMonitoring && (
+                          <p className="text-xs text-muted-foreground">{automaticCheckNote(schedules[site.domain])}</p>
+                        )}
                       </div>
                     </div>
                     <button

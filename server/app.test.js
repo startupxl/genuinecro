@@ -27,6 +27,7 @@ vi.mock("./routes/testBrief.js", stubRouter);
 vi.mock("./routes/funnelInsights.js", stubRouter);
 vi.mock("./routes/ga4.js", stubRouter);
 vi.mock("./routes/appAudit.js", stubRouter);
+vi.mock("./routes/monitoring.js", stubRouter);
 
 const PLANS = { "pro-token": "Pro", "agency-token": "agency" };
 const USERS = { "free-token": "free-user", "pro-token": "pro-user", "agency-token": "agency-user" };
@@ -195,5 +196,11 @@ describe("misc hardening", () => {
   it("leaves the PayPal webhook and GA4 OAuth callback reachable without a user token", async () => {
     expect((await request(app).post("/api/paypal/webhook").send({})).status).toBe(200);
     expect((await request(app).get("/api/ga4/oauth/callback")).status).toBe(200);
+  });
+
+  it("mounts the monitoring cron endpoint without a user token (it checks its own secret)", async () => {
+    const res = await request(app).post("/api/monitoring/run").set("X-Forwarded-For", "10.9.9.9");
+    expect(res.status).toBe(200);
+    expect(res.body.reached).toBe(true);
   });
 });

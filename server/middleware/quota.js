@@ -20,7 +20,7 @@ import { PLAN_AUDIT_LIMITS, QUOTA_WINDOW_MS } from "../config/limits.js";
 
 const PAID = new Set(["pro", "agency", "enterprise"]);
 
-async function reserveSlot(uid, limit, now = Date.now()) {
+export async function reserveSlot(uid, limit, now = Date.now()) {
   await ensureServerSignedIn();
   const ref = doc(serverDb, "usage", uid);
   const outcome = await runTransaction(serverDb, async (tx) => {
@@ -38,6 +38,11 @@ async function reserveSlot(uid, limit, now = Date.now()) {
     return { ok: true };
   });
   return { ...outcome, ref };
+}
+
+// Gives back a slot taken by reserveSlot when the audit didn't happen.
+export function refundSlot(ref) {
+  return updateDoc(ref, { count: increment(-1) });
 }
 
 export function auditQuota() {
@@ -73,7 +78,7 @@ export function auditQuota() {
 
     res.on("finish", () => {
       if (res.statusCode >= 400) {
-        updateDoc(reservation.ref, { count: increment(-1) }).catch((err) => console.error("Quota refund failed:", err));
+        refundSlot(reservation.ref).catch((err) => console.error("Quota refund failed:", err));
       }
     });
     next();
