@@ -4,11 +4,13 @@ import { useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
 import AppShell from "@/components/AppShell";
+import PageContainer from "@/components/PageContainer";
 import ActionItemCard from "@/components/ActionItemCard";
 import { getActiveActionItems, updateActionItemStatus, type ActionItem } from "@/lib/firebase/actionItems";
 import { getSiteSettings, type SiteSettings } from "@/lib/firebase/siteSettings";
 import { groupActionItems, normalizeSiteDomain, type MergedIssue } from "@/lib/actionCenter";
 import { getDomain } from "@/lib/dashboardMetrics";
+import { cardGridClass } from "@/lib/layout";
 
 const ALL = "__all__";
 
@@ -83,7 +85,7 @@ const ActionCenter = () => {
 
   return (
     <AppShell>
-      <div className="p-6 max-w-6xl">
+      <PageContainer width="wide">
         <div className="flex flex-wrap items-end justify-between gap-3 mb-6">
           <div>
             <h1 className="text-[1.75rem] leading-tight font-medium text-foreground font-display">Action center</h1>
@@ -122,14 +124,14 @@ const ActionCenter = () => {
             <p className="text-sm">No open issues — you're all caught up.</p>
           </div>
         ) : (
-          <div className="space-y-10">
+          <div className="space-y-8">
             {visibleGroups.map((group) => (
               <section key={group.domain} aria-labelledby={`site-${group.domain}`}>
                 <h2 id={`site-${group.domain}`} className="text-lg font-display font-medium text-foreground mb-3">
                   {group.domain}{" "}
                   <span className="text-sm font-sans text-muted-foreground">· {group.issues.length} open</span>
                 </h2>
-                <div className="grid gap-4 lg:grid-cols-2">
+                <div className={cardGridClass}>
                   {group.issues.map((issue) => (
                     <ActionItemCard
                       key={issue.ids.join("|")}
@@ -143,7 +145,7 @@ const ActionCenter = () => {
             ))}
           </div>
         )}
-      </div>
+      </PageContainer>
     </AppShell>
   );
 };

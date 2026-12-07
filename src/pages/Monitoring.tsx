@@ -6,6 +6,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useUsageTracking } from "@/hooks/useUsageTracking";
 import { usePlanCapabilities } from "@/hooks/usePlanCapabilities";
 import AppShell from "@/components/AppShell";
+import PageContainer from "@/components/PageContainer";
 import { Switch } from "@/components/ui/switch";
 import { getRecentAnalyses, groupAnalysesByDomain, type AnalysisRecord, type SiteSummary } from "@/lib/firebase/analyses";
 import { getSiteSettings, saveSiteSettings } from "@/lib/firebase/siteSettings";
@@ -183,19 +184,21 @@ const Monitoring = () => {
 
   return (
     <AppShell>
-      <div className="p-6 max-w-3xl">
+      <PageContainer>
         <h1 className="text-[1.75rem] leading-tight font-medium text-foreground font-display mb-1">Monitoring</h1>
-        <p className="text-sm text-muted-foreground mb-6">
+        <p className="text-sm text-muted-foreground mb-6 max-w-3xl">
           Turn on monitoring for a site and we'll re-scan it automatically every week, then email you if the score drops or a new
           critical issue appears. Each automatic check uses one audit from your plan. Use Check now to re-scan any time.
         </p>
         {!planLoading && !canScheduledMonitoring && (
-          <p className="text-sm text-muted-foreground mb-6 -mt-3">
+          <p className="text-sm text-muted-foreground mb-6 -mt-3 max-w-3xl">
             Automatic monitoring is included in the Pro and Agency plans.{" "}
             <Link to="/subscription" className="text-primary hover:text-primary/80 transition-colors">Upgrade</Link>
           </p>
         )}
 
+        {/* Wide screens: sites on the left, alert history beside them. */}
+        <div className="grid gap-8 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:items-start">
         {loading ? (
           <p className="text-sm text-muted-foreground">Loading sites…</p>
         ) : loadError ? (
@@ -203,7 +206,7 @@ const Monitoring = () => {
         ) : sites.length === 0 ? (
           <p className="text-sm text-muted-foreground">Run an audit first to start monitoring a site.</p>
         ) : (
-          <div className="space-y-3 mb-8">
+          <div className="space-y-3">
             {sites.map((site) => {
               const result = lastResultByDomain[site.domain];
               return (
@@ -287,7 +290,8 @@ const Monitoring = () => {
             </div>
           )}
         </div>
-      </div>
+        </div>
+      </PageContainer>
     </AppShell>
   );
 };

@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Plus } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import AppShell from "@/components/AppShell";
+import PageContainer from "@/components/PageContainer";
 import { getRecentAnalyses, type AnalysisRecord } from "@/lib/firebase/analyses";
 import { getAllActionItems, type ActionItem } from "@/lib/firebase/actionItems";
 import { buildAuditsList } from "@/lib/dashboardMetrics";
@@ -47,7 +48,7 @@ const Audits = () => {
 
   return (
     <AppShell>
-      <div className="p-6">
+      <PageContainer width="wide">
         <div className="flex items-center justify-between mb-6">
           <h1 className="text-[1.75rem] leading-tight font-medium text-foreground font-display">Audits</h1>
           <button
@@ -72,7 +73,7 @@ const Audits = () => {
             </div>
           </div>
         )}
-      </div>
+      </PageContainer>
       <NewAuditModal open={isNewAuditOpen} onOpenChange={setIsNewAuditOpen} />
     </AppShell>
   );
