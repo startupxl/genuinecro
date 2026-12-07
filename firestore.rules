@@ -1,8 +1,15 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    // The dedicated server service-user (server/firebaseServerAuth.js). Keep in
+    // step with FIREBASE_SERVICE_EMAIL and the literal checks below.
+    function isServerUser() {
+      return request.auth != null && request.auth.token.email == "experiments@genuinecro.com";
+    }
     match /users/{uid} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
+      // Scheduled monitoring reads the owner's email to send alerts.
+      allow read: if isServerUser();
     }
     match /analyses/{analysisId} {
       allow read: if request.auth != null && request.auth.uid == resource.data.userId;
@@ -11,6 +18,8 @@ service cloud.firestore {
       // leaving them open let anyone fill the collection.)
       allow create: if request.auth != null && request.auth.uid == request.resource.data.userId;
       allow update, delete: if false;
+      // Scheduled monitoring reads a site's latest audit and records the re-scan.
+      allow read, create: if isServerUser();
     }
     // Server-side audit quota counter (one doc per user: { windowStart, count }).
     // Written only by the server service-user from server/middleware/quota.js so a
@@ -49,6 +58,9 @@ service cloud.firestore {
       allow update: if request.auth != null && request.auth.uid == resource.data.userId
                     && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["status", "resolvedAt", "userEvidence"]);
       allow delete: if false;
+      // Scheduled monitoring reads open items (to spot new critical issues) and
+      // adds the re-scan's new findings.
+      allow read, create: if isServerUser();
     }
     // Per-site business inputs (monthly traffic, AOV, baseline conversion rate)
     // used to turn a friction point's estimated % lift into a revenue estimate.
@@ -64,13 +76,28 @@ service cloud.firestore {
       allow update: if request.auth != null && request.auth.uid == resource.data.userId
                     && request.resource.data.userId == resource.data.userId;
       allow delete: if false;
+      // Scheduled monitoring lists the sites with monitoringEnabled == true.
+      allow read: if isServerUser();
     }
-    // Log of monitoring "check now" runs that found a score drop or a new
-    // critical issue — immutable, owner-only.
+    // Log of monitoring checks ("Check now" or scheduled) that found a score
+    // drop or a new critical issue — immutable, owner-readable. Scheduled
+    // checks are written by the server service-user.
     match /monitoringAlerts/{alertId} {
       allow read: if request.auth != null && request.auth.uid == resource.data.userId;
-      allow create: if request.auth != null && request.auth.uid == request.resource.data.userId;
+      allow create: if (request.auth != null && request.auth.uid == request.resource.data.userId)
+                    || isServerUser();
       allow update, delete: if false;
+    }
+    // Scheduled monitoring's per-site timing and last result, keyed like
+    // siteSettings ({uid}_{domain}). Only the server writes it (so an owner
+    // can't skip quota or re-trigger scans); the owner may read their own to
+    // see when the next automatic check runs.
+    match /monitoringSchedule/{docId} {
+      allow get: if isServerUser()
+                 || (request.auth != null && (resource == null || request.auth.uid == resource.data.userId));
+      allow list: if isServerUser()
+                  || (request.auth != null && request.auth.uid == resource.data.userId);
+      allow create, update, delete: if isServerUser();
     }
     // A snapshot of one audit report, made public on-demand via a "Share"
     // action. Publicly readable BY ID (the doc ID is the unguessable share link)

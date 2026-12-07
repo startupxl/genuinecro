@@ -11,6 +11,8 @@ const createActionItemsMock = vi.fn();
 const getActiveActionItemsMock = vi.fn();
 const createMonitoringAlertMock = vi.fn();
 const getMonitoringAlertsMock = vi.fn();
+const getMonitoringSchedulesMock = vi.fn();
+let mockPlan = "Pro";
 
 const mockUser = { uid: "uid-1" };
 
@@ -19,7 +21,7 @@ vi.mock("@/hooks/useAuth", () => ({
 }));
 
 vi.mock("@/hooks/useSubscription", () => ({
-  useSubscription: () => ({ currentPlan: "Pro", subscription: null }),
+  useSubscription: () => ({ currentPlan: mockPlan, subscription: null, planStatus: "ready" }),
 }));
 
 vi.mock("@/hooks/useUsageTracking", () => ({
@@ -71,6 +73,10 @@ vi.mock("@/lib/firebase/monitoringAlerts", () => ({
   getMonitoringAlerts: (...args: unknown[]) => getMonitoringAlertsMock(...args),
 }));
 
+vi.mock("@/lib/firebase/monitoringSchedule", () => ({
+  getMonitoringSchedules: (...args: unknown[]) => getMonitoringSchedulesMock(...args),
+}));
+
 import Monitoring from "./Monitoring";
 
 function renderPage() {
@@ -105,6 +111,63 @@ describe("Monitoring", () => {
     getSiteSettingsMock.mockResolvedValue(null);
     getActiveActionItemsMock.mockResolvedValue([]);
     getMonitoringAlertsMock.mockResolvedValue([]);
+    getMonitoringSchedulesMock.mockReset();
+    getMonitoringSchedulesMock.mockResolvedValue({});
+    mockPlan = "Pro";
+  });
+
+  it("says checks also run automatically", async () => {
+    renderPage();
+    await waitFor(() => expect(screen.getByText("example.com")).toBeInTheDocument());
+    expect(screen.getByText(/re-scan it automatically every week/i)).toBeInTheDocument();
+    expect(screen.getByText(/email you if the score drops/i)).toBeInTheDocument();
+  });
+
+  it("shows when the next automatic check runs for a monitored site", async () => {
+    getSiteSettingsMock.mockResolvedValue({ monitoringEnabled: true });
+    getMonitoringSchedulesMock.mockResolvedValue({
+      "example.com": { domain: "example.com", nextRunAt: "2099-03-14T06:00:00.000Z", lastStatus: "no_change" },
+    });
+    renderPage();
+    await waitFor(() => expect(screen.getByText("Next automatic check: Mar 14.")).toBeInTheDocument());
+  });
+
+  it("says the first automatic check is queued, or paused when the quota is used up", async () => {
+    getSiteSettingsMock.mockResolvedValue({ monitoringEnabled: true });
+    renderPage();
+    await waitFor(() => expect(screen.getByText("First automatic check is queued.")).toBeInTheDocument());
+
+    getMonitoringSchedulesMock.mockResolvedValue({ "example.com": { domain: "example.com", lastStatus: "quota_exceeded" } });
+    renderPage();
+    await waitFor(() => expect(screen.getByText(/Automatic checks are paused/)).toBeInTheDocument());
+  });
+
+  it("keeps the page working if the schedule can't be read", async () => {
+    getSiteSettingsMock.mockResolvedValue({ monitoringEnabled: true });
+    getMonitoringSchedulesMock.mockRejectedValue(new Error("Missing or insufficient permissions."));
+    renderPage();
+    await waitFor(() => expect(screen.getByText("example.com")).toBeInTheDocument());
+    expect(screen.queryByText(/couldn't load monitoring data/i)).not.toBeInTheDocument();
+  });
+
+  it("on the free plan, offers an upgrade instead of letting monitoring be turned on", async () => {
+    mockPlan = "free";
+    renderPage();
+    await waitFor(() => expect(screen.getByText("example.com")).toBeInTheDocument());
+    expect(screen.getByText(/included in the Pro and Agency plans/i)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Upgrade" })).toHaveAttribute("href", "/subscription");
+    expect(screen.getByRole("switch")).toBeDisabled();
+    expect(screen.getByRole("button", { name: /Check now/i })).toBeEnabled();
+  });
+
+  it("on the free plan, still lets a site that was being monitored be turned off", async () => {
+    mockPlan = "free";
+    getSiteSettingsMock.mockResolvedValue({ monitoringEnabled: true });
+    renderPage();
+    await waitFor(() => expect(screen.getByRole("switch")).toBeChecked());
+    expect(screen.getByRole("switch")).toBeEnabled();
+    fireEvent.click(screen.getByRole("switch"));
+    await waitFor(() => expect(saveSiteSettingsMock).toHaveBeenCalledWith("uid-1", "example.com", { monitoringEnabled: false }));
   });
 
   it("stops showing the loading state and surfaces an error instead of hanging forever when a Firestore read fails", async () => {

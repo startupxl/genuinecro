@@ -11,6 +11,7 @@ import testBriefRouter from "./routes/testBrief.js";
 import funnelInsightsRouter from "./routes/funnelInsights.js";
 import ga4Router from "./routes/ga4.js";
 import appAuditRouter from "./routes/appAudit.js";
+import monitoringRouter from "./routes/monitoring.js";
 import { UPLOADS_DIR } from "./lib/screenshotStorage.js";
 import { requireAuth, optionalAuth, requirePlan } from "./middleware/auth.js";
 import { auditQuota } from "./middleware/quota.js";
@@ -72,6 +73,13 @@ export function createApp({ distDir = path.join(__dirname, "..", "dist") } = {})
   app.use(
     "/api/paypal/webhook",
     createRateLimiter({ windowMs: LIMITS.HOUR, max: 600, key: (req) => `ip:${req.ip}` }),
+  );
+  // Scheduled monitoring, called by a Hostinger cron job (not by users). The
+  // router checks MONITORING_CRON_SECRET; this cap just stops secret-guessing.
+  app.use(
+    "/api/monitoring",
+    createRateLimiter({ windowMs: LIMITS.HOUR, max: 120, key: (req) => `ip:${req.ip}` }),
+    monitoringRouter,
   );
   app.use("/api/paypal", paypalRouter);
   app.use("/api/analyze", analyzeRouter);

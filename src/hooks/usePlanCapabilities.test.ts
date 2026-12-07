@@ -22,6 +22,7 @@ describe("usePlanCapabilities", () => {
     expect(result.current.canFunnelAnalysis).toBe(false);
     expect(result.current.canGA4Integration).toBe(false);
     expect(result.current.canAppAudit).toBe(false);
+    expect(result.current.canScheduledMonitoring).toBe(false);
   });
 
   it("enables mobile, comparison, export, variants, workbench, funnels, GA4, and app audit on pro and agency plans", () => {
@@ -36,6 +37,7 @@ describe("usePlanCapabilities", () => {
       expect(result.current.canFunnelAnalysis).toBe(true);
       expect(result.current.canGA4Integration).toBe(true);
       expect(result.current.canAppAudit).toBe(true);
+      expect(result.current.canScheduledMonitoring).toBe(true);
     }
   });
 
