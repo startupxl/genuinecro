@@ -1,43 +1,59 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { CheckCircle2 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import AppShell from "@/components/AppShell";
+import ActionItemCard from "@/components/ActionItemCard";
 import { getActiveActionItems, updateActionItemStatus, type ActionItem } from "@/lib/firebase/actionItems";
+import { getSiteSettings, type SiteSettings } from "@/lib/firebase/siteSettings";
+import { groupActionItems, type MergedIssue } from "@/lib/actionCenter";
+import { getDomain } from "@/lib/dashboardMetrics";
 
-const severityBorderClass: Record<string, string> = {
-  high: "border-l-4 border-l-friction-high",
-  med: "border-l-4 border-l-friction-med",
-  low: "border-l-4 border-l-friction-low",
-};
-
-const statusOptions: { value: ActionItem["status"]; label: string }[] = [
-  { value: "open", label: "To do" },
-  { value: "in_progress", label: "In progress" },
-  { value: "resolved", label: "Done" },
-];
+const ALL = "__all__";
 
 const ActionCenter = () => {
   const { user } = useAuth();
   const [items, setItems] = useState<ActionItem[]>([]);
+  const [settingsByDomain, setSettingsByDomain] = useState<Record<string, SiteSettings | null>>({});
+  const [siteFilter, setSiteFilter] = useState(ALL);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+
+  const uid = user?.uid;
 
   useEffect(() => {
-    if (!user) {
+    if (!uid) {
       setLoading(false);
       return;
     }
-    getActiveActionItems(user.uid).then((records) => {
-      setItems(records);
-      setLoading(false);
-    });
-  }, [user]);
+    getActiveActionItems(uid)
+      .then(async (records) => {
+        setItems(records);
+        setLoading(false);
+        // Revenue settings are optional extras: load after the list, never block it.
+        const domains = [...new Set(records.map((r) => getDomain(r.url)))];
+        const entries = await Promise.all(
+          domains.map(async (d) => [d, await getSiteSettings(uid, d).catch(() => null)] as const)
+        );
+        setSettingsByDomain(Object.fromEntries(entries));
+      })
+      .catch((err) => {
+        console.error("Failed to load action items:", err);
+        setLoadError(true);
+        setLoading(false);
+      });
+  }, [uid]);
 
-  const handleStatusChange = async (id: string, status: ActionItem["status"]) => {
-    await updateActionItemStatus(id, status);
+  const groups = useMemo(() => groupActionItems(items), [items]);
+  const visibleGroups = siteFilter === ALL ? groups : groups.filter((g) => g.domain === siteFilter);
+  const openCount = groups.reduce((n, g) => n + g.issues.length, 0);
+
+  const handleStatusChange = async (issue: MergedIssue, status: ActionItem["status"]) => {
+    const ids = new Set(issue.ids);
+    await Promise.all(issue.ids.map((id) => updateActionItemStatus(id, status)));
     if (status === "resolved") {
-      setItems((prev) => prev.filter((item) => item.id !== id));
+      setItems((prev) => prev.filter((it) => !ids.has(it.id)));
     } else {
-      setItems((prev) => prev.map((item) => (item.id === id ? { ...item, status } : item)));
+      setItems((prev) => prev.map((it) => (ids.has(it.id) ? { ...it, status } : it)));
     }
   };
 
@@ -53,48 +69,66 @@ const ActionCenter = () => {
 
   return (
     <AppShell>
-      <div className="p-6">
-      <h1 className="text-[1.75rem] leading-tight font-medium text-foreground font-display mb-6">Action center</h1>
-
-      {loading ? (
-        <p className="text-sm text-muted-foreground">Loading open issues…</p>
-      ) : items.length === 0 ? (
-        <div className="text-center py-16 text-muted-foreground">
-          <CheckCircle2 className="h-10 w-10 mx-auto mb-3 opacity-30" />
-          <p className="text-sm">No open issues — you're all caught up.</p>
+      <div className="p-6 max-w-6xl">
+        <div className="flex flex-wrap items-end justify-between gap-3 mb-6">
+          <div>
+            <h1 className="text-[1.75rem] leading-tight font-medium text-foreground font-display">Action center</h1>
+            {!loading && openCount > 0 && (
+              <p className="text-sm text-muted-foreground mt-1">
+                {openCount} open {openCount === 1 ? "issue" : "issues"}, highest impact first
+              </p>
+            )}
+          </div>
+          {groups.length > 1 && (
+            <label className="flex items-center gap-2 text-sm text-muted-foreground">
+              Site
+              <select
+                value={siteFilter}
+                onChange={(e) => setSiteFilter(e.target.value)}
+                className="h-9 rounded-md border border-border bg-surface px-2 text-sm text-foreground"
+              >
+                <option value={ALL}>All sites</option>
+                {groups.map((g) => (
+                  <option key={g.domain} value={g.domain}>
+                    {g.domain} ({g.issues.length})
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
         </div>
-      ) : (
-        <div className="space-y-2.5">
-          {items.map((item) => (
-            <div
-              key={item.id}
-              className={`bg-surface p-4 shadow-card rounded-lg ${severityBorderClass[item.severity]}`}
-            >
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-label text-muted-foreground">{item.url.replace(/^https?:\/\//, "")}</span>
-                <div className="flex items-center gap-1">
-                  {statusOptions.map((option) => (
-                    <button
-                      key={option.value}
-                      aria-pressed={item.status === option.value}
-                      onClick={() => handleStatusChange(item.id, option.value)}
-                      className={`text-[11px] px-2 py-1 rounded transition-colors ${
-                        item.status === option.value
-                          ? "bg-primary text-primary-foreground"
-                          : "text-muted-foreground hover:text-foreground hover:bg-secondary"
-                      }`}
-                    >
-                      {option.label}
-                    </button>
+
+        {loading ? (
+          <p className="text-sm text-muted-foreground">Loading open issues…</p>
+        ) : loadError ? (
+          <p className="text-sm text-friction-high">Couldn't load your issues. Please try refreshing the page.</p>
+        ) : items.length === 0 ? (
+          <div className="text-center py-16 text-muted-foreground">
+            <CheckCircle2 className="h-10 w-10 mx-auto mb-3 opacity-30" />
+            <p className="text-sm">No open issues — you're all caught up.</p>
+          </div>
+        ) : (
+          <div className="space-y-10">
+            {visibleGroups.map((group) => (
+              <section key={group.domain} aria-labelledby={`site-${group.domain}`}>
+                <h2 id={`site-${group.domain}`} className="text-lg font-display font-medium text-foreground mb-3">
+                  {group.domain}{" "}
+                  <span className="text-sm font-sans text-muted-foreground">· {group.issues.length} open</span>
+                </h2>
+                <div className="grid gap-4 lg:grid-cols-2">
+                  {group.issues.map((issue) => (
+                    <ActionItemCard
+                      key={issue.ids.join("|")}
+                      issue={issue}
+                      siteSettings={settingsByDomain[group.domain]}
+                      onStatusChange={handleStatusChange}
+                    />
                   ))}
                 </div>
-              </div>
-              <h3 className="text-sm font-medium text-foreground mb-1">{item.title}</h3>
-              <p className="text-xs text-muted-foreground leading-relaxed">{item.description}</p>
-            </div>
-          ))}
-        </div>
-      )}
+              </section>
+            ))}
+          </div>
+        )}
       </div>
     </AppShell>
   );
