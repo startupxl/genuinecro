@@ -7,6 +7,8 @@ import { getRecentAnalyses, groupAnalysesByDomain, type AnalysisRecord } from "@
 import { getAllActionItems, type ActionItem } from "@/lib/firebase/actionItems";
 import { getLiveBenchmarks, type LiveBenchmarkStats } from "@/lib/firebase/benchmarks";
 import { getActiveScanJobs, type ScanJob } from "@/lib/firebase/scanJobs";
+import { getMonitoringAlerts, type MonitoringAlert } from "@/lib/firebase/monitoringAlerts";
+import { buildSiteChanges, summarizeSiteChanges } from "@/lib/siteChanges";
 import {
   buildScoreTrendData,
   buildSeverityBreakdown,
@@ -33,29 +35,35 @@ const Dashboard = () => {
   const [actionItems, setActionItems] = useState<ActionItem[]>([]);
   const [liveBenchmarks, setLiveBenchmarks] = useState<Record<string, LiveBenchmarkStats>>({});
   const [scanJobs, setScanJobs] = useState<ScanJob[]>([]);
+  const [alerts, setAlerts] = useState<MonitoringAlert[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [criticalOnly, setCriticalOnly] = useState(false);
   const [isNewAuditOpen, setIsNewAuditOpen] = useState(false);
 
+  const uid = user?.uid;
+
   useEffect(() => {
-    if (!user) {
+    if (!uid) {
       setLoading(false);
       return;
     }
     Promise.all([
-      getRecentAnalyses(user.uid),
-      getAllActionItems(user.uid),
+      getRecentAnalyses(uid),
+      getAllActionItems(uid),
       getLiveBenchmarks(),
-      getActiveScanJobs(user.uid),
-    ]).then(([analysisRecords, items, benchmarks, activeScanJobs]) => {
+      getActiveScanJobs(uid),
+      // Optional: alerts only add critical-issue titles to the change line.
+      getMonitoringAlerts(uid).catch(() => [] as MonitoringAlert[]),
+    ]).then(([analysisRecords, items, benchmarks, activeScanJobs, monitoringAlerts]) => {
       setRecords(analysisRecords);
       setActionItems(items);
       setLiveBenchmarks(benchmarks);
       setScanJobs(activeScanJobs);
+      setAlerts(monitoringAlerts);
       setLoading(false);
     });
-  }, [user]);
+  }, [uid]);
 
   const scanningDomains = new Set(scanJobs.map((job) => getDomain(job.url)));
 
@@ -196,6 +204,7 @@ const Dashboard = () => {
             {displayedSites.map((site) => {
               const worstCategory = buildCategoryScoreBreakdown(records, site.domain, liveBenchmarks)[0];
               const isScanning = scanningDomains.has(site.domain);
+              const changeLine = summarizeSiteChanges(buildSiteChanges(site.domain, records, actionItems, alerts));
               return (
                 <div
                   key={site.domain}
@@ -217,6 +226,7 @@ const Dashboard = () => {
                       {site.analysisCount} audit{site.analysisCount === 1 ? "" : "s"}
                       {worstCategory && <> · Worst: {worstCategory.label}</>}
                     </p>
+                    {changeLine && <p className="text-xs text-foreground/80 mt-0.5">{changeLine}</p>}
                   </div>
                   <div className="flex items-center gap-3">
                     <div className="flex items-center gap-2">
