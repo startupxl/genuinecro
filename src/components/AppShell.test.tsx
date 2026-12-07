@@ -78,7 +78,7 @@ describe("AppShell", () => {
     expect(container.querySelector("nav")).toHaveClass("-translate-x-full");
   });
 
-  it("collapses the sidebar and shows a desktop expand button when the collapse toggle is clicked", () => {
+  it("collapses the sidebar to an icon rail with an expand button when the collapse toggle is clicked", () => {
     const { container } = render(
       <MemoryRouter>
         <AppShell>
@@ -91,7 +91,7 @@ describe("AppShell", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Collapse sidebar" }));
 
-    expect(container.querySelector("nav")).toHaveClass("md:hidden");
+    expect(container.querySelector("nav")).toHaveClass("md:w-14");
     expect(screen.getByRole("button", { name: "Expand sidebar" })).toBeInTheDocument();
   });
 
@@ -107,7 +107,7 @@ describe("AppShell", () => {
     fireEvent.click(screen.getByRole("button", { name: "Collapse sidebar" }));
     fireEvent.click(screen.getByRole("button", { name: "Expand sidebar" }));
 
-    expect(container.querySelector("nav")).not.toHaveClass("md:hidden");
+    expect(container.querySelector("nav")).not.toHaveClass("md:w-14");
     expect(screen.queryByRole("button", { name: "Expand sidebar" })).not.toBeInTheDocument();
   });
 
