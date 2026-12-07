@@ -7,6 +7,7 @@ const groupAnalysesByDomainMock = vi.fn();
 const getAllActionItemsMock = vi.fn();
 const getLiveBenchmarksMock = vi.fn();
 const getActiveScanJobsMock = vi.fn();
+const getMonitoringAlertsMock = vi.fn();
 const navigateMock = vi.fn();
 
 vi.mock("react-router-dom", async () => {
@@ -45,6 +46,10 @@ vi.mock("@/lib/firebase/scanJobs", () => ({
   getActiveScanJobs: (...args: unknown[]) => getActiveScanJobsMock(...args),
 }));
 
+vi.mock("@/lib/firebase/monitoringAlerts", () => ({
+  getMonitoringAlerts: (...args: unknown[]) => getMonitoringAlertsMock(...args),
+}));
+
 vi.mock("@/components/NewAuditModal", () => ({
   default: ({ open }: { open: boolean }) => <div data-testid="new-audit-modal">{open ? "open" : "closed"}</div>,
 }));
@@ -66,6 +71,7 @@ describe("Dashboard", () => {
     getAllActionItemsMock.mockReset().mockResolvedValue([]);
     getLiveBenchmarksMock.mockReset().mockResolvedValue({});
     getActiveScanJobsMock.mockReset().mockResolvedValue([]);
+    getMonitoringAlertsMock.mockReset().mockResolvedValue([]);
     navigateMock.mockReset();
   });
 
@@ -397,7 +403,7 @@ describe("Dashboard", () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText(/new/)).toBeInTheDocument();
+      expect(screen.getByText(/\+\d+ new/)).toBeInTheDocument();
     });
     expect(screen.getByText(/−\d+ resolved/)).toBeInTheDocument();
   });
@@ -456,5 +462,30 @@ describe("Dashboard", () => {
     });
     const pageBreakdownPanel = screen.getByText("Page breakdown").parentElement!;
     expect(within(pageBreakdownPanel).getByText("https://example.com/checkout")).toBeInTheDocument();
+  });
+
+  it("shows what changed for each site", async () => {
+    getRecentAnalysesMock.mockResolvedValue([
+      { url: "https://example.com/", analysisType: "homepage", device: "desktop", conversionScore: 62, createdAt: "2026-12-06T12:00:00.000Z" },
+      { url: "https://example.com/", analysisType: "homepage", device: "desktop", conversionScore: 66, createdAt: "2026-12-01T12:00:00.000Z" },
+    ]);
+    getAllActionItemsMock.mockResolvedValue([
+      {
+        id: "a", userId: "uid-1", url: "https://example.com/", analysisType: "homepage", category: "ux-clarity",
+        severity: "high", title: "Wall of text", description: "d", fix: "f", impactScore: 80, status: "open",
+        createdAt: "2026-12-06T12:00:00.000Z",
+      },
+    ]);
+    getMonitoringAlertsMock.mockRejectedValue(new Error("permission-denied"));
+
+    render(
+      <MemoryRouter>
+        <Dashboard />
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText("Score down 4 · 1 new critical")).toBeInTheDocument();
+    });
   });
 });

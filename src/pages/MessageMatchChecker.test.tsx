@@ -91,4 +91,22 @@ describe("MessageMatchChecker", () => {
     expect(screen.getByText("Page never mentions any discount or offer")).toBeInTheDocument();
     expect(screen.getByText(/Add the 50% off offer prominently/)).toBeInTheDocument();
   });
+
+  it("fills the page URL from ?url=", () => {
+    render(
+      <MemoryRouter initialEntries={["/message-match?url=example.com/landing"]}>
+        <MessageMatchChecker />
+      </MemoryRouter>
+    );
+    expect(screen.getByPlaceholderText(/example.com/i)).toHaveValue("https://example.com/landing");
+  });
+
+  it("ignores an unsafe ?url=", () => {
+    render(
+      <MemoryRouter initialEntries={["/message-match?url=javascript:alert(1)"]}>
+        <MessageMatchChecker />
+      </MemoryRouter>
+    );
+    expect(screen.getByPlaceholderText(/example.com/i)).toHaveValue("");
+  });
 });

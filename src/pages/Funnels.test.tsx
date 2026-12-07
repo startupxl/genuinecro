@@ -303,4 +303,16 @@ describe("Funnels", () => {
     expect(within(funnelCard).getByText("72")).toBeInTheDocument();
     expect(within(funnelCard).getByText("55")).toBeInTheDocument();
   });
+
+  it("opens the builder with step 1 from ?url=", async () => {
+    render(
+      <MemoryRouter initialEntries={["/funnels?url=example.com/start"]}>
+        <Funnels />
+      </MemoryRouter>
+    );
+    await waitFor(() => {
+      expect(screen.getAllByPlaceholderText("https://…")[0]).toHaveValue("https://example.com/start");
+    });
+    expect(screen.getAllByPlaceholderText("https://…")[1]).toHaveValue("");
+  });
 });

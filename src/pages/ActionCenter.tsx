@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { CheckCircle2 } from "lucide-react";
+import { useSearchParams } from "react-router-dom";
+import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
 import AppShell from "@/components/AppShell";
 import ActionItemCard from "@/components/ActionItemCard";
 import { getActiveActionItems, updateActionItemStatus, type ActionItem } from "@/lib/firebase/actionItems";
 import { getSiteSettings, type SiteSettings } from "@/lib/firebase/siteSettings";
-import { groupActionItems, type MergedIssue } from "@/lib/actionCenter";
+import { groupActionItems, normalizeSiteDomain, type MergedIssue } from "@/lib/actionCenter";
 import { getDomain } from "@/lib/dashboardMetrics";
 
 const ALL = "__all__";
@@ -14,7 +16,11 @@ const ActionCenter = () => {
   const { user } = useAuth();
   const [items, setItems] = useState<ActionItem[]>([]);
   const [settingsByDomain, setSettingsByDomain] = useState<Record<string, SiteSettings | null>>({});
-  const [siteFilter, setSiteFilter] = useState(ALL);
+  const [searchParams] = useSearchParams();
+  const [siteFilter, setSiteFilter] = useState(() => {
+    const site = searchParams.get("site");
+    return site ? normalizeSiteDomain(site) : ALL;
+  });
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
 
@@ -44,12 +50,20 @@ const ActionCenter = () => {
   }, [uid]);
 
   const groups = useMemo(() => groupActionItems(items), [items]);
-  const visibleGroups = siteFilter === ALL ? groups : groups.filter((g) => g.domain === siteFilter);
+  // A ?site= for a site with no open issues falls back to all sites.
+  const activeFilter = groups.some((g) => g.domain === siteFilter) ? siteFilter : ALL;
+  const visibleGroups = activeFilter === ALL ? groups : groups.filter((g) => g.domain === activeFilter);
   const openCount = groups.reduce((n, g) => n + g.issues.length, 0);
 
   const handleStatusChange = async (issue: MergedIssue, status: ActionItem["status"]) => {
     const ids = new Set(issue.ids);
-    await Promise.all(issue.ids.map((id) => updateActionItemStatus(id, status)));
+    try {
+      await Promise.all(issue.ids.map((id) => updateActionItemStatus(id, status)));
+    } catch (err) {
+      console.error("Failed to update issue status:", err);
+      toast.error("Couldn't update the issue. Try again.");
+      return;
+    }
     if (status === "resolved") {
       setItems((prev) => prev.filter((it) => !ids.has(it.id)));
     } else {
@@ -83,7 +97,7 @@ const ActionCenter = () => {
             <label className="flex items-center gap-2 text-sm text-muted-foreground">
               Site
               <select
-                value={siteFilter}
+                value={activeFilter}
                 onChange={(e) => setSiteFilter(e.target.value)}
                 className="h-9 rounded-md border border-border bg-surface px-2 text-sm text-foreground"
               >

@@ -20,6 +20,7 @@ import Dashboard from "./pages/Dashboard.tsx";
 import Audits from "./pages/Audits.tsx";
 import ScanDetail from "./pages/ScanDetail.tsx";
 import SiteDetail from "./pages/SiteDetail.tsx";
+import SiteHome from "./pages/SiteHome.tsx";
 import ActionCenter from "./pages/ActionCenter.tsx";
 import MessageMatchChecker from "./pages/MessageMatchChecker.tsx";
 import CompetitorComparison from "./pages/CompetitorComparison.tsx";
@@ -60,7 +61,8 @@ const App = () => (
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/audits" element={<Audits />} />
             <Route path="/audits/:id" element={<ScanDetail />} />
-            <Route path="/sites/:domain" element={<SiteDetail />} />
+            <Route path="/sites/:domain" element={<SiteHome />} />
+            <Route path="/sites/:domain/report" element={<SiteDetail />} />
             <Route path="/message-match" element={<MessageMatchChecker />} />
             <Route path="/monitoring" element={<Monitoring />} />
             <Route path="/funnels" element={<Funnels />} />

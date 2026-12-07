@@ -72,7 +72,7 @@ const SiteDetail = () => {
     <AnalysisView
       result={result}
       onNewAnalysis={() => navigate("/")}
-      onGoHome={() => navigate("/dashboard")}
+      onGoHome={() => navigate(`/sites/${encodeURIComponent(domain)}`)}
     />
   );
 };

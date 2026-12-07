@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useLocation } from "react-router-dom";
 import { Target, RefreshCw, CheckCircle2, AlertTriangle, XCircle } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { checkMessageMatch, type MessageMatchResult } from "@/lib/api/messageMatch";
@@ -6,6 +7,7 @@ import AppShell from "@/components/AppShell";
 import AuthPage from "@/components/AuthPage";
 import { toast } from "sonner";
 import { sentenceCase } from "@/lib/utils";
+import { parsePrefillUrl } from "@/lib/prefillUrl";
 
 const verdictStyle: Record<string, { icon: typeof CheckCircle2; className: string }> = {
   "Strong Match": { icon: CheckCircle2, className: "text-primary" },
@@ -15,7 +17,8 @@ const verdictStyle: Record<string, { icon: typeof CheckCircle2; className: strin
 
 const MessageMatchChecker = () => {
   const { user } = useAuth();
-  const [url, setUrl] = useState("");
+  const location = useLocation();
+  const [url, setUrl] = useState(() => parsePrefillUrl(location.search) ?? "");
   const [sourceMessage, setSourceMessage] = useState("");
   const [isRunning, setIsRunning] = useState(false);
   const [result, setResult] = useState<MessageMatchResult | null>(null);

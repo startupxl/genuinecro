@@ -1,16 +1,33 @@
 import { useState } from "react";
+import { useLocation } from "react-router-dom";
 import { FileText, RefreshCw, Lock } from "lucide-react";
 import AppShell from "@/components/AppShell";
 import { usePlanCapabilities, getUpgradeMessage } from "@/hooks/usePlanCapabilities";
 import { generateTestBrief, type TestBriefResult } from "@/lib/api/testBrief";
 import { toast } from "sonner";
 
+/** Router state the site home sends when turning an issue into a test. */
+export interface TestBriefPrefill {
+  page?: string;
+  hypothesis?: string;
+  goal?: string;
+}
+
+function readPrefill(state: unknown): TestBriefPrefill {
+  const prefill = (state as { prefill?: Record<string, unknown> } | null)?.prefill;
+  if (!prefill || typeof prefill !== "object") return {};
+  const text = (v: unknown) => (typeof v === "string" ? v : undefined);
+  return { page: text(prefill.page), hypothesis: text(prefill.hypothesis), goal: text(prefill.goal) };
+}
+
 const TestBriefWriter = () => {
+  const location = useLocation();
+  const [prefill] = useState(() => readPrefill(location.state));
   const capabilities = usePlanCapabilities();
   const upgradeMessage = getUpgradeMessage("workbench");
-  const [page, setPage] = useState("");
-  const [hypothesis, setHypothesis] = useState("");
-  const [goal, setGoal] = useState("");
+  const [page, setPage] = useState(prefill.page ?? "");
+  const [hypothesis, setHypothesis] = useState(prefill.hypothesis ?? "");
+  const [goal, setGoal] = useState(prefill.goal ?? "");
   const [context, setContext] = useState("");
   const [isRunning, setIsRunning] = useState(false);
   const [result, setResult] = useState<TestBriefResult | null>(null);
