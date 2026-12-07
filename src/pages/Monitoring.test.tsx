@@ -118,6 +118,18 @@ describe("Monitoring", () => {
     expect(screen.getByText(/couldn't load monitoring data/i)).toBeInTheDocument();
   });
 
+  it("still lists sites when a site's settings can't be read (no settings saved yet)", async () => {
+    getSiteSettingsMock.mockRejectedValue(new Error("Missing or insufficient permissions."));
+
+    renderPage();
+
+    await waitFor(() => {
+      expect(screen.getByText("example.com")).toBeInTheDocument();
+    });
+    expect(screen.queryByText(/couldn't load monitoring data/i)).not.toBeInTheDocument();
+    expect(screen.getByRole("switch")).not.toBeChecked();
+  });
+
   it("lists tracked sites with a monitoring toggle and a Check now button", async () => {
     renderPage();
 

@@ -61,7 +61,9 @@ const AnalysisView = ({ result, onNewAnalysis, onGoHome, analysisId }: AnalysisV
 
   useEffect(() => {
     if (!user) return;
-    getSiteSettings(user.uid, domain).then(setSiteSettings);
+    getSiteSettings(user.uid, domain)
+      .then(setSiteSettings)
+      .catch((err) => console.error("Failed to load site settings:", err));
   }, [user, domain]);
 
   useEffect(() => {
