@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback } from "react";
-import { Link } from "react-router-dom";
+import { parsePrefillUrl } from "@/lib/prefillUrl";
+import { Link, useLocation } from "react-router-dom";
 import { Plus, Trash2, Lock, Play, RefreshCw, ArrowRight, AlertTriangle, GitBranch } from "lucide-react";
 import AppShell from "@/components/AppShell";
 import { useAuth } from "@/hooks/useAuth";
@@ -38,9 +39,14 @@ const Funnels = () => {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
 
-  const [showBuilder, setShowBuilder] = useState(false);
+  const location = useLocation();
+  const [prefillUrl] = useState(() => parsePrefillUrl(location.search));
+  const [showBuilder, setShowBuilder] = useState(() => Boolean(prefillUrl));
   const [name, setName] = useState("");
-  const [steps, setSteps] = useState<FunnelStep[]>([emptyStep(), emptyStep()]);
+  const [steps, setSteps] = useState<FunnelStep[]>(() => [
+    prefillUrl ? { label: "", url: prefillUrl } : emptyStep(),
+    emptyStep(),
+  ]);
   const [saving, setSaving] = useState(false);
 
   const [runningFunnelId, setRunningFunnelId] = useState<string | null>(null);

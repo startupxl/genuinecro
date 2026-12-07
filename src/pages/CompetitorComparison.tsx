@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useLocation } from "react-router-dom";
+import { parsePrefillUrl } from "@/lib/prefillUrl";
 import { RefreshCw, Swords, TrendingUp, TrendingDown } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { detectPageType, categoryLabels } from "@/lib/mockData";
@@ -18,7 +20,8 @@ function formatUrl(raw: string): string {
 
 const CompetitorComparison = () => {
   const { user } = useAuth();
-  const [yourUrl, setYourUrl] = useState("");
+  const location = useLocation();
+  const [yourUrl, setYourUrl] = useState(() => parsePrefillUrl(location.search) ?? "");
   const [competitorUrl, setCompetitorUrl] = useState("");
   const [device, setDevice] = useState<"desktop" | "mobile">("desktop");
   const [isRunning, setIsRunning] = useState(false);

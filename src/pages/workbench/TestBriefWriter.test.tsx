@@ -95,4 +95,24 @@ describe("TestBriefWriter", () => {
       context: "",
     });
   });
+
+  it("fills page, hypothesis and goal from router state", () => {
+    render(
+      <MemoryRouter initialEntries={[{ pathname: "/workbench/test-brief-writer", state: { prefill: { page: "example.com/pricing", hypothesis: "H", goal: "Signups" } } }]}>
+        <TestBriefWriter />
+      </MemoryRouter>
+    );
+    expect(screen.getByPlaceholderText(/startupxl.com\/pricing/i)).toHaveValue("example.com/pricing");
+    expect(screen.getByPlaceholderText(/A single, high-contrast CTA/i)).toHaveValue("H");
+    expect(screen.getByPlaceholderText(/^Signups$/i)).toHaveValue("Signups");
+  });
+
+  it("ignores prefill values that aren't text", () => {
+    render(
+      <MemoryRouter initialEntries={[{ pathname: "/workbench/test-brief-writer", state: { prefill: { page: 42 } } }]}>
+        <TestBriefWriter />
+      </MemoryRouter>
+    );
+    expect(screen.getByPlaceholderText(/startupxl.com\/pricing/i)).toHaveValue("");
+  });
 });

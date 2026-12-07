@@ -125,4 +125,14 @@ describe("CompetitorComparison", () => {
       expect(screen.getByRole("button", { name: /^Compare$/i })).not.toBeDisabled();
     });
   });
+
+  it("fills your page from ?url=", () => {
+    render(
+      <MemoryRouter initialEntries={["/competitor-analysis?url=example.com"]}>
+        <CompetitorComparison />
+      </MemoryRouter>
+    );
+    expect(screen.getByPlaceholderText("yoursite.com/page")).toHaveValue("https://example.com/");
+    expect(screen.getByPlaceholderText("competitor.com/page")).toHaveValue("");
+  });
 });
