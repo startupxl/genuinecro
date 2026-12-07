@@ -25,9 +25,11 @@ interface ActionItemCardProps {
   issue: MergedIssue;
   siteSettings?: SiteSettings | null;
   onStatusChange: (issue: MergedIssue, status: ActionItem["status"]) => void;
+  /** Extra actions shown under the fix (the site home's next steps). */
+  children?: React.ReactNode;
 }
 
-const ActionItemCard = ({ issue, siteSettings, onStatusChange }: ActionItemCardProps) => {
+const ActionItemCard = ({ issue, siteSettings, onStatusChange, children }: ActionItemCardProps) => {
   const { item, seenCount } = issue;
   const [expanded, setExpanded] = useState(false);
   const sev = severity[item.severity] ?? severity.low;
@@ -67,6 +69,8 @@ const ActionItemCard = ({ issue, siteSettings, onStatusChange }: ActionItemCardP
           <p className="text-sm text-foreground leading-relaxed">{item.fix}</p>
         </div>
       )}
+
+      {children}
 
       <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
         {item.effort && (
