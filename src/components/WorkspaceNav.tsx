@@ -1,10 +1,13 @@
+import { lazy, Suspense, useState } from "react";
 import { useNavigate, NavLink } from "react-router-dom";
 import {
-  Home, LayoutDashboard, ClipboardList, Activity, CheckSquare, FileBarChart, GitBranch,
-  LogIn, LogOut, UserCog, CreditCard, HelpCircle, Settings, ChevronUp, X, PanelLeftClose, Target, Swords, FlaskConical, MonitorSmartphone,
+  LayoutDashboard, ListChecks, ScanSearch, Radar, Filter, ArrowLeftRight, Scale, FlaskConical, Smartphone, FileText, Plus,
+  LogIn, LogOut, UserCog, CreditCard, HelpCircle, Settings, ChevronUp, X, PanelLeftClose, PanelLeftOpen,
+  type LucideIcon,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useSubscription } from "@/hooks/useSubscription";
+import { useNavSummary } from "@/hooks/useNavSummary";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -18,22 +21,29 @@ import BrandLogo from "@/components/BrandLogo";
 interface NavSection {
   label: string;
   path: string;
-  icon: React.ElementType;
+  icon: LucideIcon;
 }
 
-const sections: NavSection[] = [
-  { label: "Home", path: "/", icon: Home },
+const workSections: NavSection[] = [
   { label: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
-  { label: "Audits", path: "/audits", icon: ClipboardList },
-  { label: "Action center", path: "/action-center", icon: CheckSquare },
-  { label: "Monitoring", path: "/monitoring", icon: Activity },
-  { label: "Funnels", path: "/funnels", icon: GitBranch },
-  { label: "App audit", path: "/app-audit", icon: MonitorSmartphone },
-  { label: "Reports", path: "/reports", icon: FileBarChart },
-  { label: "Message match", path: "/message-match", icon: Target },
-  { label: "Competitor comparison", path: "/competitor-analysis", icon: Swords },
-  { label: "Experiment workbench", path: "/workbench", icon: FlaskConical },
+  { label: "Action center", path: "/action-center", icon: ListChecks },
+  { label: "Audits", path: "/audits", icon: ScanSearch },
+  { label: "Monitoring", path: "/monitoring", icon: Radar },
 ];
+
+const toolSections: NavSection[] = [
+  { label: "Funnels", path: "/funnels", icon: Filter },
+  { label: "Message match", path: "/message-match", icon: ArrowLeftRight },
+  { label: "Competitors", path: "/competitor-analysis", icon: Scale },
+  { label: "Experiments", path: "/workbench", icon: FlaskConical },
+  { label: "App audit", path: "/app-audit", icon: Smartphone },
+  { label: "Reports", path: "/reports", icon: FileText },
+];
+
+const NewAuditModal = lazy(() => import("@/components/NewAuditModal"));
+
+const ICON = "h-4 w-4 flex-shrink-0";
+const STROKE = 1.75;
 
 interface WorkspaceNavProps {
   onLogoClick?: () => void;
@@ -48,9 +58,15 @@ const WorkspaceNav = ({ onLogoClick, onSignIn, isOpen = false, onNavigate, isCol
   const navigate = useNavigate();
   const { user, profile, signOut } = useAuth();
   const { currentPlan, planStatus } = useSubscription();
+  const summary = useNavSummary(user?.uid);
+  const [auditOpen, setAuditOpen] = useState(false);
 
   const displayName = profile?.displayName || user?.email || "User";
   const initials = (profile?.displayName || user?.email || "U").slice(0, 2).toUpperCase();
+  // Collapsing only applies on desktop; the mobile drawer always shows labels.
+  const railOnly = isCollapsed ? "md:hidden" : "";
+  const railLabel = isCollapsed ? "md:sr-only" : "";
+  const openIssues = summary?.openIssues ?? 0;
 
   const handleLogoClick = () => {
     onNavigate?.();
@@ -62,16 +78,53 @@ const WorkspaceNav = ({ onLogoClick, onSignIn, isOpen = false, onNavigate, isCol
     (onSignIn || (() => navigate("/")))();
   };
 
+  const handleNewAudit = () => {
+    onNavigate?.();
+    if (user) setAuditOpen(true);
+    else navigate("/");
+  };
+
+  const itemClass = (isActive: boolean) =>
+    `flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm transition-colors ${isCollapsed ? "md:justify-center md:px-0" : ""} ${
+      isActive
+        ? "bg-secondary text-foreground font-medium"
+        : "text-muted-foreground hover:text-foreground hover:bg-secondary/60"
+    }`;
+
+  const renderSection = (section: NavSection, badge?: number) => (
+    <li key={section.path}>
+      <NavLink
+        to={section.path}
+        onClick={() => onNavigate?.()}
+        title={isCollapsed ? section.label : undefined}
+        aria-label={badge ? `${section.label}, ${badge} open issue${badge === 1 ? "" : "s"}` : undefined}
+        className={({ isActive }) => itemClass(isActive)}
+      >
+        {({ isActive }) => (
+          <>
+            <section.icon className={`${ICON} ${isActive ? "text-destructive" : ""}`} strokeWidth={STROKE} aria-hidden />
+            <span className={`truncate ${railLabel}`}>{section.label}</span>
+            {badge ? (
+              <span aria-hidden className={`ml-auto rounded-full bg-secondary px-1.5 text-[11px] font-medium tabular-nums text-foreground ${railOnly}`}>
+                {badge}
+              </span>
+            ) : null}
+          </>
+        )}
+      </NavLink>
+    </li>
+  );
+
   return (
     <nav
-      className={`fixed inset-y-0 left-0 z-40 w-48 flex-shrink-0 border-r border-border bg-surface py-4 flex flex-col transition-transform duration-200 ease-in-out md:static md:translate-x-0 ${
+      className={`fixed inset-y-0 left-0 z-40 flex w-60 flex-shrink-0 flex-col border-r border-border bg-surface transition-transform duration-200 ease-in-out md:sticky md:top-0 md:h-svh md:self-start md:translate-x-0 ${
         isOpen ? "translate-x-0" : "-translate-x-full"
-      } ${isCollapsed ? "md:hidden" : ""}`}
+      } ${isCollapsed ? "md:w-14" : "md:w-56"}`}
     >
-      <div className="flex items-center gap-1 px-3 pb-4 mb-2 border-b border-border">
+      <div className={`flex items-center gap-1 px-3 pt-4 pb-3 ${isCollapsed ? "md:justify-center md:px-0" : ""}`}>
         <button
           onClick={handleLogoClick}
-          className="flex-1 flex items-center justify-start pl-1 hover:opacity-80 transition-opacity"
+          className={`flex-1 flex items-center justify-start pl-1 hover:opacity-80 transition-opacity ${railOnly}`}
           title="Back to home"
         >
           <BrandLogo size="sm" />
@@ -90,53 +143,97 @@ const WorkspaceNav = ({ onLogoClick, onSignIn, isOpen = false, onNavigate, isCol
           <button
             type="button"
             onClick={onToggleCollapse}
-            aria-label="Collapse sidebar"
+            aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+            title={isCollapsed ? "Expand sidebar" : undefined}
             className="hidden md:flex flex-shrink-0 h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-secondary/50 hover:text-foreground transition-colors"
           >
-            <PanelLeftClose className="h-4 w-4" />
+            {isCollapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
           </button>
         )}
       </div>
 
-      <div className="flex-1">
-        {sections.map((section) => (
-          <NavLink
-            key={section.path}
-            to={section.path}
-            end={section.path === "/"}
-            onClick={() => onNavigate?.()}
-            className={({ isActive }) =>
-              `flex items-center gap-2 px-4 py-2 text-sm transition-colors ${
-                isActive
-                  ? "bg-secondary text-foreground font-medium"
-                  : "text-muted-foreground hover:text-foreground hover:bg-secondary/50"
-              }`
-            }
-          >
-            <section.icon className="h-3.5 w-3.5 flex-shrink-0" />
-            {section.label}
-          </NavLink>
-        ))}
+      <div className="px-3 pb-3">
+        <button
+          type="button"
+          onClick={handleNewAudit}
+          title={isCollapsed ? "New audit" : undefined}
+          className={`flex w-full items-center gap-2 rounded-md border border-input bg-surface px-2.5 py-1.5 text-sm font-medium text-foreground shadow-[var(--shadow-input)] hover:bg-secondary/60 transition-colors ${isCollapsed ? "md:justify-center md:px-0" : ""}`}
+        >
+          <Plus className={ICON} strokeWidth={STROKE} aria-hidden />
+          <span className={railLabel}>New audit</span>
+        </button>
+      </div>
 
+      <div className="flex-1 min-h-0 overflow-y-auto px-3 pb-3">
+        <ul aria-label="Workspace" className="space-y-0.5">
+          {workSections.map((s) => renderSection(s, s.path === "/action-center" ? openIssues : undefined))}
+        </ul>
+
+        {summary && summary.sites.length > 0 && (
+          <div className={railOnly}>
+            <p className="px-2.5 pt-5 pb-1.5 text-xs text-muted-foreground">Your sites</p>
+            <ul aria-label="Your sites" className="space-y-0.5">
+              {summary.sites.map((site) => (
+                <li key={site.domain}>
+                  <NavLink
+                    to={`/sites/${encodeURIComponent(site.domain)}`}
+                    onClick={() => onNavigate?.()}
+                    className={({ isActive }) => itemClass(isActive)}
+                  >
+                    <span
+                      aria-hidden
+                      className="flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-[4px] bg-secondary text-[10px] font-medium uppercase text-foreground"
+                    >
+                      {site.domain.charAt(0)}
+                    </span>
+                    <span className="truncate">{site.domain}</span>
+                    <span className="ml-auto text-xs tabular-nums text-muted-foreground">{site.score}</span>
+                  </NavLink>
+                </li>
+              ))}
+            </ul>
+            {summary.totalSites > summary.sites.length && (
+              <NavLink
+                to="/dashboard"
+                onClick={() => onNavigate?.()}
+                className="mt-0.5 block rounded-md px-2.5 py-1.5 text-xs text-muted-foreground hover:text-foreground hover:bg-secondary/60"
+              >
+                All {summary.totalSites} sites
+              </NavLink>
+            )}
+          </div>
+        )}
+
+        <p className={`px-2.5 pt-5 pb-1.5 text-xs text-muted-foreground ${railOnly}`}>Tools</p>
+        {isCollapsed && <div aria-hidden className="hidden md:block mx-2 my-3 border-t border-border" />}
+        <ul aria-label="Tools" className="space-y-0.5">
+          {toolSections.map((s) => renderSection(s))}
+        </ul>
+      </div>
+
+      <div className="flex-shrink-0">
         {user ? (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <button className="flex items-center gap-2 px-4 py-2.5 mt-2 border-t border-border hover:bg-secondary/50 transition-colors w-full">
+              <button
+                title={isCollapsed ? displayName : undefined}
+                className={`flex items-center gap-2 px-4 py-3 border-t border-border hover:bg-secondary/50 transition-colors w-full ${isCollapsed ? "md:justify-center md:px-0" : ""}`}
+              >
                 <Avatar className="h-6 w-6 flex-shrink-0">
                   <AvatarFallback className="text-[10px] bg-primary/10 text-primary font-medium">
                     {initials}
                   </AvatarFallback>
                 </Avatar>
-                <div className="flex-1 min-w-0 text-left">
+                <div className={`flex-1 min-w-0 text-left ${railOnly}`}>
                   <p className="text-xs font-medium text-foreground truncate">{displayName}</p>
                   <p className="text-[10px] text-muted-foreground truncate">
                     {planStatus === "error" ? "Plan unavailable" : `${currentPlan} plan`}
                   </p>
                 </div>
-                <ChevronUp className="h-3 w-3 text-muted-foreground flex-shrink-0 rotate-180" />
+                <ChevronUp className={`h-3 w-3 text-muted-foreground flex-shrink-0 ${railOnly}`} />
               </button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" side="bottom" className="w-56">
+            <DropdownMenuContent align="start" side="top" className="w-56">
               <DropdownMenuItem onClick={() => { onNavigate?.(); navigate("/account"); }} className="cursor-pointer">
                 <UserCog className="mr-2 h-4 w-4" />
                 Account
@@ -164,13 +261,20 @@ const WorkspaceNav = ({ onLogoClick, onSignIn, isOpen = false, onNavigate, isCol
         ) : (
           <button
             onClick={handleSignIn}
-            className="flex items-center gap-2 px-4 py-3 mt-2 border-t border-border text-sm text-foreground hover:bg-secondary/50 transition-colors w-full"
+            title={isCollapsed ? "Sign in" : undefined}
+            className={`flex items-center gap-2 px-4 py-3 border-t border-border text-sm text-foreground hover:bg-secondary/50 transition-colors w-full ${isCollapsed ? "md:justify-center md:px-0" : ""}`}
           >
-            <LogIn className="h-3.5 w-3.5 flex-shrink-0" />
-            Sign in
+            <LogIn className={ICON} strokeWidth={STROKE} />
+            <span className={railLabel}>Sign in</span>
           </button>
         )}
       </div>
+
+      {auditOpen && (
+        <Suspense fallback={null}>
+          <NewAuditModal open={auditOpen} onOpenChange={setAuditOpen} />
+        </Suspense>
+      )}
     </nav>
   );
 };

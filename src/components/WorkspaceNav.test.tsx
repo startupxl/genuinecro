@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
 const signOutMock = vi.fn();
@@ -15,6 +15,13 @@ vi.mock("@/hooks/useSubscription", () => ({
   useSubscription: () => ({ currentPlan: "Growth", planStatus: mockPlanStatus, subscription: null }),
 }));
 
+let mockSummary: import("@/lib/navSummary").NavSummary | null = null;
+vi.mock("@/hooks/useNavSummary", () => ({ useNavSummary: () => mockSummary }));
+
+vi.mock("@/components/NewAuditModal", () => ({
+  default: ({ open }: { open: boolean }) => (open ? <div>Audit form open</div> : null),
+}));
+
 import WorkspaceNav from "./WorkspaceNav";
 
 describe("WorkspaceNav", () => {
@@ -22,6 +29,7 @@ describe("WorkspaceNav", () => {
     mockUser = null;
     mockProfile = null;
     mockPlanStatus = "ready";
+    mockSummary = null;
     signOutMock.mockReset();
   });
 
@@ -39,33 +47,90 @@ describe("WorkspaceNav", () => {
     expect(screen.queryByText("Growth plan")).not.toBeInTheDocument();
   });
 
-  it("renders all eleven sections with Home, Dashboard, Audits, Action Center, Monitoring, Funnels, App Audit, Reports, Message Match, Competitor Comparison, and Experiment Workbench marked real", () => {
+  it("groups the sections: everyday work first, then tools, with no separate Home item", () => {
     mockUser = { uid: "uid-1", email: "user@example.com", displayName: null };
-    mockProfile = { displayName: "Jane" };
     render(
       <MemoryRouter initialEntries={["/dashboard"]}>
         <WorkspaceNav />
       </MemoryRouter>
     );
 
-    ["Home", "Dashboard", "Audits", "Action center", "Monitoring", "Funnels", "App audit", "Reports", "Message match", "Competitor comparison", "Experiment workbench"].forEach((label) => {
-      expect(screen.getByText(label)).toBeInTheDocument();
-    });
-    ["Technical", "Content", "Conversion", "Analysis"].forEach((label) => {
-      expect(screen.queryByText(label)).not.toBeInTheDocument();
-    });
+    const work = screen.getByRole("list", { name: "Workspace" });
+    ["Dashboard", "Action center", "Audits", "Monitoring"].forEach((label) =>
+      expect(within(work).getByText(label)).toBeInTheDocument()
+    );
+    const tools = screen.getByRole("list", { name: "Tools" });
+    ["Funnels", "Message match", "Competitors", "Experiments", "App audit", "Reports"].forEach((label) =>
+      expect(within(tools).getByText(label)).toBeInTheDocument()
+    );
+    expect(screen.queryByText("Home")).not.toBeInTheDocument();
+    expect(screen.getByText("Competitors").closest("a")).toHaveAttribute("href", "/competitor-analysis");
+    expect(screen.getByText("Experiments").closest("a")).toHaveAttribute("href", "/workbench");
   });
 
-  it("links Home to the root path", () => {
+  it("opens the new audit form from the New audit button", async () => {
     mockUser = { uid: "uid-1", email: "user@example.com", displayName: null };
-    mockProfile = { displayName: "Jane" };
     render(
       <MemoryRouter initialEntries={["/dashboard"]}>
         <WorkspaceNav />
       </MemoryRouter>
     );
 
-    expect(screen.getByText("Home").closest("a")).toHaveAttribute("href", "/");
+    fireEvent.click(screen.getByRole("button", { name: "New audit" }));
+    expect(await screen.findByText("Audit form open")).toBeInTheDocument();
+  });
+
+  it("lists the user's recent sites with their score, linking to each site's page", () => {
+    mockUser = { uid: "uid-1", email: "user@example.com", displayName: null };
+    mockSummary = { sites: [{ domain: "automattic.com", score: 62 }], totalSites: 1, openIssues: 0 };
+    render(
+      <MemoryRouter initialEntries={["/dashboard"]}>
+        <WorkspaceNav />
+      </MemoryRouter>
+    );
+
+    const sites = screen.getByRole("list", { name: "Your sites" });
+    const link = within(sites).getByText("automattic.com").closest("a");
+    expect(link).toHaveAttribute("href", "/sites/automattic.com");
+    expect(within(link as HTMLElement).getByText("62")).toBeInTheDocument();
+    expect(screen.queryByText(/All sites/)).not.toBeInTheDocument();
+  });
+
+  it("links to all sites when there are more than the nav shows", () => {
+    mockUser = { uid: "uid-1", email: "user@example.com", displayName: null };
+    mockSummary = { sites: [{ domain: "a.com", score: 50 }], totalSites: 8, openIssues: 0 };
+    render(
+      <MemoryRouter initialEntries={["/dashboard"]}>
+        <WorkspaceNav />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByText("All 8 sites").closest("a")).toHaveAttribute("href", "/dashboard");
+  });
+
+  it("shows how many issues are open next to Action center", () => {
+    mockUser = { uid: "uid-1", email: "user@example.com", displayName: null };
+    mockSummary = { sites: [], totalSites: 0, openIssues: 12 };
+    render(
+      <MemoryRouter initialEntries={["/dashboard"]}>
+        <WorkspaceNav />
+      </MemoryRouter>
+    );
+
+    const link = screen.getByText("Action center").closest("a") as HTMLElement;
+    expect(within(link).getByText("12")).toBeInTheDocument();
+    expect(link).toHaveAccessibleName("Action center, 12 open issues");
+  });
+
+  it("leaves the sites list out when the user has no sites yet", () => {
+    mockUser = { uid: "uid-1", email: "user@example.com", displayName: null };
+    render(
+      <MemoryRouter initialEntries={["/dashboard"]}>
+        <WorkspaceNav />
+      </MemoryRouter>
+    );
+
+    expect(screen.queryByRole("list", { name: "Your sites" })).not.toBeInTheDocument();
   });
 
   it("highlights the active section based on the current route", () => {
@@ -121,7 +186,7 @@ describe("WorkspaceNav", () => {
     expect(onSignIn).toHaveBeenCalled();
   });
 
-  it("positions the profile row after the nav sections (right after Experiment Workbench), in its own bordered section", () => {
+  it("pins the profile row below the nav sections, in its own bordered footer", () => {
     mockUser = { uid: "uid-1", email: "user@example.com", displayName: null };
     mockProfile = { displayName: "Jane" };
     render(
@@ -131,7 +196,7 @@ describe("WorkspaceNav", () => {
     );
 
     const profileEl = screen.getByText("Jane");
-    const lastNavEl = screen.getByText("Experiment workbench");
+    const lastNavEl = screen.getByText("Reports");
     // eslint-disable-next-line no-bitwise
     expect(lastNavEl.compareDocumentPosition(profileEl) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 
@@ -151,7 +216,7 @@ describe("WorkspaceNav", () => {
     expect(profileButton).toHaveClass("w-full");
   });
 
-  it("positions the Sign in button after the nav sections (right after Experiment Workbench) when signed out", () => {
+  it("positions the Sign in button below the nav sections when signed out", () => {
     mockUser = null;
     render(
       <MemoryRouter initialEntries={["/dashboard"]}>
@@ -160,7 +225,7 @@ describe("WorkspaceNav", () => {
     );
 
     const signInEl = screen.getByText("Sign in");
-    const lastNavEl = screen.getByText("Experiment workbench");
+    const lastNavEl = screen.getByText("Reports");
     // eslint-disable-next-line no-bitwise
     expect(lastNavEl.compareDocumentPosition(signInEl) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
@@ -230,13 +295,24 @@ describe("WorkspaceNav", () => {
     expect(screen.queryByRole("button", { name: "Collapse sidebar" })).not.toBeInTheDocument();
   });
 
-  it("adds md:hidden to the nav element when isCollapsed is true", () => {
+  it("shrinks to an icon rail on desktop when collapsed, keeping every section reachable", () => {
+    mockUser = { uid: "uid-1", email: "user@example.com", displayName: null };
+    mockSummary = { sites: [{ domain: "a.com", score: 50 }], totalSites: 1, openIssues: 3 };
+    const onToggleCollapse = vi.fn();
     const { container } = render(
       <MemoryRouter initialEntries={["/dashboard"]}>
-        <WorkspaceNav isCollapsed onToggleCollapse={vi.fn()} />
+        <WorkspaceNav isCollapsed onToggleCollapse={onToggleCollapse} />
       </MemoryRouter>
     );
 
-    expect(container.querySelector("nav")).toHaveClass("md:hidden");
+    const nav = container.querySelector("nav")!;
+    expect(nav).toHaveClass("md:w-14");
+    expect(nav).not.toHaveClass("md:hidden");
+    expect(screen.getByText("Funnels")).toHaveClass("md:sr-only");
+    expect(screen.getByText("Funnels").closest("a")).toHaveAttribute("title", "Funnels");
+    expect(screen.getByRole("list", { name: "Your sites" }).closest("div")).toHaveClass("md:hidden");
+    expect(screen.queryByRole("button", { name: "Collapse sidebar" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Expand sidebar" }));
+    expect(onToggleCollapse).toHaveBeenCalled();
   });
 });

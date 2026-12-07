@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, waitFor, fireEvent } from "@testing-library/react";
+import { render, screen, waitFor, fireEvent, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
 const getRecentAnalysesMock = vi.fn();
@@ -121,7 +121,7 @@ describe("Audits", () => {
       expect(screen.getByTestId("new-audit-modal")).toHaveTextContent("closed");
     });
 
-    fireEvent.click(screen.getByText("New audit"));
+    fireEvent.click(within(screen.getByRole("main")).getByText("New audit"));
 
     expect(screen.getByTestId("new-audit-modal")).toHaveTextContent("open");
     expect(navigateMock).not.toHaveBeenCalledWith("/");
