@@ -29,6 +29,17 @@ function pageKey(url: string): string {
   return `${getDomain(url)}${shortPagePath(url)}`;
 }
 
+/** A site name from a URL path or query: decoded, trimmed, lowercased, without "www.". */
+export function normalizeSiteDomain(raw: string): string {
+  let value = raw;
+  try {
+    value = decodeURIComponent(raw);
+  } catch {
+    // Keep the raw value when it isn't valid percent-encoding.
+  }
+  return value.trim().toLowerCase().replace(/^www\./, "");
+}
+
 /** Same page + same title = the same issue, however many checks saved it. */
 export function issueKey(item: Pick<ActionItem, "url" | "title">): string {
   return `${pageKey(item.url)}::${item.title.trim().toLowerCase()}`;

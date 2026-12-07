@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { groupActionItems, shortPagePath } from "./actionCenter";
+import { groupActionItems, normalizeSiteDomain, shortPagePath } from "./actionCenter";
 import type { ActionItem } from "./firebase/actionItems";
 
 function item(overrides: Partial<ActionItem>): ActionItem {
@@ -83,4 +83,14 @@ describe("groupActionItems", () => {
     expect(groups.map((g) => g.domain)).toEqual(["b.com", "a.com"]);
     expect(groups[1].issues.map((i) => i.item.title)).toEqual(["A high", "A low"]);
   });
+
+describe("normalizeSiteDomain", () => {
+  it("lowercases, trims and drops www.", () => {
+    expect(normalizeSiteDomain(" WWW.Example.com ")).toBe("example.com");
+  });
+  it("decodes an encoded value and survives a bad one", () => {
+    expect(normalizeSiteDomain("example.com%2F")).toBe("example.com/");
+    expect(normalizeSiteDomain("bad%E0%A4%A")).toBe("bad%e0%a4%a");
+  });
+});
 });

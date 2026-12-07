@@ -14,6 +14,9 @@ vi.mock("@/lib/firebase/siteSettings", () => ({
   getSiteSettings: () => Promise.resolve(null),
 }));
 
+const toastErrorMock = vi.fn();
+vi.mock("sonner", () => ({ toast: { error: (...a: unknown[]) => toastErrorMock(...a), success: vi.fn() } }));
+
 vi.mock("@/hooks/useAuth", () => ({
   useAuth: () => ({ user: { uid: "uid-1" } }),
 }));
@@ -193,5 +196,32 @@ describe("ActionCenter", () => {
       expect(screen.getByRole("heading", { name: /b\.com/ })).toBeInTheDocument();
     });
     expect(screen.getByRole("heading", { name: /a\.com/ })).toBeInTheDocument();
+  });
+
+  it("matches ?site= with www. or capitals", async () => {
+    getActiveActionItemsMock.mockResolvedValue([
+      { ...baseItem, id: "a", status: "open", url: "https://a.com/" },
+      { ...baseItem, id: "b", status: "open", url: "https://b.com/", title: "Slow page" },
+    ]);
+    render(
+      <MemoryRouter initialEntries={["/action-center?site=WWW.B.com"]}>
+        <ActionCenter />
+      </MemoryRouter>
+    );
+    await waitFor(() => expect(screen.getByRole("combobox")).toHaveValue("b.com"));
+  });
+
+  it("keeps the issue and says so when a status change fails", async () => {
+    getActiveActionItemsMock.mockResolvedValue([{ ...baseItem, id: "a", status: "open" }]);
+    updateActionItemStatusMock.mockRejectedValue(new Error("offline"));
+    render(
+      <MemoryRouter>
+        <ActionCenter />
+      </MemoryRouter>
+    );
+    await waitFor(() => expect(screen.getByText("Weak headline")).toBeInTheDocument());
+    fireEvent.click(screen.getByRole("button", { name: "Done" }));
+    await waitFor(() => expect(toastErrorMock).toHaveBeenCalledWith("Couldn't update the issue. Try again."));
+    expect(screen.getByText("Weak headline")).toBeInTheDocument();
   });
 });

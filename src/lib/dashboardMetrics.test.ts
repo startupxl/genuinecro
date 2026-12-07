@@ -403,14 +403,28 @@ describe("buildCategoryScoreBreakdown", () => {
 });
 
 describe("buildIssueMomentum", () => {
-  it("counts items created after the second-most-recent audit as new", () => {
+  it("doesn't count the previous audit's own issues or repeats as new", () => {
+    // Each audit saves its record first and its issues a few seconds later.
     const analyses = [
       buildAnalysis({ createdAt: "2026-06-01T00:00:00.000Z" }),
       buildAnalysis({ createdAt: "2026-06-05T00:00:00.000Z" }),
     ];
     const items = [
-      buildActionItem({ createdAt: "2026-06-01T00:00:00.000Z" }),
-      buildActionItem({ createdAt: "2026-06-05T00:00:00.000Z" }),
+      buildActionItem({ title: "Weak headline", createdAt: "2026-06-01T00:00:05.000Z" }),
+      buildActionItem({ title: "Weak headline", createdAt: "2026-06-05T00:00:05.000Z" }),
+      buildActionItem({ title: "Slow page", createdAt: "2026-06-05T00:00:05.000Z" }),
+    ];
+    expect(buildIssueMomentum(items, analyses, null).newSinceLastScan).toBe(1);
+  });
+
+  it("counts issues the latest audit found for the first time as new", () => {
+    const analyses = [
+      buildAnalysis({ createdAt: "2026-06-01T00:00:00.000Z" }),
+      buildAnalysis({ createdAt: "2026-06-05T00:00:00.000Z" }),
+    ];
+    const items = [
+      buildActionItem({ title: "Old one", createdAt: "2026-06-01T00:00:00.000Z" }),
+      buildActionItem({ title: "New one", createdAt: "2026-06-05T00:00:00.000Z" }),
     ];
 
     const momentum = buildIssueMomentum(items, analyses, null);

@@ -35,7 +35,7 @@ const IssueNextSteps = ({ issue }: IssueNextStepsProps) => {
         description: item.description,
         fix: item.fix,
       });
-      setCopyState({ status: "done", variants: result.variants });
+      setCopyState({ status: "done", variants: Array.isArray(result?.variants) ? result.variants : [] });
     } catch (err) {
       console.error("Variant copy failed:", err);
       setCopyState({ status: "error" });
@@ -84,14 +84,23 @@ const IssueNextSteps = ({ issue }: IssueNextStepsProps) => {
 
       {copyState.status === "error" && (
         <p className="mt-2 text-xs text-destructive">
-          Couldn't write copy. Try again.{" "}
+          Couldn't write copy.{" "}
           <button type="button" onClick={writeCopy} className="underline underline-offset-2">
             Try again
           </button>
         </p>
       )}
 
-      {copyState.status === "done" && (
+      {copyState.status === "done" && copyState.variants.length === 0 && (
+        <p className="mt-2 text-xs text-muted-foreground">
+          No copy came back.{" "}
+          <button type="button" onClick={writeCopy} className="underline underline-offset-2">
+            Try again
+          </button>
+        </p>
+      )}
+
+      {copyState.status === "done" && copyState.variants.length > 0 && (
         <ul className="mt-3 space-y-2">
           {copyState.variants.map((variant) => (
             <li key={variant.label} className="rounded-md border border-border px-3 py-2">

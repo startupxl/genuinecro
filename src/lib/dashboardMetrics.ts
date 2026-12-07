@@ -1,6 +1,7 @@
 import type { AnalysisRecord, SiteSummary } from "./firebase/analyses";
 import type { ActionItem } from "./firebase/actionItems";
 import { categoryLabels } from "./mockData";
+import { issueKey } from "./actionCenter";
 
 export function getDomain(url: string): string {
   try {
@@ -241,8 +242,19 @@ export function buildIssueMomentum(items: ActionItem[], analyses: AnalysisRecord
   const baselineTime = new Date(baseline).getTime();
   const filteredItems = items.filter((i) => !domain || getDomain(i.url) === domain);
 
+  // An audit saves its record first and its issues a few seconds later, so the latest
+  // audit's issues are at or after its createdAt. New = first seen by that audit.
+  const latestTime = new Date(filteredAnalyses[0].createdAt).getTime();
+  const seenBefore = new Set(filteredItems.filter((i) => new Date(i.createdAt).getTime() < latestTime).map(issueKey));
+  const firstSeen = new Set(
+    filteredItems
+      .filter((i) => new Date(i.createdAt).getTime() >= latestTime)
+      .map(issueKey)
+      .filter((key) => !seenBefore.has(key))
+  );
+
   return {
-    newSinceLastScan: filteredItems.filter((i) => new Date(i.createdAt).getTime() > baselineTime).length,
+    newSinceLastScan: firstSeen.size,
     resolvedSinceLastScan: filteredItems.filter(
       (i) => i.status === "resolved" && i.resolvedAt && new Date(i.resolvedAt).getTime() > baselineTime
     ).length,

@@ -10,19 +10,12 @@ import { getAllActionItems, updateActionItemStatus, type ActionItem } from "@/li
 import { getMonitoringAlerts, type MonitoringAlert } from "@/lib/firebase/monitoringAlerts";
 import { getMonitoringSchedules, type MonitoringSchedule } from "@/lib/firebase/monitoringSchedule";
 import { getSiteSettings, type SiteSettings } from "@/lib/firebase/siteSettings";
-import { groupActionItems, type MergedIssue } from "@/lib/actionCenter";
+import { groupActionItems, normalizeSiteDomain, type MergedIssue } from "@/lib/actionCenter";
+import { toast } from "sonner";
 import { buildSiteChanges } from "@/lib/siteChanges";
 import { getDomain } from "@/lib/dashboardMetrics";
 
 const TOP_ISSUES = 5;
-
-function decodeDomain(raw: string | undefined): string {
-  try {
-    return decodeURIComponent(raw ?? "");
-  } catch {
-    return raw ?? "";
-  }
-}
 
 const shortDate = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 
@@ -32,6 +25,8 @@ interface SiteData {
   alerts: MonitoringAlert[];
   schedule: MonitoringSchedule | null;
   settings: SiteSettings | null;
+  /** The settings read failed, so monitoring's state is unknown. */
+  settingsFailed: boolean;
 }
 
 const sectionClass = "bg-surface border border-border rounded-lg p-4 sm:p-5";
@@ -41,7 +36,7 @@ const linkButtonClass =
 
 const SiteHome = () => {
   const { domain: rawDomain } = useParams<{ domain: string }>();
-  const domain = decodeDomain(rawDomain);
+  const domain = normalizeSiteDomain(rawDomain ?? "");
   const { user } = useAuth();
   const navigate = useNavigate();
   const uid = user?.uid;
@@ -63,11 +58,18 @@ const SiteHome = () => {
       getAllActionItems(uid),
       getMonitoringAlerts(uid).catch(() => [] as MonitoringAlert[]),
       getMonitoringSchedules(uid).catch(() => ({}) as Record<string, MonitoringSchedule>),
-      getSiteSettings(uid, domain).catch(() => null),
+      getSiteSettings(uid, domain).catch(() => "failed" as const),
     ])
       .then(([analyses, items, alerts, schedules, settings]) => {
         if (cancelled) return;
-        setData({ analyses, items, alerts, schedule: schedules[domain] ?? null, settings });
+        setData({
+          analyses,
+          items,
+          alerts,
+          schedule: schedules[domain] ?? null,
+          settings: settings === "failed" ? null : settings,
+          settingsFailed: settings === "failed",
+        });
         setLoading(false);
       })
       .catch((err) => {
@@ -102,7 +104,13 @@ const SiteHome = () => {
 
   const handleStatusChange = async (issue: MergedIssue, status: ActionItem["status"]) => {
     const ids = new Set(issue.ids);
-    await Promise.all(issue.ids.map((id) => updateActionItemStatus(id, status)));
+    try {
+      await Promise.all(issue.ids.map((id) => updateActionItemStatus(id, status)));
+    } catch (err) {
+      console.error("Failed to update issue status:", err);
+      toast.error("Couldn't update the issue. Try again.");
+      return;
+    }
     const resolvedAt = status === "resolved" ? new Date().toISOString() : undefined;
     setData((prev) =>
       prev
@@ -150,7 +158,9 @@ const SiteHome = () => {
                 )}
               </span>
               <span>Last checked {shortDate(changes.lastCheckedAt)}</span>
-              {data.settings?.monitoringEnabled ? (
+              {data.settingsFailed ? (
+                <span>Monitoring status unavailable</span>
+              ) : data.settings?.monitoringEnabled ? (
                 <span>
                   {data.schedule?.nextRunAt
                     ? `Monitoring on · next automatic check ${shortDate(data.schedule.nextRunAt)}`
@@ -220,9 +230,9 @@ const SiteHome = () => {
             <h2 id="site-issues" className="text-lg font-display font-medium text-foreground">
               Top issues to fix
             </h2>
-            {siteIssues.length > TOP_ISSUES && (
+            {siteIssues.length > 0 && (
               <Link to={`/action-center?site=${encodedDomain}`} className="text-sm text-primary hover:underline">
-                See all {siteIssues.length} issues
+                See all {siteIssues.length} issue{siteIssues.length === 1 ? "" : "s"}
               </Link>
             )}
           </div>

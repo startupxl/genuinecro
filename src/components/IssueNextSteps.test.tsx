@@ -88,7 +88,8 @@ describe("IssueNextSteps", () => {
     });
     renderSteps();
     fireEvent.click(screen.getByRole("button", { name: "Write new copy" }));
-    await waitFor(() => expect(screen.getByText("Couldn't write copy. Try again.")).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText("Couldn't write copy.")).toBeInTheDocument());
+    expect(screen.getAllByText(/Try again/)).toHaveLength(1);
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     await waitFor(() => expect(screen.getByText("Apply in 2 minutes")).toBeInTheDocument());
     expect(generateVariantCopyMock).toHaveBeenCalledTimes(2);
@@ -102,5 +103,13 @@ describe("IssueNextSteps", () => {
         prefill: expect.objectContaining({ page: "https://example.com/", goal: "Conversion rate" }),
       },
     });
+  });
+
+  it("says so when no copy comes back", async () => {
+    generateVariantCopyMock.mockResolvedValue({});
+    renderSteps();
+    fireEvent.click(screen.getByRole("button", { name: "Write new copy" }));
+    await waitFor(() => expect(screen.getByText("No copy came back.")).toBeInTheDocument());
+    expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument();
   });
 });

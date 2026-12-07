@@ -5,7 +5,7 @@ import type { TestBriefPrefill } from "@/pages/workbench/TestBriefWriter";
 export function buildTestBriefPrefill(item: ActionItem): TestBriefPrefill {
   return {
     page: item.url,
-    hypothesis: item.abTest?.hypothesis ?? `${item.fix} will fix "${item.title}" and lift conversions`,
-    goal: item.abTest?.metric ?? "Conversion rate",
+    hypothesis: item.abTest?.hypothesis?.trim() || `${item.fix} will fix "${item.title}" and lift conversions`,
+    goal: item.abTest?.metric?.trim() || "Conversion rate",
   };
 }

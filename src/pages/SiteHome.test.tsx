@@ -26,6 +26,8 @@ vi.mock("@/lib/firebase/siteSettings", () => ({
   getSiteSettings: (...args: unknown[]) => getSiteSettingsMock(...args),
 }));
 vi.mock("@/lib/api/variantCopy", () => ({ generateVariantCopy: vi.fn() }));
+const toastErrorMock = vi.fn();
+vi.mock("sonner", () => ({ toast: { error: (...a: unknown[]) => toastErrorMock(...a), success: vi.fn() } }));
 vi.mock("@/hooks/useAuth", () => ({ useAuth: () => ({ user: { uid: "uid-1" } }) }));
 vi.mock("@/hooks/useSubscription", () => ({
   useSubscription: () => ({ currentPlan: "Free", subscription: null }),
@@ -74,6 +76,7 @@ describe("SiteHome", () => {
     getMonitoringAlertsMock.mockReset().mockResolvedValue([]);
     getMonitoringSchedulesMock.mockReset().mockResolvedValue({});
     getSiteSettingsMock.mockReset().mockResolvedValue({ monitoringEnabled: true });
+    toastErrorMock.mockReset();
   });
 
   it("shows what changed, top issues and tools prefilled with the site", async () => {
@@ -120,8 +123,9 @@ describe("SiteHome", () => {
     getMonitoringSchedulesMock.mockRejectedValue(new Error("permission-denied"));
     getMonitoringAlertsMock.mockRejectedValue(new Error("permission-denied"));
     renderAt("/sites/example.com");
-    await waitFor(() => expect(screen.getByText("Monitoring off")).toBeInTheDocument());
-    expect(screen.getByText("Issue a")).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByText("Issue a")).toBeInTheDocument());
+    expect(screen.getByText("Monitoring status unavailable")).toBeInTheDocument();
+    expect(screen.queryByText("Monitoring off")).toBeNull();
   });
 
   it("says when a domain has no audits", async () => {
@@ -145,5 +149,31 @@ describe("SiteHome", () => {
     getRecentAnalysesMock.mockRejectedValue(new Error("offline"));
     renderAt("/sites/example.com");
     await waitFor(() => expect(screen.getByText("Couldn't load this site. Refresh to try again.")).toBeInTheDocument());
+  });
+
+  it("shows monitoring off when the site has no settings", async () => {
+    getSiteSettingsMock.mockResolvedValue(null);
+    renderAt("/sites/example.com");
+    await waitFor(() => expect(screen.getByText("Monitoring off")).toBeInTheDocument());
+  });
+
+  it("opens the same site for www and capitalised addresses", async () => {
+    renderAt("/sites/www.Example.com");
+    await waitFor(() => expect(screen.getByRole("heading", { name: "example.com" })).toBeInTheDocument());
+    expect(getSiteSettingsMock).toHaveBeenCalledWith("uid-1", "example.com");
+  });
+
+  it("always links to the Action center when there are issues", async () => {
+    renderAt("/sites/example.com");
+    await waitFor(() => expect(screen.getByRole("link", { name: "See all 1 issue" })).toHaveAttribute("href", "/action-center?site=example.com"));
+  });
+
+  it("keeps the issue and says so when a status change fails", async () => {
+    updateActionItemStatusMock.mockRejectedValue(new Error("offline"));
+    renderAt("/sites/example.com");
+    await waitFor(() => expect(screen.getByText("Issue a")).toBeInTheDocument());
+    fireEvent.click(screen.getByRole("button", { name: "Done" }));
+    await waitFor(() => expect(toastErrorMock).toHaveBeenCalledWith("Couldn't update the issue. Try again."));
+    expect(screen.getByText("Issue a")).toBeInTheDocument();
   });
 });

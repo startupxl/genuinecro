@@ -33,4 +33,13 @@ describe("buildTestBriefPrefill", () => {
     expect(prefill.hypothesis).toContain("Wall of text");
     expect(prefill.goal).toBe("Conversion rate");
   });
+
+  it("falls back when the A/B test's text is empty", () => {
+    const prefill = buildTestBriefPrefill({
+      ...item,
+      abTest: { testName: "t", hypothesis: " ", control: "c", variant: "v", metric: "", duration: "2w" },
+    });
+    expect(prefill.hypothesis).toContain("Wall of text");
+    expect(prefill.goal).toBe("Conversion rate");
+  });
 });
