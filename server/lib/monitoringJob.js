@@ -158,7 +158,9 @@ export async function checkSite(site, deps, config, now) {
     source: "monitoring",
   });
 
-  const previousCriticalTitles = activeItems.filter((item) => item.severity === "high").map((item) => item.title);
+  const previousCriticalIssues = activeItems
+    .filter((item) => item.severity === "high")
+    .map((item) => ({ category: item.category, title: item.title }));
   // Unlike "Check now", skip findings that are already open for this site, so
   // a weekly re-scan doesn't pile duplicates into the Action Center.
   const openTitles = new Set(activeItems.map((item) => item.title));
@@ -170,7 +172,7 @@ export async function checkSite(site, deps, config, now) {
   const alert = detectMonitoringAlert({
     previousScore: latest.conversionScore,
     newScore: result.conversionScore,
-    previousCriticalTitles,
+    previousCriticalIssues,
     newFrictionPoints: result.frictionPoints,
   });
 

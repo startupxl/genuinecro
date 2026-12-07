@@ -127,7 +127,7 @@ const Monitoring = () => {
           }
         })
         .filter((item) => item.severity === "high")
-        .map((item) => item.title);
+        .map((item) => ({ category: item.category, title: item.title }));
 
       const result = await runMergedAudit(
         latestRecord.url,
@@ -150,7 +150,7 @@ const Monitoring = () => {
       const alert = detectMonitoringAlert({
         previousScore: site.latestScore,
         newScore: result.conversionScore,
-        previousCriticalTitles: previousCritical,
+        previousCriticalIssues: previousCritical,
         newFrictionPoints: result.frictionPoints,
       });
 

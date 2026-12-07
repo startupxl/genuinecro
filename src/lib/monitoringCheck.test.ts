@@ -2,9 +2,13 @@ import { describe, it, expect } from "vitest";
 import { detectMonitoringAlert, SCORE_DROP_THRESHOLD } from "./monitoringCheck";
 import type { FrictionPointInput } from "./firebase/actionItems";
 
-function fp(title: string, severity: "high" | "med" | "low" = "high"): FrictionPointInput {
+function fp(
+  title: string,
+  severity: "high" | "med" | "low" = "high",
+  category = "cta-effectiveness"
+): FrictionPointInput {
   return {
-    category: "cta-effectiveness",
+    category,
     severity,
     title,
     description: "d",
@@ -18,7 +22,7 @@ describe("detectMonitoringAlert", () => {
     const result = detectMonitoringAlert({
       previousScore: 70,
       newScore: 70,
-      previousCriticalTitles: ["Weak call-to-action"],
+      previousCriticalIssues: [{ category: "cta-effectiveness", title: "Weak call-to-action" }],
       newFrictionPoints: [fp("Weak call-to-action")],
     });
     expect(result).toBeNull();
@@ -28,7 +32,7 @@ describe("detectMonitoringAlert", () => {
     const result = detectMonitoringAlert({
       previousScore: 70,
       newScore: 85,
-      previousCriticalTitles: [],
+      previousCriticalIssues: [],
       newFrictionPoints: [],
     });
     expect(result).toBeNull();
@@ -38,7 +42,7 @@ describe("detectMonitoringAlert", () => {
     const result = detectMonitoringAlert({
       previousScore: 70,
       newScore: 70 - SCORE_DROP_THRESHOLD,
-      previousCriticalTitles: [],
+      previousCriticalIssues: [],
       newFrictionPoints: [],
     });
     expect(result).not.toBeNull();
@@ -50,7 +54,7 @@ describe("detectMonitoringAlert", () => {
     const result = detectMonitoringAlert({
       previousScore: 70,
       newScore: 70 - (SCORE_DROP_THRESHOLD - 1),
-      previousCriticalTitles: [],
+      previousCriticalIssues: [],
       newFrictionPoints: [],
     });
     expect(result).toBeNull();
@@ -60,8 +64,8 @@ describe("detectMonitoringAlert", () => {
     const result = detectMonitoringAlert({
       previousScore: 70,
       newScore: 70,
-      previousCriticalTitles: ["Weak call-to-action"],
-      newFrictionPoints: [fp("Weak call-to-action"), fp("Slow page load")],
+      previousCriticalIssues: [{ category: "cta-effectiveness", title: "Weak call-to-action" }],
+      newFrictionPoints: [fp("Weak call-to-action"), fp("Slow page load", "high", "performance")],
     });
     expect(result).not.toBeNull();
     expect(result?.scoreDelta).toBe(0);
@@ -72,8 +76,47 @@ describe("detectMonitoringAlert", () => {
     const result = detectMonitoringAlert({
       previousScore: 70,
       newScore: 70,
-      previousCriticalTitles: [],
+      previousCriticalIssues: [],
       newFrictionPoints: [fp("Minor copy tweak", "med"), fp("Small spacing issue", "low")],
+    });
+    expect(result).toBeNull();
+  });
+
+  it("doesn't count a reworded issue in an area that already has an open critical issue as new", () => {
+    // Real case: the weekly scan reworded three open critical issues and raised a false alarm.
+    const result = detectMonitoringAlert({
+      previousScore: 60,
+      newScore: 64,
+      previousCriticalIssues: [
+        { category: "trust-credibility", title: "No prominent trust signals" },
+        { category: "cta-effectiveness", title: "Primary CTA lacks urgency/clarity" },
+        { category: "content-hierarchy", title: "No pricing or packages shown" },
+      ],
+      newFrictionPoints: [
+        fp("No trust signals above fold", "high", "trust-credibility"),
+        fp("Competing primary CTAs above fold", "high", "cta-effectiveness"),
+        fp("Dense hero copy slows scanning", "high", "content-hierarchy"),
+      ],
+    });
+    expect(result).toBeNull();
+  });
+
+  it("flags a critical issue in an area that only had lower-severity issues", () => {
+    const result = detectMonitoringAlert({
+      previousScore: 70,
+      newScore: 70,
+      previousCriticalIssues: [{ category: "trust-credibility", title: "No reviews" }],
+      newFrictionPoints: [fp("No reviews shown", "high", "trust-credibility"), fp("Checkout form errors", "high", "form-friction")],
+    });
+    expect(result?.newCriticalIssueTitles).toEqual(["Checkout form errors"]);
+  });
+
+  it("matches titles case- and whitespace-insensitively when a category is missing", () => {
+    const result = detectMonitoringAlert({
+      previousScore: 70,
+      newScore: 70,
+      previousCriticalIssues: [{ title: "Weak call-to-action " }],
+      newFrictionPoints: [fp("weak Call-to-action")],
     });
     expect(result).toBeNull();
   });
