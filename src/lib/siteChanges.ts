@@ -2,6 +2,7 @@ import type { ActionItem } from "@/lib/firebase/actionItems";
 import type { AnalysisRecord } from "@/lib/firebase/analyses";
 import type { MonitoringAlert } from "@/lib/firebase/monitoringAlerts";
 import { getDomain } from "@/lib/dashboardMetrics";
+import { issueKey } from "@/lib/actionCenter";
 
 /** What changed for one site between its latest audit and the one before it. */
 export interface SiteChanges {
@@ -11,13 +12,13 @@ export interface SiteChanges {
   scoreDelta: number | null;
   lastCheckedAt: string | null;
   previousCheckedAt: string | null;
-  /** Issues for the site created after the previous audit. */
+  /** Issues the latest audit found that no earlier audit had. */
   newIssues: number;
   /** Of those, severity "high". */
   newCritical: number;
   /** Issues resolved after the previous audit. */
   fixedIssues: number;
-  /** New critical issue titles from monitoring alerts newer than the previous audit. */
+  /** New critical issue titles from monitoring alerts of the latest check. */
   alertCriticalTitles: string[];
 }
 
@@ -48,17 +49,26 @@ export function buildSiteChanges(
   };
   if (!previous) return changes;
 
-  const since = time(previous.createdAt);
+  // An audit saves its record first and its issues and alert a few seconds later, so
+  // everything the latest audit wrote is at or after its createdAt.
+  const latestAt = time(latest!.createdAt);
   const siteItems = items.filter((i) => getDomain(i.url) === domain);
-  const created = siteItems.filter((i) => time(i.createdAt) > since);
-  changes.newIssues = created.length;
-  changes.newCritical = created.filter((i) => i.severity === "high").length;
+  const seenBefore = new Set(siteItems.filter((i) => time(i.createdAt) < latestAt).map(issueKey));
+  const firstSeen = new Map<string, ActionItem>();
+  for (const i of siteItems) {
+    const key = issueKey(i);
+    if (time(i.createdAt) >= latestAt && !seenBefore.has(key) && !firstSeen.has(key)) firstSeen.set(key, i);
+  }
+  changes.newIssues = firstSeen.size;
+  changes.newCritical = [...firstSeen.values()].filter((i) => i.severity === "high").length;
+
+  const since = time(previous.createdAt);
   changes.fixedIssues = siteItems.filter(
     (i) => i.status === "resolved" && i.resolvedAt && time(i.resolvedAt) > since
   ).length;
 
   const titles = alerts
-    .filter((a) => a.domain === domain && time(a.createdAt) > since)
+    .filter((a) => a.domain === domain && time(a.createdAt) >= latestAt)
     .flatMap((a) => a.newCriticalIssueTitles ?? []);
   changes.alertCriticalTitles = [...new Set(titles)];
   return changes;

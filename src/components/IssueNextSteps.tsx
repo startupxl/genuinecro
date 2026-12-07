@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Copy, FlaskConical, PenLine } from "lucide-react";
+import { Copy, FlaskConical, Lock, PenLine } from "lucide-react";
 import { toast } from "sonner";
 import { generateVariantCopy, type CopyVariant } from "@/lib/api/variantCopy";
 import { buildTestBriefPrefill } from "@/lib/testBriefPrefill";
+import { usePlanCapabilities, getUpgradeMessage } from "@/hooks/usePlanCapabilities";
 import type { MergedIssue } from "@/lib/actionCenter";
 
 interface IssueNextStepsProps {
@@ -18,6 +19,10 @@ const buttonClass =
 /** The next steps under an issue card on the site home: new copy, or a test brief. */
 const IssueNextSteps = ({ issue }: IssueNextStepsProps) => {
   const navigate = useNavigate();
+  const capabilities = usePlanCapabilities();
+  // Same gate as the report's copy generator and the server's /api/variant-copy.
+  const canWriteCopy = capabilities.canGenerateVariants;
+  const showUpgrade = !capabilities.isLoading && !canWriteCopy;
   const [copyState, setCopyState] = useState<CopyState>({ status: "idle" });
   const { item } = issue;
 
@@ -49,10 +54,12 @@ const IssueNextSteps = ({ issue }: IssueNextStepsProps) => {
   return (
     <div className="mt-3">
       <div className="flex flex-wrap gap-2">
-        <button type="button" className={buttonClass} onClick={writeCopy} disabled={copyState.status === "loading"}>
-          <PenLine className="h-3.5 w-3.5" aria-hidden />
-          Write new copy
-        </button>
+        {canWriteCopy && (
+          <button type="button" className={buttonClass} onClick={writeCopy} disabled={copyState.status === "loading"}>
+            <PenLine className="h-3.5 w-3.5" aria-hidden />
+            Write new copy
+          </button>
+        )}
         <button
           type="button"
           className={buttonClass}
@@ -62,6 +69,16 @@ const IssueNextSteps = ({ issue }: IssueNextStepsProps) => {
           Turn into a test
         </button>
       </div>
+
+      {showUpgrade && (
+        <div className="mt-2 rounded-md bg-secondary p-2.5 flex items-start gap-2">
+          <Lock className="h-3.5 w-3.5 text-muted-foreground shrink-0 mt-0.5" aria-hidden />
+          <div>
+            <p className="text-xs font-medium text-foreground">{getUpgradeMessage("variants").title}</p>
+            <p className="text-xs text-muted-foreground mt-0.5">{getUpgradeMessage("variants").description}</p>
+          </div>
+        </div>
+      )}
 
       {copyState.status === "loading" && <p className="mt-2 text-xs text-muted-foreground">Writing copy…</p>}
 

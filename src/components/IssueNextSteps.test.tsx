@@ -8,6 +8,11 @@ vi.mock("@/lib/api/variantCopy", () => ({
 }));
 
 const navigateMock = vi.fn();
+let mockCanGenerateVariants = true;
+vi.mock("@/hooks/usePlanCapabilities", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/hooks/usePlanCapabilities")>()),
+  usePlanCapabilities: () => ({ canGenerateVariants: mockCanGenerateVariants, isLoading: false }),
+}));
 vi.mock("react-router-dom", async (importOriginal) => ({
   ...(await importOriginal<typeof import("react-router-dom")>()),
   useNavigate: () => navigateMock,
@@ -47,6 +52,15 @@ describe("IssueNextSteps", () => {
   beforeEach(() => {
     generateVariantCopyMock.mockReset();
     navigateMock.mockReset();
+    mockCanGenerateVariants = true;
+  });
+
+  it("shows the upgrade message instead of Write new copy on plans without it", () => {
+    mockCanGenerateVariants = false;
+    renderSteps();
+    expect(screen.queryByRole("button", { name: "Write new copy" })).toBeNull();
+    expect(screen.getByText("Variant copy generation requires Pro plan")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Turn into a test" })).toBeInTheDocument();
   });
 
   it("writes new copy and shows the variants", async () => {

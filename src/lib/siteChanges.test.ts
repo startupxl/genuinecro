@@ -78,10 +78,10 @@ describe("buildSiteChanges", () => {
     expect(c.lastCheckedAt).toBeNull();
   });
 
-  it("counts new, new critical and fixed since previous audit", () => {
+  it("counts new, new critical and fixed since the last check", () => {
     const items = [
-      item({ id: "a", severity: "high", createdAt: "2026-12-05T00:00:00.000Z" }),
-      item({ id: "b", severity: "med", createdAt: "2026-12-05T00:00:00.000Z" }),
+      item({ id: "a", title: "Wall of text", severity: "high", createdAt: "2026-12-06T00:00:05.000Z" }),
+      item({ id: "b", title: "Slow page", severity: "med", createdAt: "2026-12-06T00:00:05.000Z" }),
       item({ id: "c", createdAt: "2026-11-20T00:00:00.000Z" }),
       item({ id: "d", status: "resolved", createdAt: "2026-11-20T00:00:00.000Z", resolvedAt: "2026-12-03T00:00:00.000Z" }),
       item({ id: "e", url: "https://other.com/", severity: "high", createdAt: "2026-12-05T00:00:00.000Z" }),
@@ -92,7 +92,7 @@ describe("buildSiteChanges", () => {
     expect(c.fixedIssues).toBe(1);
   });
 
-  it("lists critical titles only from alerts newer than the previous audit", () => {
+  it("lists critical titles only from alerts of the latest check", () => {
     const alerts = [
       alert("example.com", "2026-11-25T00:00:00.000Z", ["Old"]),
       alert("example.com", "2026-12-06T00:00:00.000Z", ["Wall of text", "Wall of text"]),
@@ -119,3 +119,33 @@ describe("summarizeSiteChanges", () => {
     expect(summarizeSiteChanges({ ...base, scoreDelta: 3, newIssues: 2, newCritical: 0 })).toBe("Score up 3 · 2 new issues");
   });
 });
+
+describe("buildSiteChanges with the real write order", () => {
+  // Each audit saves its record first, then its issues and alert a few seconds later.
+  const A = "2026-12-01T10:00:00.000Z";
+  const A_ITEMS = "2026-12-01T10:00:05.000Z";
+  const A_ALERT = "2026-12-01T10:00:06.000Z";
+  const B = "2026-12-06T10:00:00.000Z";
+  const B_ITEMS = "2026-12-06T10:00:05.000Z";
+  const B_ALERT = "2026-12-06T10:00:06.000Z";
+  const analyses = [audit("https://example.com/", 66, A), audit("https://example.com/", 62, B)];
+
+  it("only counts issues the latest audit found for the first time", () => {
+    const items = [
+      item({ id: "a1", title: "Wall of text", severity: "high", createdAt: A_ITEMS }),
+      item({ id: "a2", title: "Weak CTA", severity: "high", createdAt: A_ITEMS }),
+      item({ id: "b1", title: "Wall of text", severity: "high", createdAt: B_ITEMS }),
+      item({ id: "b2", title: "weak cta ", severity: "high", createdAt: B_ITEMS }),
+      item({ id: "b3", title: "No trust signals", severity: "med", createdAt: B_ITEMS }),
+    ];
+    const c = buildSiteChanges("example.com", analyses, items, []);
+    expect(c.newIssues).toBe(1);
+    expect(c.newCritical).toBe(0);
+  });
+
+  it("only lists alerts from the latest check", () => {
+    const alerts = [alert("example.com", A_ALERT, ["Old"]), alert("example.com", B_ALERT, ["Wall of text"])];
+    expect(buildSiteChanges("example.com", analyses, [], alerts).alertCriticalTitles).toEqual(["Wall of text"]);
+  });
+});
+

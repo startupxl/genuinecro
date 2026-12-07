@@ -29,12 +29,17 @@ function pageKey(url: string): string {
   return `${getDomain(url)}${shortPagePath(url)}`;
 }
 
+/** Same page + same title = the same issue, however many checks saved it. */
+export function issueKey(item: Pick<ActionItem, "url" | "title">): string {
+  return `${pageKey(item.url)}::${item.title.trim().toLowerCase()}`;
+}
+
 const statusRank: Record<ActionItem["status"], number> = { open: 0, in_progress: 1, resolved: 2 };
 
 export function groupActionItems(items: ActionItem[]): SiteIssues[] {
   const merged = new Map<string, { copies: ActionItem[] }>();
   for (const it of items) {
-    const key = `${pageKey(it.url)}::${it.title.trim().toLowerCase()}`;
+    const key = issueKey(it);
     const entry = merged.get(key);
     if (entry) entry.copies.push(it);
     else merged.set(key, { copies: [it] });
