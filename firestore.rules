@@ -54,7 +54,12 @@ service cloud.firestore {
     // used to turn a friction point's estimated % lift into a revenue estimate.
     // One doc per user+domain, keyed deterministically (see siteSettings.ts).
     match /siteSettings/{docId} {
-      allow read: if request.auth != null && request.auth.uid == resource.data.userId;
+      // get: a site with no saved settings yet has no doc, so resource is null.
+      // Reading a missing doc must succeed (returns "doesn't exist"), otherwise
+      // the first visit to Monitoring or a report fails with permission-denied.
+      allow get: if request.auth != null
+                 && (resource == null || request.auth.uid == resource.data.userId);
+      allow list: if request.auth != null && request.auth.uid == resource.data.userId;
       allow create: if request.auth != null && request.auth.uid == request.resource.data.userId;
       allow update: if request.auth != null && request.auth.uid == resource.data.userId
                     && request.resource.data.userId == resource.data.userId;

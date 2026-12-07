@@ -45,7 +45,8 @@ const NewAuditModal = ({ open, onOpenChange }: NewAuditModalProps) => {
     const jobId = await createScanJob(user.uid, formatted, type, device);
 
     try {
-      const siteSettings = await getSiteSettings(user.uid, getDomain(formatted));
+      // Site type is optional context: never let a settings read block the audit.
+      const siteSettings = await getSiteSettings(user.uid, getDomain(formatted)).catch(() => null);
       const result = await runMergedAudit(formatted, type, device, goal, siteSettings?.siteType);
 
       const analysisId = await trackAnalysis(

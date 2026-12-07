@@ -38,7 +38,14 @@ const Monitoring = () => {
 
       const sites = groupAnalysesByDomain(analysisRecords);
       const settingsEntries = await Promise.all(
-        sites.map(async (site) => [site.domain, (await getSiteSettings(user.uid, site.domain))?.monitoringEnabled ?? false] as const)
+        sites.map(async (site) => {
+          // One site's settings failing to load shouldn't blank the whole page.
+          const settings = await getSiteSettings(user.uid, site.domain).catch((err) => {
+            console.error(`Failed to load settings for ${site.domain}:`, err);
+            return null;
+          });
+          return [site.domain, settings?.monitoringEnabled ?? false] as const;
+        })
       );
       setMonitoringEnabled(Object.fromEntries(settingsEntries));
     } catch (err) {
