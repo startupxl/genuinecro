@@ -36,4 +36,16 @@ describe("PrivacyPolicy", () => {
     expect(document.body.textContent).toMatch(/screenshots you upload to App Audit/i);
     expect(document.body.textContent).toMatch(/delete your account and all the data stored with it/i);
   });
+
+  it("names OpenAI as the AI provider and says what is sent to it", () => {
+    render(
+      <MemoryRouter>
+        <PrivacyPolicy />
+      </MemoryRouter>
+    );
+
+    expect(document.body.textContent).toMatch(/AI analysis is provided by OpenAI/);
+    expect(document.body.textContent).toMatch(/content of the page being analyzed, any screenshot you upload to App Audit/);
+    expect(screen.getByRole("link", { name: /OpenAI's privacy policy/i })).toHaveAttribute("href", "https://openai.com/policies/privacy-policy/");
+  });
 });

@@ -40,7 +40,8 @@ const PrivacyPolicy = () => {
           <section className="space-y-2">
             <h2 className="text-base font-semibold text-foreground">5. Third-Party Services</h2>
             <p className="text-sm text-muted-foreground leading-relaxed">
-              We use third-party services for authentication, data storage, and AI-powered analysis. These services have their own privacy policies and we encourage you to review them.
+              We use third-party services for authentication, data storage, and AI-powered analysis. Our AI analysis is provided by OpenAI: when you run an audit or use one of our AI tools, we send OpenAI the content of the page being analyzed, any screenshot you upload to App Audit, and any text you enter into the tool (such as ad copy or test ideas), and OpenAI returns the findings. These services have their own privacy policies, including{" "}
+              <a href="https://openai.com/policies/privacy-policy/" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">OpenAI's privacy policy</a>, and we encourage you to review them.
             </p>
           </section>
 
