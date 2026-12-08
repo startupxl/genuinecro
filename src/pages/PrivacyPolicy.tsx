@@ -40,9 +40,35 @@ const PrivacyPolicy = () => {
           <section className="space-y-2">
             <h2 className="text-base font-semibold text-foreground">5. Third-Party Services</h2>
             <p className="text-sm text-muted-foreground leading-relaxed">
-              We use third-party services for authentication, data storage, and AI-powered analysis. Our AI analysis is provided by OpenAI: when you run an audit or use one of our AI tools, we send OpenAI the content of the page being analyzed, any screenshot you upload to App Audit, and any text you enter into the tool (such as ad copy or test ideas), and OpenAI returns the findings. These services have their own privacy policies, including{" "}
-              <a href="https://openai.com/policies/privacy-policy/" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">OpenAI's privacy policy</a>, and we encourage you to review them.
+              We use the following services to run GenuineCRO. Each one receives only what it needs for its part of the service, and each has its own privacy policy.
             </p>
+            <ul className="list-disc pl-5 space-y-1 text-sm text-muted-foreground leading-relaxed">
+              <li>
+                <strong className="font-medium text-foreground">Google Firebase</strong>: signs you in and stores your account and audit data.
+              </li>
+              <li>
+                <strong className="font-medium text-foreground">Firecrawl</strong>: fetches the pages you ask us to analyze.
+              </li>
+              <li>
+                <strong className="font-medium text-foreground">OpenAI</strong>: provides our AI analysis. When you run an audit or use one of our AI tools, we send OpenAI the content of the page being analyzed, any screenshot you upload to App Audit, and any text you enter into the tool (such as ad copy or test ideas), and OpenAI returns the findings. See{" "}
+                <a href="https://openai.com/policies/privacy-policy/" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">OpenAI's privacy policy</a>.
+              </li>
+              <li>
+                <strong className="font-medium text-foreground">PayPal</strong>: processes subscription payments. You pay on PayPal; we never see your card or bank details.
+              </li>
+              <li>
+                <strong className="font-medium text-foreground">Google Analytics</strong>: only if you connect it. We read your analytics reports to add traffic and engagement data to your audits.
+              </li>
+              <li>
+                <strong className="font-medium text-foreground">Hostinger</strong>: hosts our servers, where App Audit screenshots are stored, and sends our emails, such as monitoring alerts.
+              </li>
+              <li>
+                <strong className="font-medium text-foreground">Kit</strong>: only if you turn on email updates in Settings. Your email address is added to our mailing list. Deleting your account doesn&apos;t remove you from this list; use the unsubscribe link in any email.
+              </li>
+              <li>
+                <strong className="font-medium text-foreground">Formspree</strong>: delivers messages you send through our contact form, including your name and email address.
+              </li>
+            </ul>
           </section>
 
           <section className="space-y-2">
