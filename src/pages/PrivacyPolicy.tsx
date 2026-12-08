@@ -26,7 +26,7 @@ const PrivacyPolicy = () => {
           <section className="space-y-2">
             <h2 className="text-base font-semibold text-foreground">3. Data Storage & Security</h2>
             <p className="text-sm text-muted-foreground leading-relaxed">
-              All data is transmitted over HTTPS and stored with row-level security. We do not permanently store the content of analyzed pages — only the URL and analysis metadata (page type, device, timestamp) are retained for your analysis history.
+              All data is sent over HTTPS. Your account data is stored in Google Firebase (Cloud Firestore), with access rules that let each account read only its own records. We do not keep a copy of the pages you analyze. We do keep what an audit produces, for your history and action items: the URL, page type, device, date, scores, and findings (issue descriptions, suggested fixes and A/B test ideas). We also store screenshots you upload to App Audit, on our own server, so your findings can show them; business figures you enter, such as monthly traffic and average order value; your funnels and monitoring settings; and, if you connect Google Analytics, the access tokens needed to read your reports. If you create a share link for a report, anyone with the link can view that report until you revoke it. All of this is deleted when you delete your account.
             </p>
           </section>
 

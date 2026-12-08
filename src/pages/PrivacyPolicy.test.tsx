@@ -24,4 +24,16 @@ describe("PrivacyPolicy", () => {
 
     expect(screen.getByRole("link", { name: /contact us/i })).toHaveAttribute("href", "/contact");
   });
+
+  it("describes what is actually stored (no Supabase-era row-level security claim; screenshots are kept)", () => {
+    render(
+      <MemoryRouter>
+        <PrivacyPolicy />
+      </MemoryRouter>
+    );
+
+    expect(document.body.textContent).not.toMatch(/row-level security/i);
+    expect(document.body.textContent).toMatch(/screenshots you upload to App Audit/i);
+    expect(document.body.textContent).toMatch(/delete your account and all the data stored with it/i);
+  });
 });
