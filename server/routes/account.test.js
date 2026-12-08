@@ -9,6 +9,7 @@ vi.mock("../middleware/auth.js", () => ({ forgetUser: (...args) => forgetUserMoc
 const { createAccountRouter } = await import("./account.js");
 const { SubscriptionCancelError } = await import("../lib/accountDeletion.js");
 const { cancelPayPalSubscription } = await import("../lib/paypalCancel.js");
+const { unsubscribeFromKit } = await import("../lib/kitUnsubscribe.js");
 
 const deleteData = vi.fn();
 
@@ -17,7 +18,7 @@ function buildApp(router = createAccountRouter({ deleteData })) {
   app.use(express.json());
   // Stands in for requireAuth (server/app.js mounts the real one in front).
   app.use((req, res, next) => {
-    req.user = { uid: "user-1" };
+    req.user = { uid: "user-1", email: "person@example.com" };
     next();
   });
   app.use("/api/account", router);
@@ -41,7 +42,11 @@ describe("DELETE /api/account", () => {
 
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ success: true, deleted: { analyses: 3 }, screenshotsDeleted: 1, subscriptionCancelled: true });
-    expect(deleteData).toHaveBeenCalledWith("user-1", { cancelSubscription: cancelPayPalSubscription });
+    expect(deleteData).toHaveBeenCalledWith("user-1", {
+      cancelSubscription: cancelPayPalSubscription,
+      unsubscribeMailingList: unsubscribeFromKit,
+      emails: ["person@example.com"],
+    });
     expect(forgetUserMock).toHaveBeenCalledWith("user-1");
   });
 

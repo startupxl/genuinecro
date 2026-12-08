@@ -57,9 +57,12 @@ const DeleteAccountCard = ({ user, hasPaidPlan }: DeleteAccountCardProps) => {
         setNeedsSignIn(true);
         return;
       }
-      await deleteAccountData(user);
+      const { mailingList } = await deleteAccountData(user);
       await deleteUser(user);
       toast.success("Your account and data have been deleted.");
+      if (mailingList === "failed" || mailingList === "not_configured") {
+        toast.warning("We couldn't confirm you're off our mailing list. If you get an email from us, use its unsubscribe link.");
+      }
       navigate("/", { replace: true });
     } catch (err) {
       if ((err as { code?: string })?.code === "auth/requires-recent-login") {
@@ -103,7 +106,7 @@ const DeleteAccountCard = ({ user, hasPaidPlan }: DeleteAccountCardProps) => {
       <CardContent className="space-y-4">
         <p className="text-sm text-muted-foreground">
           We delete your profile, audits, action items, monitoring settings and alerts, shared report links, funnels,
-          App Audit screenshots and your Google Analytics connection.
+          App Audit screenshots and your Google Analytics connection, and unsubscribe you from our emails.
           {hasPaidPlan && " Your PayPal subscription is cancelled first, so you won't be charged again."}
         </p>
 

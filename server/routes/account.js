@@ -1,6 +1,7 @@
 import express from "express";
 import { deleteAccountData, SubscriptionCancelError } from "../lib/accountDeletion.js";
 import { cancelPayPalSubscription } from "../lib/paypalCancel.js";
+import { unsubscribeFromKit } from "../lib/kitUnsubscribe.js";
 import { forgetUser } from "../middleware/auth.js";
 
 // The word the customer types on the Account page; sent along so a stray call
@@ -8,16 +9,23 @@ import { forgetUser } from "../middleware/auth.js";
 export const DELETE_CONFIRMATION = "DELETE";
 
 // Mounted behind requireAuth (server/app.js): req.user.uid is the caller.
-export function createAccountRouter({ deleteData = deleteAccountData, cancelSubscription = cancelPayPalSubscription } = {}) {
+export function createAccountRouter({
+  deleteData = deleteAccountData,
+  cancelSubscription = cancelPayPalSubscription,
+  unsubscribeMailingList = unsubscribeFromKit,
+} = {}) {
   const router = express.Router();
 
   router.delete("/", async (req, res) => {
     if (req.body?.confirm !== DELETE_CONFIRMATION) {
       return res.status(400).json({ success: false, error: `Type ${DELETE_CONFIRMATION} to confirm.` });
     }
-    const { uid } = req.user;
+    const { uid, email } = req.user;
     try {
-      const result = await deleteData(uid, { cancelSubscription });
+      const result = await deleteData(uid, { cancelSubscription, unsubscribeMailingList, emails: [email] });
+      if (result.mailingList === "not_configured") {
+        console.warn(`Account ${uid} deleted without a mailing-list unsubscribe: KIT_API_KEY is not set.`);
+      }
       forgetUser(uid);
       console.log(`Account data deleted for ${uid}:`, JSON.stringify(result));
       res.json({ success: true, ...result });

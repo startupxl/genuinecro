@@ -69,7 +69,11 @@ async function removeScreenshotFile(filename, uploadsDir) {
 
 /**
  * Deletes everything stored for `uid`: Firestore docs, App Audit screenshots,
- * and (first) any live PayPal subscription. Safe to run again after a partial
+ * and (first) any live PayPal subscription. Also unsubscribes the account's
+ * email addresses (`emails` plus the profile's) from the mailing list.
+ * `mailingList` in the result is "unsubscribed", "not_subscribed",
+ * "not_configured" or "failed": a mailing-list failure doesn't stop the
+ * deletion, the caller tells the customer instead. Safe to run again after a partial
  * failure. The Firebase Auth user itself is deleted by the client afterwards:
  * the server has no Admin SDK.
  *
@@ -78,7 +82,7 @@ async function removeScreenshotFile(filename, uploadsDir) {
  */
 export async function deleteAccountData(
   uid,
-  { db = serverDb, cancelSubscription, uploadsDir = UPLOADS_DIR, signIn = ensureServerSignedIn } = {},
+  { db = serverDb, cancelSubscription, unsubscribeMailingList, emails = [], uploadsDir = UPLOADS_DIR, signIn = ensureServerSignedIn } = {},
 ) {
   if (!uid || typeof uid !== "string") throw new Error("deleteAccountData needs a uid");
   await signIn();
@@ -103,11 +107,13 @@ export async function deleteAccountData(
       findScreenshotFiles(d.data(), screenshots);
     }
   }
+  const addresses = [...emails];
   for (const name of UID_KEYED_COLLECTIONS) {
     const ref = doc(db, name, uid);
     const snap = name === "subscriptions" ? subSnap : await getDoc(ref);
     deleted[name] = snap.exists() ? 1 : 0;
     if (snap.exists()) refs.push(ref);
+    if (name === "users" && snap.exists()) addresses.push(snap.data().email);
   }
 
   // 2. Stop billing before anything is gone, so a failure here leaves the account intact.
@@ -131,18 +137,29 @@ export async function deleteAccountData(
     }
   }
 
-  // 3. Files before docs: if a doc delete fails, the retry can still find the paths.
+  // 3. Mailing list, while the profile's address is still known.
+  let mailingList = "not_configured";
+  if (unsubscribeMailingList) {
+    try {
+      mailingList = await unsubscribeMailingList(addresses);
+    } catch (err) {
+      console.error(`Mailing-list unsubscribe failed for ${uid}:`, err);
+      mailingList = "failed";
+    }
+  }
+
+  // 4. Files before docs: if a doc delete fails, the retry can still find the paths.
   let screenshotsDeleted = 0;
   for (const filename of screenshots) {
     if (await removeScreenshotFile(filename, uploadsDir)) screenshotsDeleted += 1;
   }
 
-  // 4. Docs, in batches. Order is kept, so subscriptions is in the last batch.
+  // 5. Docs, in batches. Order is kept, so subscriptions is in the last batch.
   for (let i = 0; i < refs.length; i += BATCH_SIZE) {
     const batch = writeBatch(db);
     for (const ref of refs.slice(i, i + BATCH_SIZE)) batch.delete(ref);
     await batch.commit();
   }
 
-  return { deleted, screenshotsDeleted, subscriptionCancelled };
+  return { deleted, screenshotsDeleted, subscriptionCancelled, mailingList };
 }

@@ -187,6 +187,51 @@ describe("deleteAccountData", () => {
     expect(docs.has(`users/${UID}`)).toBe(false);
   });
 
+  it("unsubscribes the login email and the profile email from the mailing list before deleting docs", async () => {
+    docs.set(`users/${UID}`, { email: "Profile@Example.com" });
+    const unsubscribeMailingList = vi.fn(async () => {
+      expect(docs.has(`analyses/${UID}-a`)).toBe(true);
+      return "unsubscribed";
+    });
+
+    const result = await deleteAccountData(UID, {
+      db: {},
+      uploadsDir,
+      signIn: async () => {},
+      unsubscribeMailingList,
+      emails: ["login@example.com"],
+    });
+
+    expect(unsubscribeMailingList).toHaveBeenCalledWith(["login@example.com", "Profile@Example.com"]);
+    expect(result.mailingList).toBe("unsubscribed");
+  });
+
+  it("still deletes everything when the mailing list can't be reached, and says so", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const unsubscribeMailingList = vi.fn().mockRejectedValue(new Error("Kit 503"));
+
+    const result = await deleteAccountData(UID, { db: {}, uploadsDir, signIn: async () => {}, unsubscribeMailingList, emails: ["a@b.c"] });
+
+    expect(result.mailingList).toBe("failed");
+    expect(docs.has(`users/${UID}`)).toBe(false);
+  });
+
+  it("doesn't touch the mailing list when PayPal refuses (nothing is deleted)", async () => {
+    docs.set(`subscriptions/${UID}`, { status: "active", paypal_subscription_id: "I-ABC" });
+    const unsubscribeMailingList = vi.fn();
+    const cancelSubscription = vi.fn().mockRejectedValue(new Error("PayPal 500"));
+
+    await expect(
+      deleteAccountData(UID, { db: {}, uploadsDir, signIn: async () => {}, cancelSubscription, unsubscribeMailingList }),
+    ).rejects.toBeInstanceOf(SubscriptionCancelError);
+    expect(unsubscribeMailingList).not.toHaveBeenCalled();
+  });
+
+  it("reports not_configured when no mailing-list unsubscriber is wired up", async () => {
+    const result = await deleteAccountData(UID, { db: {}, uploadsDir, signIn: async () => {} });
+    expect(result.mailingList).toBe("not_configured");
+  });
+
   it("requires a uid", async () => {
     await expect(deleteAccountData("", { db: {}, uploadsDir, signIn: async () => {} })).rejects.toThrow("uid");
   });
