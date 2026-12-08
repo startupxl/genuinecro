@@ -42,13 +42,13 @@ export function generateHeuristicAnalysis(markdown, url, analysisType, device, s
 
   // ── Trust & Credibility rules ──
   if (!hasReviews) {
-    addPoint("trust-credibility", "high", "No customer reviews or ratings", "Reviews are the #1 trust signal for conversion. Their absence reduces purchase confidence significantly.", "main, .reviews", "Add customer reviews with star ratings. Even 5-10 reviews dramatically improve trust.", 82, "Hesitant visitors get the reassurance they look for before buying", "Trust Gap", "high", "high");
+    addPoint("trust-credibility", "high", "No customer reviews or ratings", "No reviews or ratings were found. Visitors who can't see what other customers experienced have less to go on before they buy.", "main, .reviews", "Show real customer reviews with star ratings near the product or offer. Start with the reviews you already have.", 82, "Hesitant visitors get the reassurance they look for before buying", "Trust Gap", "high", "high");
   }
   if (!hasTrustBadges) {
     addPoint("trust-credibility", "high", "Missing trust and security badges", "No trust badges, security seals, or guarantees detected. Users need reassurance, especially before providing personal data or payment.", "footer, .checkout", "Add trust badges (SSL, payment security, money-back guarantee) near CTAs and forms.", 78, "Visitors should feel safer entering their details", "Trust Gap", "low", "high");
   }
   if (!hasSocialProof) {
-    addPoint("trust-credibility", "med", "No social proof indicators", "No user counts, customer logos, or usage statistics found. Social proof validates the decision to convert.", "header, .hero", "Add social proof: '10,000+ customers', client logos, or usage statistics near the hero section.", 68, "The page should feel more credible to first-time visitors", "Trust Gap", "low", "medium");
+    addPoint("trust-credibility", "med", "No social proof indicators", "No user counts, customer logos, or usage statistics found. Social proof validates the decision to convert.", "header, .hero", "Add real social proof near the hero section: your actual customer count, client logos, or usage figures you can stand behind.", 68, "The page should feel more credible to first-time visitors", "Trust Gap", "low", "medium");
   }
   if (!hasContact) {
     addPoint("trust-credibility", "med", "No visible contact information", `No phone, email, or chat found. ${isMobile ? "Mobile users expect tap-to-call." : "Reduces trust for cautious visitors."}`, "header, footer", isMobile ? "Add tap-to-call in mobile header or sticky contact bar." : "Add phone number and live chat to header/footer.", 65, "Cautious visitors can check you are real before committing", "Trust Gap", "low", "medium");
@@ -59,7 +59,7 @@ export function generateHeuristicAnalysis(markdown, url, analysisType, device, s
 
   // ── Form Friction / UX Friction rules ──
   if (formIndicators > 8) {
-    addPoint("form-friction", "high", "Form appears overly complex", `${formIndicators} form-related elements detected. Best practice is ≤5 fields. Every extra field drops conversion ~5-10%.`, "form, input", "Reduce to essential fields only. Use progressive disclosure or multi-step forms for complexity.", 85, "Fewer visitors should give up partway through the form", "Effort Gap", "high", "high");
+    addPoint("form-friction", "high", "Form appears overly complex", `${formIndicators} form-related elements detected. Best practice is ≤5 fields. Each extra field is more work for the visitor and another point where they may give up.`, "form, input", "Reduce to essential fields only. Use progressive disclosure or multi-step forms for complexity.", 85, "Fewer visitors should give up partway through the form", "Effort Gap", "high", "high");
   }
   if (wordCount > 2500 && (analysisType === "lead-form" || analysisType === "checkout" || analysisType === "landing-paid-media")) {
     addPoint("ux-friction", "med", "Excessive content for conversion page", `~${wordCount} words on a ${analysisType} page. Conversion-focused pages should be concise and action-oriented.`, "main", "Trim content to essentials. Use expandable sections for details. Keep focus on the conversion action.", 60, "The key message and action should be easier to find", "Effort Gap", "medium", "medium");
@@ -67,7 +67,7 @@ export function generateHeuristicAnalysis(markdown, url, analysisType, device, s
 
   // ── Performance rules ──
   if (isMobile) {
-    addPoint("performance", "high", "Mobile performance critical", "Mobile users on cellular connections need optimized loading. ~53% of mobile users abandon sites that take >3s to load.", "head, body", "Implement critical CSS inlining, lazy-load below-fold images, use responsive srcset, minimize JS.", 82, "Fewer mobile visitors should leave before the page loads", "Speed Gap", "high", "high");
+    addPoint("performance", "high", "Mobile performance critical", "Mobile users on cellular connections need optimized loading. The slower the page, the more visitors leave before they see it.", "head, body", "Implement critical CSS inlining, lazy-load below-fold images, use responsive srcset, minimize JS.", 82, "Fewer mobile visitors should leave before the page loads", "Speed Gap", "high", "high");
   }
   if (imageCount > 10 && !lower.includes("lazy")) {
     addPoint("performance", "med", "Many images without lazy loading", `${imageCount} images detected with no evidence of lazy loading. This increases initial page weight and load time.`, "img", "Add loading='lazy' to below-fold images. Use modern formats (WebP/AVIF) and responsive srcset.", 65, "The page should load faster, especially on slow connections", "Speed Gap", "low", "high");
