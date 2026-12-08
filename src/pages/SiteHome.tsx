@@ -3,7 +3,9 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { FileText, GitBranch, Megaphone, RefreshCw, Swords, TrendingDown, TrendingUp } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import AppShell from "@/components/AppShell";
+import PageContainer from "@/components/PageContainer";
 import ActionItemCard from "@/components/ActionItemCard";
+import { cardGridClass } from "@/lib/layout";
 import IssueNextSteps from "@/components/IssueNextSteps";
 import { getRecentAnalyses, type AnalysisRecord } from "@/lib/firebase/analyses";
 import { getAllActionItems, updateActionItemStatus, type ActionItem } from "@/lib/firebase/actionItems";
@@ -141,7 +143,7 @@ const SiteHome = () => {
 
   return (
     <AppShell>
-      <div className="p-6 max-w-6xl">
+      <PageContainer width="wide">
         {/* Header */}
         <div className="flex flex-wrap items-start justify-between gap-4 mb-6">
           <div className="min-w-0">
@@ -239,7 +241,7 @@ const SiteHome = () => {
           {siteIssues.length === 0 ? (
             <p className={`${sectionClass} text-sm text-muted-foreground`}>No open issues on this site. Re-scan to check again.</p>
           ) : (
-            <div className="grid gap-4 lg:grid-cols-2">
+            <div className={cardGridClass}>
               {siteIssues.slice(0, TOP_ISSUES).map((issue) => (
                 <ActionItemCard key={issue.ids.join("|")} issue={issue} siteSettings={data.settings} onStatusChange={handleStatusChange}>
                   <IssueNextSteps issue={issue} />
@@ -273,7 +275,7 @@ const SiteHome = () => {
             </Link>
           </div>
         </section>
-      </div>
+      </PageContainer>
     </AppShell>
   );
 };

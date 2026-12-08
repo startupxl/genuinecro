@@ -9,6 +9,7 @@ import { Separator } from "@/components/ui/separator";
 import { useAuth } from "@/hooks/useAuth";
 import { usePlanCapabilities, getUpgradeMessage } from "@/hooks/usePlanCapabilities";
 import AppShell from "@/components/AppShell";
+import PageContainer from "@/components/PageContainer";
 import { getUserSettings, saveUserSettings, defaultSettings, type UserSettings } from "@/lib/userSettings";
 import { subscribeToKit } from "@/lib/api/kit";
 import {
@@ -150,7 +151,7 @@ const Settings = () => {
 
   return (
     <AppShell>
-      <div className="max-w-3xl mx-auto w-full px-4 py-8 space-y-6">
+      <PageContainer width="narrow" className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-[1.75rem] leading-tight font-medium text-foreground font-display">Settings</h1>
@@ -390,7 +391,7 @@ const Settings = () => {
             )}
           </CardContent>
         </Card>
-      </div>
+      </PageContainer>
     </AppShell>
   );
 };

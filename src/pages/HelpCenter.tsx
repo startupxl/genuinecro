@@ -3,6 +3,7 @@ import { Search, ChevronDown, ChevronRight, HelpCircle, CreditCard, Zap, Shield,
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import AppShell from "@/components/AppShell";
+import PageContainer from "@/components/PageContainer";
 
 interface FaqItem {
   question: string;
@@ -142,7 +143,7 @@ const HelpCenter = () => {
 
   return (
     <AppShell>
-      <div className="max-w-3xl mx-auto w-full px-4 py-8 space-y-6">
+      <PageContainer width="narrow" className="space-y-6">
         <div>
           <h1 className="text-[1.75rem] leading-tight font-medium text-foreground font-display">Help center</h1>
           <p className="text-sm text-muted-foreground mt-1">
@@ -204,7 +205,7 @@ const HelpCenter = () => {
             </p>
           )}
         </div>
-      </div>
+      </PageContainer>
     </AppShell>
   );
 };

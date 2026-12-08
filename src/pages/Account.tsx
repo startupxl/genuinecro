@@ -14,6 +14,7 @@ import { useSubscription } from "@/hooks/useSubscription";
 import { updateEmail } from "firebase/auth";
 import { getUserProfile, updateUserProfile } from "@/lib/firebase/users";
 import AppShell from "@/components/AppShell";
+import PageContainer from "@/components/PageContainer";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
@@ -79,7 +80,7 @@ const Account = () => {
 
   return (
     <AppShell>
-      <div className="max-w-3xl mx-auto w-full px-4 py-8 space-y-6">
+      <PageContainer width="narrow" className="space-y-6">
         <h1 className="text-[1.75rem] leading-tight font-medium text-foreground font-display">Account settings</h1>
 
         <Card>
@@ -192,7 +193,7 @@ const Account = () => {
             </div>
           </CardContent>
         </Card>
-      </div>
+      </PageContainer>
     </AppShell>
   );
 };
