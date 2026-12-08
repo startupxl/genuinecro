@@ -138,11 +138,12 @@ describe("SiteHome", () => {
     await waitFor(() => expect(screen.getByText("No audits found for shop.example.com/.")).toBeInTheDocument());
   });
 
-  it("links to the Action center when there are more than five issues", async () => {
-    getAllActionItemsMock.mockResolvedValue(["a", "b", "c", "d", "e", "f"].map((id) => issue(id)));
+  it("shows the top six issues and links to the Action center for the rest", async () => {
+    getAllActionItemsMock.mockResolvedValue(["a", "b", "c", "d", "e", "f", "g"].map((id) => issue(id)));
     renderAt("/sites/example.com");
-    await waitFor(() => expect(screen.getByRole("link", { name: "See all 6 issues" })).toHaveAttribute("href", "/action-center?site=example.com"));
-    expect(screen.queryByText("Issue f")).toBeNull();
+    await waitFor(() => expect(screen.getByRole("link", { name: "See all 7 issues" })).toHaveAttribute("href", "/action-center?site=example.com"));
+    expect(screen.getByText("Issue f")).toBeInTheDocument();
+    expect(screen.queryByText("Issue g")).toBeNull();
   });
 
   it("shows an error when the audits can't load", async () => {

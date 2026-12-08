@@ -128,20 +128,20 @@ const Dashboard = () => {
           <div className="mb-6 2xl:grid 2xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] 2xl:gap-3 2xl:[&>*]:mb-0">
             <HeroScoreCard summary={heroSummary} />
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
               <div className="bg-surface border border-border rounded-lg p-4">
-                <div className="flex items-center justify-between mb-1">
+                <div className="flex items-start justify-between gap-2 mb-1">
                   <p className="text-label text-muted-foreground">Sites tracked</p>
-                  <div className="h-7 w-7 rounded-full bg-primary/10 flex items-center justify-center">
+                  <div className="h-7 w-7 shrink-0 rounded-full bg-primary/10 flex items-center justify-center">
                     <Globe className="h-3.5 w-3.5 text-primary" />
                   </div>
                 </div>
                 <p className="font-display text-[1.75rem] leading-none tabular-nums text-foreground">{sites.length}</p>
               </div>
               <div className="bg-surface border border-border rounded-lg p-4">
-                <div className="flex items-center justify-between mb-1">
+                <div className="flex items-start justify-between gap-2 mb-1">
                   <p className="text-label text-muted-foreground">Pages audited</p>
-                  <div className="h-7 w-7 rounded-full bg-primary/10 flex items-center justify-center">
+                  <div className="h-7 w-7 shrink-0 rounded-full bg-primary/10 flex items-center justify-center">
                     <FileText className="h-3.5 w-3.5 text-primary" />
                   </div>
                 </div>
@@ -154,9 +154,9 @@ const Dashboard = () => {
                   criticalOnly ? "border-destructive ring-1 ring-destructive/30" : "border-border"
                 }`}
               >
-                <div className="flex items-center justify-between mb-1">
+                <div className="flex items-start justify-between gap-2 mb-1">
                   <p className="text-label text-muted-foreground">Pages scoring under 50</p>
-                  <div className={`h-7 w-7 rounded-full flex items-center justify-center ${criticalCount > 0 ? "bg-destructive/10" : "bg-primary/10"}`}>
+                  <div className={`h-7 w-7 shrink-0 rounded-full flex items-center justify-center ${criticalCount > 0 ? "bg-destructive/10" : "bg-primary/10"}`}>
                     <AlertTriangle className={`h-3.5 w-3.5 ${criticalCount > 0 ? "text-destructive" : "text-primary"}`} />
                   </div>
                 </div>
@@ -164,27 +164,27 @@ const Dashboard = () => {
                 <p className={`font-display text-[1.75rem] leading-none tabular-nums ${criticalCount > 0 ? "text-destructive" : "text-foreground"}`}>{criticalCount}</p>
               </button>
               <div className="bg-surface border border-border rounded-lg p-4">
-                <div className="flex items-center justify-between mb-1">
+                <div className="flex items-start justify-between gap-2 mb-1">
                   <p className="text-label text-muted-foreground">Friction points identified</p>
-                  <div className="h-7 w-7 rounded-full bg-primary/10 flex items-center justify-center">
+                  <div className="h-7 w-7 shrink-0 rounded-full bg-primary/10 flex items-center justify-center">
                     <Search className="h-3.5 w-3.5 text-primary" />
                   </div>
                 </div>
                 <p className="font-display text-[1.75rem] leading-none tabular-nums text-foreground">{keyMetrics.totalFrictionPoints}</p>
               </div>
               <div className="bg-surface border border-border rounded-lg p-4">
-                <div className="flex items-center justify-between mb-1">
+                <div className="flex items-start justify-between gap-2 mb-1">
                   <p className="text-label text-muted-foreground">A/B tests recommended</p>
-                  <div className="h-7 w-7 rounded-full bg-primary/10 flex items-center justify-center">
+                  <div className="h-7 w-7 shrink-0 rounded-full bg-primary/10 flex items-center justify-center">
                     <FlaskConical className="h-3.5 w-3.5 text-primary" />
                   </div>
                 </div>
                 <p className="font-display text-[1.75rem] leading-none tabular-nums text-foreground">{keyMetrics.abTestsRecommended}</p>
               </div>
               <div className="bg-surface border border-border rounded-lg p-4">
-                <div className="flex items-center justify-between mb-1">
+                <div className="flex items-start justify-between gap-2 mb-1">
                   <p className="text-label text-muted-foreground">Issues resolved</p>
-                  <div className="h-7 w-7 rounded-full bg-primary/10 flex items-center justify-center">
+                  <div className="h-7 w-7 shrink-0 rounded-full bg-primary/10 flex items-center justify-center">
                     <CheckCircle2 className="h-3.5 w-3.5 text-primary" />
                   </div>
                 </div>
