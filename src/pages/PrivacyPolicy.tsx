@@ -60,13 +60,13 @@ const PrivacyPolicy = () => {
                 <strong className="font-medium text-foreground">Google Analytics</strong>: only if you connect it. We read your analytics reports to add traffic and engagement data to your audits.
               </li>
               <li>
-                <strong className="font-medium text-foreground">Hostinger</strong>: hosts our servers, where App Audit screenshots are stored, and sends our emails, such as monitoring alerts.
+                <strong className="font-medium text-foreground">Hostinger</strong>: hosts our servers, where App Audit screenshots are stored, and runs our email, such as monitoring alerts. Messages you send through our contact form go straight to our support inbox here, with your name and email address, so we can reply. They aren&apos;t deleted automatically with your account; ask us and we&apos;ll delete them.
+              </li>
+              <li>
+                <strong className="font-medium text-foreground">Cloudflare Turnstile</strong>: on the contact form only, checks that a message comes from a person rather than a bot. It runs in your browser and receives technical details such as your IP address and browser information.
               </li>
               <li>
                 <strong className="font-medium text-foreground">Kit</strong>: only if you turn on email updates in Settings. Your email address is added to our mailing list. You can unsubscribe with the link in any email, and deleting your account unsubscribes you too.
-              </li>
-              <li>
-                <strong className="font-medium text-foreground">Formspree</strong>: delivers messages you send through our contact form, including your name and email address.
               </li>
             </ul>
           </section>

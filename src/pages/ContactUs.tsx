@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Send, Mail, MessageSquare } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -9,6 +9,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import AppShell from "@/components/AppShell";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
+import TurnstileWidget, { type TurnstileHandle } from "@/components/TurnstileWidget";
+
+// Public Turnstile site key, built in at `vite build`. Empty = no widget (local dev).
+const turnstileSiteKey = (): string => import.meta.env.VITE_TURNSTILE_SITE_KEY || "";
 
 const ContactUs = () => {
   const { user, profile } = useAuth();
@@ -17,6 +21,13 @@ const ContactUs = () => {
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
   const [sending, setSending] = useState(false);
+  // Hidden from people; bots that fill every field fill this too (server/routes/contact.js).
+  const [website, setWebsite] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [turnstileFailed, setTurnstileFailed] = useState(false);
+  const turnstileRef = useRef<TurnstileHandle>(null);
+  const siteKey = turnstileSiteKey();
+  const waitingForCheck = Boolean(siteKey) && !turnstileToken;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -26,18 +37,24 @@ const ContactUs = () => {
     }
     setSending(true);
     try {
-      const res = await fetch("https://formspree.io/f/mgojpydr", {
+      const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ name, email, subject, message }),
+        body: JSON.stringify({ name, email, subject, message, website, turnstileToken: turnstileToken ?? undefined }),
       });
-      if (!res.ok) throw new Error("Formspree request failed");
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.success) {
+        toast.error(data?.error || "Couldn't send your message. Please try again in a few minutes.");
+        return;
+      }
       toast.success("Message sent! We'll get back to you within 24–48 hours.");
       setSubject("");
       setMessage("");
     } catch {
-      toast.error("Couldn't send your message. Please try again or email us directly.");
+      toast.error("Couldn't send your message. Please try again in a few minutes.");
     } finally {
+      // A Turnstile token works once; get a fresh one for the next attempt.
+      turnstileRef.current?.reset();
       setSending(false);
     }
   };
@@ -88,7 +105,38 @@ const ContactUs = () => {
                   <Label htmlFor="message" className="text-xs">Message</Label>
                   <Textarea id="message" value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Describe your question or issue…" rows={4} />
                 </div>
-                <Button type="submit" disabled={sending} className="w-full">
+                <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+                  <label htmlFor="website">Website</label>
+                  <input
+                    id="website"
+                    name="website"
+                    type="text"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={website}
+                    onChange={(e) => setWebsite(e.target.value)}
+                  />
+                </div>
+                {siteKey && (
+                  <div className="space-y-1.5">
+                    <TurnstileWidget
+                      ref={turnstileRef}
+                      siteKey={siteKey}
+                      action="contact"
+                      onToken={(token) => {
+                        setTurnstileToken(token);
+                        if (token) setTurnstileFailed(false);
+                      }}
+                      onLoadError={() => setTurnstileFailed(true)}
+                    />
+                    {turnstileFailed && (
+                      <p role="alert" className="text-xs text-destructive">
+                        The security check couldn&apos;t load. Turn off content blockers for this page, or reload and try again.
+                      </p>
+                    )}
+                  </div>
+                )}
+                <Button type="submit" disabled={sending || waitingForCheck} className="w-full">
                   {sending ? "Sending…" : <><Send className="h-3.5 w-3.5 mr-1.5" /> Send message</>}
                 </Button>
               </form>
