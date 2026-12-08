@@ -373,7 +373,7 @@ describe("buildCategoryScoreBreakdown", () => {
     const analyses = [buildAnalysis({ url: "https://a.com", categoryScores: { navigation: 70 } })];
 
     const result = buildCategoryScoreBreakdown(analyses, null, {
-      navigation: { accountAvg: 40, topQuartile: 90, sampleCount: 10 },
+      navigation: { accountAvg: 40, topQuartile: 90, sampleCount: 100 },
     });
 
     expect(result.find((r) => r.category === "navigation")!.deltaVsBenchmark).toBe(30);
@@ -383,7 +383,7 @@ describe("buildCategoryScoreBreakdown", () => {
     const analyses = [buildAnalysis({ url: "https://a.com", categoryScores: { navigation: 70 } })];
 
     const result = buildCategoryScoreBreakdown(analyses, null, {
-      navigation: { accountAvg: 10, topQuartile: 20, sampleCount: 1 },
+      navigation: { accountAvg: 10, topQuartile: 20, sampleCount: 99 },
     });
 
     expect(result.find((r) => r.category === "navigation")!.deltaVsBenchmark).toBe(
