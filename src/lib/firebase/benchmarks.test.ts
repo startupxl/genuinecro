@@ -31,6 +31,39 @@ describe("getLiveBenchmarks", () => {
     expect(result.performance).toEqual({ accountAvg: 35, topQuartile: 40, sampleCount: 2 });
   });
 
+  it("reads samples stored as { score, ... } objects (older records) instead of returning NaN", async () => {
+    getDocsMock.mockResolvedValue({
+      docs: [
+        {
+          id: "trust-credibility",
+          data: () => ({
+            samples: [
+              { score: 40, passed: 6, total: 15, industryAvg: 55 },
+              { score: 60, passed: 9, total: 15, industryAvg: 55 },
+              50,
+              { passed: 3, total: 15 },
+              null,
+            ],
+          }),
+        },
+      ],
+    });
+
+    const result = await getLiveBenchmarks();
+
+    expect(result["trust-credibility"]).toEqual({ accountAvg: 50, topQuartile: 60, sampleCount: 3 });
+  });
+
+  it("skips a category whose samples have no usable score", async () => {
+    getDocsMock.mockResolvedValue({
+      docs: [{ id: "navigation", data: () => ({ samples: [{ passed: 3 }, "x"] }) }],
+    });
+
+    const result = await getLiveBenchmarks();
+
+    expect(result).toEqual({});
+  });
+
   it("returns an empty object when there are no benchmark docs yet", async () => {
     getDocsMock.mockResolvedValue({ docs: [] });
 
