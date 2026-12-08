@@ -79,7 +79,6 @@ export async function analyzePage({ url, analysisType = "homepage", device = "de
     effort: fp.effort || undefined,
     confidence: fp.confidence || undefined,
     screenshotUrl,
-    benchmark: fp.benchmark || { industryAvg: 50, topPerformers: 80, label: "Score" },
     abTest: fp.abTest || { testName: "", hypothesis: "", control: "", variant: "", metric: "", duration: "", durationRationale: "" },
   }));
 

@@ -59,7 +59,7 @@ describe("createActionItems — rich evidence fields", () => {
     addDocMock.mockReset();
   });
 
-  it("persists selector, benchmark, and abTest when present on the friction point", async () => {
+  it("persists selector and abTest when present on the friction point, but never a per-issue benchmark", async () => {
     addDocMock.mockResolvedValue(undefined);
     await createActionItems("uid-1", "https://example.com", "homepage", [
       {
@@ -74,7 +74,8 @@ describe("createActionItems — rich evidence fields", () => {
         insightCluster: "Clarity Gap",
         screenshotUrl: "https://cdn.example.com/shot.png",
         sourceCitation: "NNGroup heuristic #4",
-        benchmark: { industryAvg: 55, topPerformers: 80, label: "Headline clarity across sites" },
+        // A friction point from an older saved analysis can still carry an AI-invented benchmark.
+        ...({ benchmark: { industryAvg: 55, topPerformers: 80, label: "Headline clarity across sites" } } as object),
         abTest: {
           testName: "Headline Clarity Test",
           hypothesis: "A clearer headline increases signups",
@@ -94,7 +95,6 @@ describe("createActionItems — rich evidence fields", () => {
         insightCluster: "Clarity Gap",
         screenshotUrl: "https://cdn.example.com/shot.png",
         sourceCitation: "NNGroup heuristic #4",
-        benchmark: { industryAvg: 55, topPerformers: 80, label: "Headline clarity across sites" },
         abTest: {
           testName: "Headline Clarity Test",
           hypothesis: "A clearer headline increases signups",
@@ -105,6 +105,7 @@ describe("createActionItems — rich evidence fields", () => {
         },
       })
     );
+    expect("benchmark" in addDocMock.mock.calls[0][1]).toBe(false);
   });
 
   it("never writes explicit undefined fields when optional evidence fields are absent (a Technical issue)", async () => {
@@ -241,7 +242,7 @@ describe("getAllActionItems", () => {
 });
 
 describe("getAllActionItems — rich evidence fields", () => {
-  it("passes through selector, benchmark, and abTest when present on the document", async () => {
+  it("passes through selector and abTest, and drops a stored per-issue benchmark from older documents", async () => {
     getDocsMock.mockReset();
     getDocsMock.mockResolvedValue({
       docs: [
@@ -277,7 +278,7 @@ describe("getAllActionItems — rich evidence fields", () => {
     const items = await getAllActionItems("uid-1");
 
     expect(items[0].selector).toBe("header > h1");
-    expect(items[0].benchmark).toEqual({ industryAvg: 55, topPerformers: 80, label: "Headline clarity across sites" });
+    expect("benchmark" in items[0]).toBe(false);
     expect(items[0].abTest?.testName).toBe("Headline Clarity Test");
   });
 
@@ -338,7 +339,7 @@ describe("getAllActionItems — rich evidence fields", () => {
     const items = await getAllActionItems("uid-1");
 
     expect(items[0].selector).toBeUndefined();
-    expect(items[0].benchmark).toBeUndefined();
+    expect("benchmark" in items[0]).toBe(false);
     expect(items[0].abTest).toBeUndefined();
     expect(items[0].effort).toBeUndefined();
     expect(items[0].confidence).toBeUndefined();

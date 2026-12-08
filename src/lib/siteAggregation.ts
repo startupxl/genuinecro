@@ -1,4 +1,4 @@
-import type { ActionItem, EvidenceBenchmark, EvidenceABTest } from "./firebase/actionItems";
+import type { ActionItem, EvidenceABTest } from "./firebase/actionItems";
 import { getDomain } from "./dashboardMetrics";
 
 export interface AggregatedFrictionPoint {
@@ -15,7 +15,6 @@ export interface AggregatedFrictionPoint {
   insightCluster?: string;
   screenshotUrl?: string;
   sourceCitation?: string;
-  benchmark?: EvidenceBenchmark;
   abTest?: EvidenceABTest;
 }
 
@@ -72,7 +71,6 @@ export function buildSiteFrictionSummary(items: ActionItem[], domain: string): A
       insightCluster: representative.insightCluster,
       screenshotUrl: representative.screenshotUrl,
       sourceCitation: representative.sourceCitation,
-      benchmark: representative.benchmark,
       abTest: representative.abTest,
     }))
     .sort((a, b) => b.avgImpactScore - a.avgImpactScore);

@@ -229,40 +229,6 @@ const EvidencePanel = ({ point, siteSettings }: EvidencePanelProps) => {
                     )}
                   </div>
                 )}
-
-                {/* Benchmark comparison */}
-                <div className="bg-background rounded-md p-3 border border-border/50">
-                  <h4 className="text-label text-muted-foreground mb-2.5">
-                    Industry benchmark
-                  </h4>
-                  <p className="text-xs text-foreground/70 mb-3 leading-relaxed">
-                    {point.benchmark.label}
-                  </p>
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <span className="text-[10px] text-muted-foreground block mb-1">Sites affected</span>
-                      <span className="text-sm tabular-nums font-medium text-foreground">{point.benchmark.industryAvg}%</span>
-                    </div>
-                    <div>
-                      <span className="text-[10px] text-muted-foreground block mb-1">Top quartile</span>
-                      <span className="text-sm tabular-nums font-medium text-primary">{point.benchmark.topPerformers}%</span>
-                    </div>
-                  </div>
-                  <div className="mt-2.5 relative h-1.5 bg-secondary rounded-full overflow-hidden">
-                    <div
-                      className="absolute h-full rounded-full bg-muted-foreground/30"
-                      style={{ width: `${point.benchmark.industryAvg}%` }}
-                    />
-                    <div
-                      className="absolute h-full rounded-full bg-primary/50"
-                      style={{ width: `${point.benchmark.topPerformers}%` }}
-                    />
-                  </div>
-                  <div className="flex items-center justify-between mt-1.5 text-[9px] text-muted-foreground">
-                    <span>0%</span>
-                    <span>100% of sites</span>
-                  </div>
-                </div>
               </div>
 
               {/* Description */}

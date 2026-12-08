@@ -113,7 +113,7 @@ describe("POST /api/app-audit/analyze", () => {
     expect(fp.selector).toBe("main content area");
     expect(fp.impactScore).toBe(85);
     expect(fp.screenshotUrl).toBe("/uploads/app-audits/fixed-uuid.png");
-    expect(fp.benchmark).toEqual({ industryAvg: 50, topPerformers: 80, label: "Score" });
+    expect(fp).not.toHaveProperty("benchmark");
   });
 
   it("falls back to a placeholder label when none is given", async () => {

@@ -31,7 +31,6 @@ const richItem: ActionItem = {
   insightCluster: "Clarity Gap",
   screenshotUrl: "https://cdn.example.com/shot.png",
   sourceCitation: "NNGroup heuristic #4",
-  benchmark: { industryAvg: 55, topPerformers: 80, label: "Headline clarity across sites" },
   abTest: {
     testName: "Headline Clarity Test",
     hypothesis: "A clearer headline increases signups",
@@ -87,7 +86,7 @@ describe("buildAnalysisResultFromScan", () => {
     expect(point.insightCluster).toBe("Clarity Gap");
     expect(point.screenshotUrl).toBe("https://cdn.example.com/shot.png");
     expect(point.sourceCitation).toBe("NNGroup heuristic #4");
-    expect(point.benchmark).toEqual({ industryAvg: 55, topPerformers: 80, label: "Headline clarity across sites" });
+    expect("benchmark" in point).toBe(false);
     expect(point.abTest.testName).toBe("Headline Clarity Test");
   });
 
@@ -95,7 +94,7 @@ describe("buildAnalysisResultFromScan", () => {
     const result = buildAnalysisResultFromScan(baseScan, [bareItem], {});
     const point = result.frictionPoints[0];
     expect(point.selector).toBe("");
-    expect(point.benchmark).toEqual({ industryAvg: 50, topPerformers: 80, label: "" });
+    expect("benchmark" in point).toBe(false);
     expect(point.abTest).toEqual({ testName: "", hypothesis: "", control: "", variant: "", metric: "", duration: "" });
   });
 

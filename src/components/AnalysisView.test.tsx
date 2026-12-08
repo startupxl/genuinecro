@@ -49,7 +49,6 @@ vi.mock("@/lib/firebase/siteSettings", () => ({
 
 import AnalysisView from "./AnalysisView";
 
-const DEFAULT_BENCHMARK = { industryAvg: 50, topPerformers: 80, label: "" };
 const DEFAULT_ABTEST = { testName: "", hypothesis: "", control: "", variant: "", metric: "", duration: "" };
 
 function point(id: string, category: string, title: string) {
@@ -62,7 +61,6 @@ function point(id: string, category: string, title: string) {
     selector: "body",
     fix: "f",
     impactScore: 80,
-    benchmark: DEFAULT_BENCHMARK,
     abTest: DEFAULT_ABTEST,
   };
 }
