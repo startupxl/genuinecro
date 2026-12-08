@@ -29,7 +29,8 @@ vi.mock("react-router-dom", async (importOriginal) => ({
   useNavigate: () => navigateMock,
 }));
 
-vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+const toastWarningMock = vi.fn();
+vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn(), warning: (...args: unknown[]) => toastWarningMock(...args) } }));
 
 import DeleteAccountCard from "./DeleteAccountCard";
 
@@ -91,6 +92,26 @@ describe("DeleteAccountCard", () => {
     expect(deleteAccountDataMock).toHaveBeenCalledWith(user);
     expect(deleteUserMock).toHaveBeenCalledWith(user);
     expect(deleteAccountDataMock.mock.invocationCallOrder[0]).toBeLessThan(deleteUserMock.mock.invocationCallOrder[0]);
+  });
+
+  it.each(["failed", "not_configured"])("tells the user to use the unsubscribe link when the mailing list result is %s", async (mailingList) => {
+    deleteAccountDataMock.mockResolvedValueOnce({ deleted: {}, screenshotsDeleted: 0, subscriptionCancelled: false, mailingList });
+    renderCard();
+    typeConfirmation();
+    fireEvent.click(deleteButton());
+
+    await waitFor(() => expect(navigateMock).toHaveBeenCalled());
+    expect(toastWarningMock).toHaveBeenCalledWith(expect.stringMatching(/unsubscribe link/));
+  });
+
+  it("doesn't warn when the mailing list unsubscribe worked", async () => {
+    deleteAccountDataMock.mockResolvedValueOnce({ deleted: {}, screenshotsDeleted: 0, subscriptionCancelled: false, mailingList: "unsubscribed" });
+    renderCard();
+    typeConfirmation();
+    fireEvent.click(deleteButton());
+
+    await waitFor(() => expect(navigateMock).toHaveBeenCalled());
+    expect(toastWarningMock).not.toHaveBeenCalled();
   });
 
   it("asks for a fresh sign-in BEFORE deleting anything when the last sign-in is old", async () => {

@@ -9,6 +9,8 @@ export interface AccountDeletionResult {
   deleted: Record<string, number>;
   screenshotsDeleted: number;
   subscriptionCancelled: boolean;
+  /** "failed" or "not_configured": the address may still be on the Kit mailing list. */
+  mailingList?: "unsubscribed" | "not_subscribed" | "not_configured" | "failed";
 }
 
 /**

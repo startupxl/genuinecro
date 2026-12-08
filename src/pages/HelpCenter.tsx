@@ -93,7 +93,7 @@ const faqData: FaqCategory[] = [
       },
       {
         question: "Can I delete my account?",
-        answer: "Yes. Go to Account settings and use Delete account at the bottom of the page. It permanently deletes your profile, audits, action items, monitoring settings and alerts, shared report links, funnels, App Audit screenshots and Google Analytics connection, and cancels your PayPal subscription first so you aren't charged again. You may be asked to sign in again before the deletion goes through. It can't be undone.",
+        answer: "Yes. Go to Account settings and use Delete account at the bottom of the page. It permanently deletes your profile, audits, action items, monitoring settings and alerts, shared report links, funnels, App Audit screenshots and Google Analytics connection, unsubscribes you from our emails, and cancels your PayPal subscription first so you aren't charged again. You may be asked to sign in again before the deletion goes through. It can't be undone.",
       },
     ],
   },

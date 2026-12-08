@@ -37,17 +37,17 @@ export function forgetUser(uid) {
 
 const AUTH_ERRORS = new Set(["Missing Authorization header", "Invalid or expired token"]);
 
-// Resolves { uid } for a valid Firebase ID token. Throws the same two errors
+// Resolves { uid, email } for a valid Firebase ID token. Throws the same two errors
 // verifyIdToken does for bad/missing tokens; anything else is an upstream failure.
 async function authenticate(req) {
   const header = req.headers.authorization;
   if (header && tokenCache.has(header)) {
     const hit = tokenCache.get(header);
-    if (hit.exp > Date.now()) return { uid: hit.uid };
+    if (hit.exp > Date.now()) return { uid: hit.uid, email: hit.email ?? null };
     tokenCache.delete(header);
   }
   const user = await verifyIdToken(header);
-  if (header) remember(tokenCache, header, { uid: user.uid }, TOKEN_TTL_MS);
+  if (header) remember(tokenCache, header, { uid: user.uid, email: user.email ?? null }, TOKEN_TTL_MS);
   return user;
 }
 

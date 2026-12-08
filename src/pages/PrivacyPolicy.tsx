@@ -63,7 +63,7 @@ const PrivacyPolicy = () => {
                 <strong className="font-medium text-foreground">Hostinger</strong>: hosts our servers, where App Audit screenshots are stored, and sends our emails, such as monitoring alerts.
               </li>
               <li>
-                <strong className="font-medium text-foreground">Kit</strong>: only if you turn on email updates in Settings. Your email address is added to our mailing list. Deleting your account doesn&apos;t remove you from this list; use the unsubscribe link in any email.
+                <strong className="font-medium text-foreground">Kit</strong>: only if you turn on email updates in Settings. Your email address is added to our mailing list. You can unsubscribe with the link in any email, and deleting your account unsubscribes you too.
               </li>
               <li>
                 <strong className="font-medium text-foreground">Formspree</strong>: delivers messages you send through our contact form, including your name and email address.
