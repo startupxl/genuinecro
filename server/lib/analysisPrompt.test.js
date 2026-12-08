@@ -2,6 +2,14 @@ import { describe, it, expect } from "vitest";
 import { buildAnalysisPrompt, SCORING_CATEGORIES } from "./analysisPrompt.js";
 
 describe("buildAnalysisPrompt", () => {
+  it("asks for a plain-language expected effect, not an uplift percentage", () => {
+    const prompt = buildAnalysisPrompt("homepage", "content", "https://example.com", "desktop");
+    expect(prompt).not.toMatch(/Could increase [a-z -]+ by \d/);
+    expect(prompt).not.toContain("by X%");
+    expect(prompt).not.toContain("73% of users");
+    expect(prompt).toMatch(/Never put a number on the impact of a fix/);
+  });
+
   it("does not ask the model to invent per-issue industry benchmark figures", () => {
     const prompt = buildAnalysisPrompt("homepage", "content", "https://example.com", "desktop");
     expect(prompt).not.toContain("topPerformers");

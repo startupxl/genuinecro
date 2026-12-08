@@ -127,30 +127,31 @@ describe("EvidencePanel", () => {
     expect(screen.queryByText("Confidence")).not.toBeInTheDocument();
   });
 
-  it("shows the estimated monthly revenue impact when site settings make it computable", () => {
+  const revenueSettings = { monthlyTraffic: 100000, averageOrderValue: 80, baselineConversionRate: 2.5 };
+
+  it("never turns a stored uplift claim into a revenue figure", () => {
     render(
-      <EvidencePanel
-        point={buildPoint({ roiEstimate: "Could increase conversion by 15-30%" })}
-        siteSettings={{ monthlyTraffic: 100000, averageOrderValue: 80, baselineConversionRate: 2.5 }}
-      />
+      <EvidencePanel point={buildPoint({ roiEstimate: "Could increase conversion by 15-30%" })} siteSettings={revenueSettings} />
     );
-    expect(screen.getByText("Estimated revenue impact")).toBeInTheDocument();
-    expect(screen.getByText("$30,000 – $60,000 / month")).toBeInTheDocument();
+    expect(screen.queryByText(/Estimated revenue impact/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/30,000/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/\/ month/)).not.toBeInTheDocument();
   });
 
-  it("omits the revenue impact section when there are no site settings", () => {
-    render(<EvidencePanel point={buildPoint({ roiEstimate: "Could increase conversion by 15-30%" })} siteSettings={null} />);
-    expect(screen.queryByText("Estimated revenue impact")).not.toBeInTheDocument();
+  it("shows a revenue what-if only for a lift the user enters", () => {
+    render(<EvidencePanel point={buildPoint()} siteSettings={revenueSettings} />);
+    expect(screen.getByText("Revenue what-if")).toBeInTheDocument();
+    expect(screen.queryByText(/\/ month/)).not.toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText(/If fixing this lifts conversion by/), { target: { value: "5" } });
+
+    expect(screen.getByText("≈ $10,000 / month")).toBeInTheDocument();
+    expect(screen.getByText(/The lift is your assumption, not a prediction/)).toBeInTheDocument();
   });
 
-  it("omits the revenue impact section when the roiEstimate has no parseable percentage", () => {
-    render(
-      <EvidencePanel
-        point={buildPoint({ roiEstimate: "Improves trust" })}
-        siteSettings={{ monthlyTraffic: 100000, averageOrderValue: 80, baselineConversionRate: 2.5 }}
-      />
-    );
-    expect(screen.queryByText("Estimated revenue impact")).not.toBeInTheDocument();
+  it("omits the revenue what-if when site settings lack the revenue inputs", () => {
+    render(<EvidencePanel point={buildPoint()} siteSettings={null} />);
+    expect(screen.queryByText("Revenue what-if")).not.toBeInTheDocument();
   });
 
   describe("Your supporting evidence", () => {

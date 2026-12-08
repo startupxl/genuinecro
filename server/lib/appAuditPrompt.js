@@ -29,7 +29,7 @@ Return ONLY valid JSON:
       "location": "where in the screenshot this issue is",
       "fix": "a concrete, specific fix",
       "impactScore": 0-100,
-      "roiEstimate": "a short plain-English estimate of the impact of fixing this"
+      "roiEstimate": "a short plain-English description of the expected effect of fixing this, with no numbers, percentages or money figures"
     }
   ]
 }`;

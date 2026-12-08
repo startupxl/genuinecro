@@ -10,10 +10,6 @@ vi.mock("@/lib/firebase/actionItems", () => ({
   updateActionItemStatus: (...args: unknown[]) => updateActionItemStatusMock(...args),
 }));
 
-vi.mock("@/lib/firebase/siteSettings", () => ({
-  getSiteSettings: () => Promise.resolve(null),
-}));
-
 const toastErrorMock = vi.fn();
 vi.mock("sonner", () => ({ toast: { error: (...a: unknown[]) => toastErrorMock(...a), success: vi.fn() } }));
 
@@ -58,6 +54,25 @@ describe("ActionCenter", () => {
     await waitFor(() => {
       expect(screen.getByText("No open issues — you're all caught up.")).toBeInTheDocument();
     });
+  });
+
+  it("shows a plain-language expected effect but hides an older stored uplift figure", async () => {
+    getActiveActionItemsMock.mockResolvedValue([
+      { ...baseItem, status: "open", roiEstimate: "More visitors should reach the signup form" },
+      { ...baseItem, id: "item-2", title: "Slow hero image", status: "open", roiEstimate: "Could increase conversion by 20-40%" },
+    ]);
+    render(
+      <MemoryRouter>
+        <ActionCenter />
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText("Slow hero image")).toBeInTheDocument();
+    });
+    expect(screen.getByText("More visitors should reach the signup form")).toBeInTheDocument();
+    expect(screen.queryByText(/Could increase conversion/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/\/ month/)).not.toBeInTheDocument();
   });
 
   it("moves an item to In Progress without removing it from the list", async () => {

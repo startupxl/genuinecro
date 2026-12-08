@@ -1,6 +1,7 @@
 import express from "express";
 import { buildAppAuditPrompt } from "../lib/appAuditPrompt.js";
 import { callOpenAIVision } from "../lib/openai.js";
+import { sanitizeExpectedEffect } from "../lib/expectedEffect.js";
 import { saveScreenshot, parseImageDataUrl, InvalidImageError } from "../lib/screenshotStorage.js";
 
 const router = express.Router();
@@ -36,7 +37,7 @@ router.post("/analyze", async (req, res) => {
       selector: fp.location || "screenshot",
       fix: fp.fix || "",
       impactScore: fp.impactScore || 50,
-      roiEstimate: fp.roiEstimate || "",
+      roiEstimate: sanitizeExpectedEffect(fp.roiEstimate),
       insightCluster: "",
       sourceCitation: null,
       screenshotUrl,

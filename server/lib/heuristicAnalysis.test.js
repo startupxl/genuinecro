@@ -62,6 +62,15 @@ describe("generateHeuristicAnalysis", () => {
     }
   });
 
+  it("describes each fix's expected effect without an invented uplift figure", () => {
+    const result = generateHeuristicAnalysis("Just some plain text with no headings at all. input email name phone", "https://example.com", "product-page", "mobile", null);
+    expect(result.frictionPoints.length).toBeGreaterThan(0);
+    for (const point of result.frictionPoints) {
+      expect(point.roiEstimate).toBeTruthy();
+      expect(point.roiEstimate).not.toMatch(/\d|%/);
+    }
+  });
+
   it("assigns a valid effort and confidence rating to every friction point", () => {
     const result = generateHeuristicAnalysis("Just some plain text with no headings at all.", "https://example.com", "homepage", "desktop", null);
     expect(result.frictionPoints.length).toBeGreaterThan(0);

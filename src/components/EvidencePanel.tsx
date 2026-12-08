@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import type { FrictionPoint, FrictionCategory, EffortLevel, ConfidenceLevel } from "@/lib/mockData";
 import { categoryLabels } from "@/lib/mockData";
 import type { SiteSettings } from "@/lib/firebase/siteSettings";
-import { computeRevenueImpact } from "@/lib/revenueImpact";
+import { computeRevenueWhatIf, hasRevenueInputs } from "@/lib/revenueImpact";
 import { updateActionItemEvidence } from "@/lib/firebase/actionItems";
 import { generateVariantCopy, type CopyVariant } from "@/lib/api/variantCopy";
 import { usePlanCapabilities, getUpgradeMessage } from "@/hooks/usePlanCapabilities";
@@ -59,7 +59,10 @@ interface EvidencePanelProps {
 
 const EvidencePanel = ({ point, siteSettings }: EvidencePanelProps) => {
   const capabilities = usePlanCapabilities();
-  const revenueImpact = point ? computeRevenueImpact(siteSettings, point.roiEstimate) : null;
+  // The lift is the user's own assumption. It's kept when they move between
+  // issues so they can compare like for like.
+  const [assumedLift, setAssumedLift] = useState("");
+  const revenueWhatIf = computeRevenueWhatIf(siteSettings, Number(assumedLift));
   const [copied, setCopied] = useState(false);
   const [imageExpanded, setImageExpanded] = useState(false);
   const [evidenceDraft, setEvidenceDraft] = useState(point?.userEvidence ?? "");
@@ -200,14 +203,34 @@ const EvidencePanel = ({ point, siteSettings }: EvidencePanelProps) => {
                   </div>
                 </div>
 
-                {/* Estimated revenue impact */}
-                {revenueImpact && (
+                {/* Revenue what-if: the user supplies the lift, we only do the arithmetic */}
+                {hasRevenueInputs(siteSettings) && (
                   <div className="bg-primary/[0.04] rounded-md p-3 border border-primary/20">
                     <h4 className="text-label text-primary mb-1.5">
-                      Estimated revenue impact
+                      Revenue what-if
                     </h4>
-                    <p className="text-sm font-medium text-foreground">
-                      ${revenueImpact.low.toLocaleString()} – ${revenueImpact.high.toLocaleString()} / month
+                    <label htmlFor="assumed-lift" className="flex flex-wrap items-center gap-1.5 text-xs text-foreground/80">
+                      If fixing this lifts conversion by
+                      <input
+                        id="assumed-lift"
+                        type="number"
+                        inputMode="decimal"
+                        min={0}
+                        step={0.5}
+                        value={assumedLift}
+                        onChange={(e) => setAssumedLift(e.target.value)}
+                        placeholder="e.g. 5"
+                        className="field w-16 text-xs tabular-nums"
+                      />
+                      %
+                    </label>
+                    {revenueWhatIf !== null && (
+                      <p className="text-sm font-medium text-foreground mt-2 tabular-nums">
+                        ≈ ${revenueWhatIf.toLocaleString()} / month
+                      </p>
+                    )}
+                    <p className="text-[10px] text-muted-foreground mt-1.5 leading-relaxed">
+                      The lift is your assumption, not a prediction. Only a test can measure it.
                     </p>
                   </div>
                 )}

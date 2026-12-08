@@ -243,7 +243,7 @@ const SiteHome = () => {
           ) : (
             <div className={cardGridClass}>
               {siteIssues.slice(0, TOP_ISSUES).map((issue) => (
-                <ActionItemCard key={issue.ids.join("|")} issue={issue} siteSettings={data.settings} onStatusChange={handleStatusChange}>
+                <ActionItemCard key={issue.ids.join("|")} issue={issue} onStatusChange={handleStatusChange}>
                   <IssueNextSteps issue={issue} />
                 </ActionItemCard>
               ))}

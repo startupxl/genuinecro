@@ -87,7 +87,7 @@ const SiteSettingsDialog = ({ open, onOpenChange, domain, initialSettings, onSav
           </div>
           <div className="pt-2 border-t border-border/50">
             <p className="text-xs text-muted-foreground mb-3">
-              Revenue impact inputs — used to turn each issue's estimated conversion lift into a monthly revenue estimate.
+              Revenue inputs — used for the revenue what-if on each issue, which shows what a conversion lift you choose would be worth per month.
             </p>
           </div>
           <div>
