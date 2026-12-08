@@ -32,6 +32,8 @@ const sortLabels: Record<SortOption, string> = {
 };
 
 const TABLET_BREAKPOINT = 1024;
+// Below this the evidence panel opens as a sheet: inline beside the nav and summary it left the issue list 120-480px wide.
+const EVIDENCE_INLINE_BREAKPOINT = 1440;
 
 const CATEGORY_TABS = ["All", "Technical", "Content", "Conversion", "Trust", "Navigation", "Accessibility", "Performance"];
 
@@ -77,18 +79,17 @@ const AnalysisView = ({ result, onNewAnalysis, onGoHome, analysisId }: AnalysisV
   }, [user, capabilities.canGA4Integration, result.url]);
 
   const isMobile = useIsMobile();
-  const [isTablet, setIsTablet] = useState(() => {
-    if (typeof window === "undefined") return false;
-    return window.innerWidth >= 768 && window.innerWidth < TABLET_BREAKPOINT;
-  });
+  const [viewportWidth, setViewportWidth] = useState(() =>
+    typeof window === "undefined" ? EVIDENCE_INLINE_BREAKPOINT : window.innerWidth,
+  );
 
   useEffect(() => {
-    const check = () => {
-      setIsTablet(window.innerWidth >= 768 && window.innerWidth < TABLET_BREAKPOINT);
-    };
+    const check = () => setViewportWidth(window.innerWidth);
     window.addEventListener("resize", check);
     return () => window.removeEventListener("resize", check);
   }, []);
+
+  const isTablet = viewportWidth >= 768 && viewportWidth < TABLET_BREAKPOINT;
 
   const filteredPoints = useMemo(() => {
     let pts = result.frictionPoints;
@@ -107,7 +108,7 @@ const AnalysisView = ({ result, onNewAnalysis, onGoHome, analysisId }: AnalysisV
   const hasFilters = categoryTab !== "All" || severityFilter !== "all";
 
   const showSidebarInline = !isMobile && !isTablet;
-  const showEvidenceInline = !isMobile && !isTablet;
+  const showEvidenceInline = !isMobile && viewportWidth >= EVIDENCE_INLINE_BREAKPOINT;
 
   const handleCardClick = (id: string) => {
     setSelectedId(id);
@@ -365,10 +366,14 @@ const AnalysisView = ({ result, onNewAnalysis, onGoHome, analysisId }: AnalysisV
           </span>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-3 md:p-4">
-          <div data-testid="friction-list" className="max-w-2xl mx-auto space-y-3">
+        {/* The list pane is a size container: once it can hold two readable cards side by side, the list becomes two columns. */}
+        <div className="flex-1 overflow-y-auto p-3 md:p-4 [container-type:inline-size]">
+          <div
+            data-testid="friction-list"
+            className="max-w-2xl mx-auto space-y-3 [@container(min-width:54rem)]:max-w-[72rem] [@container(min-width:54rem)]:grid [@container(min-width:54rem)]:grid-cols-2 [@container(min-width:54rem)]:gap-3 [@container(min-width:54rem)]:space-y-0"
+          >
             {filteredPoints.length === 0 ? (
-              <div className="text-center py-12 text-sm text-muted-foreground">
+              <div className="col-span-full text-center py-12 text-sm text-muted-foreground">
                 No issues match the current filters.
               </div>
             ) : (
