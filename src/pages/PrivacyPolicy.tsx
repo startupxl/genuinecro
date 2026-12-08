@@ -6,7 +6,7 @@ const PrivacyPolicy = () => {
     <AppShell>
       <div className="max-w-3xl mx-auto w-full px-4 py-8 space-y-6">
         <h1 className="text-[1.75rem] leading-tight font-medium text-foreground font-display">Privacy policy</h1>
-        <p className="text-xs text-muted-foreground">Last updated: March 22, 2026</p>
+        <p className="text-xs text-muted-foreground">Last updated: December 8, 2026</p>
 
         <div className="prose prose-sm text-foreground space-y-4">
           <section className="space-y-2">
@@ -47,7 +47,7 @@ const PrivacyPolicy = () => {
           <section className="space-y-2">
             <h2 className="text-base font-semibold text-foreground">6. Your Rights</h2>
             <p className="text-sm text-muted-foreground leading-relaxed">
-              You have the right to access, correct, or delete your personal data. You may also request a copy of your data or ask us to restrict processing. <Link to="/contact" className="text-primary hover:underline">Contact us</Link> for any data-related requests.
+              You have the right to access, correct, or delete your personal data. You can delete your account and all the data stored with it at any time from Account settings: this permanently removes your profile, audits, screenshots, monitoring data, shared report links and Google Analytics connection, and cancels any active subscription. You may also request a copy of your data or ask us to restrict processing. <Link to="/contact" className="text-primary hover:underline">Contact us</Link> for any data-related requests.
             </p>
           </section>
 

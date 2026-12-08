@@ -12,6 +12,7 @@ import funnelInsightsRouter from "./routes/funnelInsights.js";
 import ga4Router from "./routes/ga4.js";
 import appAuditRouter from "./routes/appAudit.js";
 import monitoringRouter from "./routes/monitoring.js";
+import accountRouter from "./routes/account.js";
 import { UPLOADS_DIR } from "./lib/screenshotStorage.js";
 import { requireAuth, optionalAuth, requirePlan } from "./middleware/auth.js";
 import { auditQuota } from "./middleware/quota.js";
@@ -63,6 +64,13 @@ export function createApp({ distDir = path.join(__dirname, "..", "dist") } = {})
   app.use("/api/test-brief", requireAuth, requirePlan(["pro", "agency"], "The Experiment Workbench"), aiLimiter);
   app.use("/api/funnel-insights", requireAuth, requirePlan(["pro", "agency"], "Funnel diagnostics"), aiLimiter);
 
+  // Self-serve account deletion (Account page). Few calls are ever legitimate.
+  app.use(
+    "/api/account",
+    requireAuth,
+    createRateLimiter({ windowMs: LIMITS.HOUR, max: 10, key: (req) => `uid:${req.user.uid}`, message: "Too many attempts. Try again later." }),
+  );
+
   // paypal and ga4 authenticate inside their own handlers. The PayPal webhook
   // is called by PayPal, not a signed-in user: its signature is verified in the
   // handler, and each unverified call costs us two PayPal API calls, so cap it.
@@ -91,6 +99,7 @@ export function createApp({ distDir = path.join(__dirname, "..", "dist") } = {})
   app.use("/api/funnel-insights", funnelInsightsRouter);
   app.use("/api/ga4", ga4Router);
   app.use("/api/app-audit", appAuditRouter);
+  app.use("/api/account", accountRouter);
 
   // Screenshots saved by App Audit — local disk, not Firebase Storage.
   // UPLOADS_DIR already ends in .../uploads/app-audits, so the mount prefix

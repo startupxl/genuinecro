@@ -5,7 +5,7 @@ import { serverDb, ensureServerSignedIn, verifyIdToken } from "../firebaseServer
 const router = express.Router();
 // Defaults to LIVE (real payments). Set PAYPAL_ENV=sandbox only for testing, and
 // then use sandbox credentials, plan IDs and webhook ID. Live needs live ones.
-const PAYPAL_BASE = process.env.PAYPAL_ENV === "sandbox" ? "https://api-m.sandbox.paypal.com" : "https://api-m.paypal.com";
+export const PAYPAL_BASE = process.env.PAYPAL_ENV === "sandbox" ? "https://api-m.sandbox.paypal.com" : "https://api-m.paypal.com";
 
 // The plan a user gets is decided HERE, from the PayPal plan ID, never from a
 // name the browser sends. Set PAYPAL_PLAN_ID_PRO / PAYPAL_PLAN_ID_AGENCY to the
@@ -78,7 +78,7 @@ async function verifyWebhookSignature(req) {
   return data.verification_status === "SUCCESS";
 }
 
-async function getPayPalAccessToken() {
+export async function getPayPalAccessToken() {
   const clientId = process.env.PAYPAL_CLIENT_ID;
   const clientSecret = process.env.PAYPAL_CLIENT_SECRET;
   if (!clientId || !clientSecret) throw new Error("PayPal credentials not configured");

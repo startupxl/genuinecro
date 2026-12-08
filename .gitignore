@@ -39,3 +39,4 @@ uploads/
 
 # TypeScript incremental build info
 *.tsbuildinfo
+firestore-debug.log
