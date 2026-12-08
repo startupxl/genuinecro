@@ -1,5 +1,6 @@
 import { doc, getDoc } from "firebase/firestore";
 import { serverDb, ensureServerSignedIn, verifyIdToken } from "../firebaseServerAuth.js";
+import { effectivePlan } from "../lib/subscriptionAccess.js";
 
 const TOKEN_TTL_MS = 60_000;
 const PLAN_TTL_MS = 60_000;
@@ -20,6 +21,11 @@ function remember(cache, key, value, ttl) {
 export function clearAuthCaches() {
   tokenCache.clear();
   planCache.clear();
+}
+
+// Drop one user's cached plan, after their subscription changes.
+export function forgetPlan(uid) {
+  planCache.delete(uid);
 }
 
 const AUTH_ERRORS = new Set(["Missing Authorization header", "Invalid or expired token"]);
@@ -75,7 +81,7 @@ export async function getPlanForUid(uid) {
   await ensureServerSignedIn();
   const snap = await getDoc(doc(serverDb, "subscriptions", uid));
   const data = snap.exists() ? snap.data() : null;
-  const plan = data?.status === "active" && data.plan_name ? String(data.plan_name).toLowerCase() : "free";
+  const plan = effectivePlan(data);
   remember(planCache, uid, { plan }, PLAN_TTL_MS);
   return plan;
 }

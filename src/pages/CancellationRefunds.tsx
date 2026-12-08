@@ -19,7 +19,7 @@ const CancellationRefunds = () => {
           <section className="space-y-2">
             <h2 className="text-base font-semibold text-foreground">2. How to Cancel</h2>
             <p className="text-sm text-muted-foreground leading-relaxed">
-              To cancel your subscription, navigate to Account → Subscription and click "Cancel Plan." You will receive a confirmation email. Your access to paid features will continue until the end of your billing cycle.
+              To cancel your subscription, go to Account → Subscription → Manage plan and click "Cancel plan." You will receive a confirmation email. Your access to paid features will continue until the end of your billing cycle.
             </p>
           </section>
 
