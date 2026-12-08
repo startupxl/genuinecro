@@ -44,8 +44,20 @@ describe("PrivacyPolicy", () => {
       </MemoryRouter>
     );
 
-    expect(document.body.textContent).toMatch(/AI analysis is provided by OpenAI/);
+    expect(document.body.textContent).toMatch(/provides our AI analysis/);
     expect(document.body.textContent).toMatch(/content of the page being analyzed, any screenshot you upload to App Audit/);
     expect(screen.getByRole("link", { name: /OpenAI's privacy policy/i })).toHaveAttribute("href", "https://openai.com/policies/privacy-policy/");
+  });
+
+  it("names every third-party service that receives user data", () => {
+    render(
+      <MemoryRouter>
+        <PrivacyPolicy />
+      </MemoryRouter>
+    );
+
+    for (const name of ["Google Firebase", "Firecrawl", "OpenAI", "PayPal", "Google Analytics", "Hostinger", "Kit", "Formspree"]) {
+      expect(screen.getByText(name, { selector: "strong" })).toBeInTheDocument();
+    }
   });
 });
