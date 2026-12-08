@@ -13,6 +13,7 @@ import ga4Router from "./routes/ga4.js";
 import appAuditRouter from "./routes/appAudit.js";
 import monitoringRouter from "./routes/monitoring.js";
 import accountRouter from "./routes/account.js";
+import contactRouter from "./routes/contact.js";
 import { UPLOADS_DIR } from "./lib/screenshotStorage.js";
 import { requireAuth, optionalAuth, requirePlan } from "./middleware/auth.js";
 import { auditQuota } from "./middleware/quota.js";
@@ -64,6 +65,12 @@ export function createApp({ distDir = path.join(__dirname, "..", "dist") } = {})
   app.use("/api/test-brief", requireAuth, requirePlan(["pro", "agency"], "The Experiment Workbench"), aiLimiter);
   app.use("/api/funnel-insights", requireAuth, requirePlan(["pro", "agency"], "Funnel diagnostics"), aiLimiter);
 
+  // Contact Us form: open to anyone, so capped per IP (it sends us an email).
+  app.use(
+    "/api/contact",
+    createRateLimiter({ windowMs: LIMITS.HOUR, max: 5, key: (req) => `ip:${req.ip}`, message: "Too many messages. Try again later." }),
+  );
+
   // Self-serve account deletion (Account page). Few calls are ever legitimate.
   app.use(
     "/api/account",
@@ -104,6 +111,7 @@ export function createApp({ distDir = path.join(__dirname, "..", "dist") } = {})
   app.use("/api/ga4", ga4Router);
   app.use("/api/app-audit", appAuditRouter);
   app.use("/api/account", accountRouter);
+  app.use("/api/contact", contactRouter);
 
   // Screenshots saved by App Audit — local disk, not Firebase Storage.
   // UPLOADS_DIR already ends in .../uploads/app-audits, so the mount prefix

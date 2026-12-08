@@ -31,6 +31,7 @@ vi.mock("./routes/ga4.js", stubRouter);
 vi.mock("./routes/appAudit.js", stubRouter);
 vi.mock("./routes/monitoring.js", stubRouter);
 vi.mock("./routes/account.js", stubRouter);
+vi.mock("./routes/contact.js", stubRouter);
 
 const PLANS = { "pro-token": "Pro", "agency-token": "agency" };
 const USERS = { "free-token": "free-user", "pro-token": "pro-user", "agency-token": "agency-user" };
@@ -240,5 +241,12 @@ describe("misc hardening", () => {
     for (let i = 0; i < 10; i++) expect((await del("free-token")).body.reached).toBe(true);
     expect((await del("free-token")).status).toBe(429);
     expect((await del("pro-token")).body.reached).toBe(true);
+  });
+
+  it("leaves the contact form open to visitors but caps it per IP", async () => {
+    const send = () => request(app).post("/api/contact").set("X-Forwarded-For", "10.7.7.7").send({ x: 1 });
+    for (let i = 0; i < 5; i++) expect((await send()).body.reached).toBe(true);
+    expect((await send()).status).toBe(429);
+    expect((await request(app).post("/api/contact").set("X-Forwarded-For", "10.7.7.8").send({})).body.reached).toBe(true);
   });
 });

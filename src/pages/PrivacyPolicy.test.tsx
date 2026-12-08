@@ -56,8 +56,19 @@ describe("PrivacyPolicy", () => {
       </MemoryRouter>
     );
 
-    for (const name of ["Google Firebase", "Firecrawl", "OpenAI", "PayPal", "Google Analytics", "Hostinger", "Kit", "Formspree"]) {
+    for (const name of ["Google Firebase", "Firecrawl", "OpenAI", "PayPal", "Google Analytics", "Hostinger", "Kit"]) {
       expect(screen.getByText(name, { selector: "strong" })).toBeInTheDocument();
     }
+  });
+
+  it("no longer lists Formspree: the contact form goes to our own inbox", () => {
+    render(
+      <MemoryRouter>
+        <PrivacyPolicy />
+      </MemoryRouter>
+    );
+
+    expect(document.body.textContent).not.toMatch(/Formspree/);
+    expect(document.body.textContent).toMatch(/contact form go straight to our support inbox/);
   });
 });

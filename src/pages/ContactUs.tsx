@@ -17,6 +17,8 @@ const ContactUs = () => {
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
   const [sending, setSending] = useState(false);
+  // Hidden from people; bots that fill every field fill this too (server/routes/contact.js).
+  const [website, setWebsite] = useState("");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -26,17 +28,21 @@ const ContactUs = () => {
     }
     setSending(true);
     try {
-      const res = await fetch("https://formspree.io/f/mgojpydr", {
+      const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ name, email, subject, message }),
+        body: JSON.stringify({ name, email, subject, message, website }),
       });
-      if (!res.ok) throw new Error("Formspree request failed");
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.success) {
+        toast.error(data?.error || "Couldn't send your message. Please try again in a few minutes.");
+        return;
+      }
       toast.success("Message sent! We'll get back to you within 24–48 hours.");
       setSubject("");
       setMessage("");
     } catch {
-      toast.error("Couldn't send your message. Please try again or email us directly.");
+      toast.error("Couldn't send your message. Please try again in a few minutes.");
     } finally {
       setSending(false);
     }
@@ -87,6 +93,18 @@ const ContactUs = () => {
                 <div className="space-y-1.5">
                   <Label htmlFor="message" className="text-xs">Message</Label>
                   <Textarea id="message" value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Describe your question or issue…" rows={4} />
+                </div>
+                <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+                  <label htmlFor="website">Website</label>
+                  <input
+                    id="website"
+                    name="website"
+                    type="text"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={website}
+                    onChange={(e) => setWebsite(e.target.value)}
+                  />
                 </div>
                 <Button type="submit" disabled={sending} className="w-full">
                   {sending ? "Sending…" : <><Send className="h-3.5 w-3.5 mr-1.5" /> Send message</>}

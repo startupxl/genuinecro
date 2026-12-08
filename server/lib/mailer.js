@@ -30,8 +30,8 @@ export function setMailTransport(fake) {
   transport = fake;
 }
 
-export async function sendMail({ to, subject, text, html }) {
+export async function sendMail({ to, subject, text, html, replyTo }) {
   if (!isMailConfigured()) return { sent: false, reason: "not_configured" };
-  await getTransport().sendMail({ from: process.env.MAIL_FROM, to, subject, text, html });
+  await getTransport().sendMail({ from: process.env.MAIL_FROM, to, subject, text, html, ...(replyTo ? { replyTo } : {}) });
   return { sent: true };
 }
