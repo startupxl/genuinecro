@@ -79,6 +79,10 @@ export function createApp({ distDir = path.join(__dirname, "..", "dist") } = {})
     createRateLimiter({ windowMs: LIMITS.HOUR, max: 10, key: (req) => `ip:${req.ip}`, message: "Too many checkout attempts. Try again later." }),
   );
   app.use(
+    ["/api/paypal/cancel-subscription", "/api/paypal/confirm-subscription"],
+    createRateLimiter({ windowMs: LIMITS.HOUR, max: 30, key: (req) => `ip:${req.ip}`, message: "Too many requests. Try again later." }),
+  );
+  app.use(
     "/api/paypal/webhook",
     createRateLimiter({ windowMs: LIMITS.HOUR, max: 600, key: (req) => `ip:${req.ip}` }),
   );

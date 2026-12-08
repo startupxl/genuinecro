@@ -145,11 +145,6 @@ export interface FrictionPoint {
   confidence?: ConfidenceLevel;
   /** Free-text notes/links a user attaches to back this finding when presenting to a client — separate from the AI's sourceCitation. */
   userEvidence?: string;
-  benchmark: {
-    industryAvg: number;
-    topPerformers: number;
-    label: string;
-  };
   abTest: ABTestRecommendation;
   /** Set only on domain-aggregated friction points (see SiteDetail) — the distinct pages this issue was found on. */
   affectedUrls?: string[];

@@ -50,12 +50,12 @@ describe("firebaseServerAuth", () => {
     const { verifyIdToken } = await import("./firebaseServerAuth.js");
     fetchMock.mockResolvedValue({
       ok: true,
-      json: async () => ({ users: [{ localId: "uid-1" }] }),
+      json: async () => ({ users: [{ localId: "uid-1", email: "owner@example.com" }] }),
     });
 
     const decoded = await verifyIdToken("Bearer abc123");
 
-    expect(decoded).toEqual({ uid: "uid-1" });
+    expect(decoded).toEqual({ uid: "uid-1", email: "owner@example.com" });
     expect(fetchMock).toHaveBeenCalledWith(
       "https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=test-web-api-key",
       expect.objectContaining({ method: "POST" })

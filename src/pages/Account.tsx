@@ -183,13 +183,13 @@ const Account = () => {
 
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-foreground">Need more analyses?</p>
+                <p className="text-sm font-medium text-foreground">Manage your plan</p>
                 <p className="text-xs text-muted-foreground">
-                  View plans and upgrade for unlimited access.
+                  Upgrade, see when you renew, or cancel your plan.
                 </p>
               </div>
               <Button variant="outline" size="sm" onClick={() => navigate("/subscription")}>
-                View plans
+                Manage plan
               </Button>
             </div>
           </CardContent>

@@ -17,7 +17,7 @@ import { toast } from "sonner";
 import { buildSiteChanges } from "@/lib/siteChanges";
 import { getDomain } from "@/lib/dashboardMetrics";
 
-const TOP_ISSUES = 5;
+const TOP_ISSUES = 6;
 
 const shortDate = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 

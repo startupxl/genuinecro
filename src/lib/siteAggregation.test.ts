@@ -73,7 +73,7 @@ describe("buildSiteFrictionSummary", () => {
     expect(result[0].fix).toBe("new fix");
   });
 
-  it("carries over selector, benchmark, and abTest from the representative occurrence", () => {
+  it("carries over selector and abTest from the representative occurrence", () => {
     const items = [
       item({
         id: "1",
@@ -83,7 +83,6 @@ describe("buildSiteFrictionSummary", () => {
         impactScore: 90,
         createdAt: "2026-06-05T00:00:00.000Z",
         selector: "header > h1",
-        benchmark: { industryAvg: 55, topPerformers: 80, label: "Headline clarity" },
         abTest: { testName: "Headline Test", hypothesis: "h", control: "c", variant: "v", metric: "m", duration: "2 weeks" },
       }),
     ];
@@ -91,7 +90,7 @@ describe("buildSiteFrictionSummary", () => {
     const result = buildSiteFrictionSummary(items, "a.com");
 
     expect(result[0].selector).toBe("header > h1");
-    expect(result[0].benchmark).toEqual({ industryAvg: 55, topPerformers: 80, label: "Headline clarity" });
+    expect("benchmark" in result[0]).toBe(false);
     expect(result[0].abTest?.testName).toBe("Headline Test");
   });
 

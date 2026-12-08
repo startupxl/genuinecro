@@ -42,7 +42,6 @@ function buildPoint(overrides: Partial<FrictionPoint> = {}): FrictionPoint {
     selector: ".hero",
     fix: "f",
     impactScore: 80,
-    benchmark: { industryAvg: 50, topPerformers: 80, label: "Score" },
     abTest: { testName: "Test", hypothesis: "H", control: "C", variant: "V", metric: "M", duration: "2 weeks" },
     ...overrides,
   };

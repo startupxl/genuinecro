@@ -82,7 +82,6 @@ function auditResult() {
         fix: "f",
         impactScore: 85,
         screenshotUrl: "/uploads/app-audits/fixed-uuid.png",
-        benchmark: { industryAvg: 50, topPerformers: 80, label: "Score" },
         abTest: { testName: "", hypothesis: "", control: "", variant: "", metric: "", duration: "" },
       },
     ],

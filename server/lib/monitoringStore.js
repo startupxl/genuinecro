@@ -147,7 +147,6 @@ export function createMonitoringStore(db = serverDb) {
               sourceCitation: fp.sourceCitation,
               effort: fp.effort,
               confidence: fp.confidence,
-              benchmark: fp.benchmark,
               abTest: fp.abTest,
             }),
           ),

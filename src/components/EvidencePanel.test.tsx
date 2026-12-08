@@ -33,7 +33,6 @@ function buildPoint(overrides: Partial<FrictionPoint> = {}): FrictionPoint {
     selector: ".hero",
     fix: "Do the fix.",
     impactScore: 80,
-    benchmark: { industryAvg: 50, topPerformers: 80, label: "Score" },
     abTest: { testName: "Test", hypothesis: "H", control: "C", variant: "V", metric: "M", duration: "2 weeks" },
     ...overrides,
   };
@@ -55,6 +54,20 @@ describe("EvidencePanel", () => {
   it("does not show the Evidence Base section when sourceCitation is absent", () => {
     render(<EvidencePanel point={buildPoint({ sourceCitation: undefined })} />);
     expect(screen.queryByText("Evidence base")).not.toBeInTheDocument();
+  });
+
+  it("never shows a per-issue industry benchmark, even when an older saved analysis still carries one", () => {
+    // Older analyses in Firestore still hold the AI-invented { industryAvg, topPerformers, label } field.
+    const stalePoint = {
+      ...buildPoint(),
+      benchmark: { industryAvg: 62, topPerformers: 91, label: "CTA Visibility Score" },
+    } as FrictionPoint;
+    render(<EvidencePanel point={stalePoint} />);
+    expect(screen.queryByText(/Industry benchmark/i)).not.toBeInTheDocument();
+    expect(screen.queryByText("CTA Visibility Score")).not.toBeInTheDocument();
+    expect(screen.queryByText("62%")).not.toBeInTheDocument();
+    expect(screen.queryByText("91%")).not.toBeInTheDocument();
+    expect(screen.queryByText(/of sites/)).not.toBeInTheDocument();
   });
 
   it("shows the empty-state prompt when no point is selected", () => {

@@ -84,6 +84,36 @@ describe("POST /api/analyze/analyze-url", () => {
     expect(generateHeuristicAnalysisMock).not.toHaveBeenCalled();
   });
 
+  it("drops a per-issue benchmark if the AI still returns one", async () => {
+    fetchMock.mockResolvedValue({
+      ok: true,
+      json: async () => ({ data: { markdown: "# Page content", screenshot: null } }),
+    });
+    callOpenAIMock.mockResolvedValue({
+      conversionScore: 72,
+      grade: "Strong",
+      topIssues: [],
+      insightSummary: {},
+      categoryScores: {},
+      frictionPoints: [
+        {
+          category: "cta-effectiveness",
+          severity: "high",
+          title: "Test issue",
+          impactScore: 80,
+          benchmark: { industryAvg: 60, topPerformers: 90, label: "CTA Visibility Score" },
+        },
+      ],
+    });
+
+    const res = await request(buildApp())
+      .post("/api/analyze/analyze-url")
+      .send({ url: "example.com", analysisType: "homepage", device: "desktop" });
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.frictionPoints[0]).not.toHaveProperty("benchmark");
+  });
+
   it("passes through a sourceCitation when the AI includes one", async () => {
     fetchMock.mockResolvedValue({
       ok: true,

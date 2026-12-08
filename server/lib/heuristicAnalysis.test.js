@@ -54,6 +54,14 @@ describe("generateHeuristicAnalysis", () => {
     }
   });
 
+  it("never attaches a per-issue benchmark derived from the issue's own score", () => {
+    const result = generateHeuristicAnalysis("Just some plain text with no headings at all.", "https://example.com", "homepage", "mobile", null);
+    expect(result.frictionPoints.length).toBeGreaterThan(0);
+    for (const point of result.frictionPoints) {
+      expect(point).not.toHaveProperty("benchmark");
+    }
+  });
+
   it("assigns a valid effort and confidence rating to every friction point", () => {
     const result = generateHeuristicAnalysis("Just some plain text with no headings at all.", "https://example.com", "homepage", "desktop", null);
     expect(result.frictionPoints.length).toBeGreaterThan(0);
