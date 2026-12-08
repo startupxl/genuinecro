@@ -1,10 +1,21 @@
-import { useEffect } from "react";
-import { Check, X, Gift, Crown, Building2, Globe2, Loader2, CalendarDays } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Check, X, Gift, Crown, Building2, Globe2, Loader2, CalendarDays, AlertTriangle } from "lucide-react";
 import { format } from "date-fns";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { useAuth } from "@/hooks/useAuth";
 import { useUsageTracking } from "@/hooks/useUsageTracking";
 import { useSubscription } from "@/hooks/useSubscription";
@@ -120,6 +131,17 @@ const plans: PlanDef[] = [
   },
 ];
 
+// Where a PayPal customer updates the card behind a subscription.
+const PAYPAL_MANAGE_URL = "https://www.paypal.com/myaccount/autopay/";
+
+const formatDay = (iso: string | null | undefined) => {
+  if (!iso) return null;
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? null : format(d, "MMM d, yyyy");
+};
+
+const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
 const planIcons: Record<string, React.ReactNode> = {
   Free: <Gift className="h-4 w-4 text-primary" />,
   Pro: <Crown className="h-4 w-4 text-amber-500" />,
@@ -130,24 +152,51 @@ const planIcons: Record<string, React.ReactNode> = {
 const Subscription = () => {
   const { user } = useAuth();
   const { usage } = useUsageTracking();
-  const { currentPlan, loading, subscribe, refresh } = useSubscription();
+  const { subscription, currentPlan, access, loading, subscribe, confirmCheckout, cancelSubscription } = useSubscription();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  const [confirming, setConfirming] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
+  const handledReturnRef = useRef(false);
 
   const usagePercent = usage.limit > 0 ? Math.round((usage.used / usage.limit) * 100) : 0;
 
   useEffect(() => {
+    if (handledReturnRef.current || !user) return;
     const success = searchParams.get("success");
     const canceled = searchParams.get("canceled");
     if (success === "true") {
-      toast.success("Subscription activated! Welcome aboard 🎉");
-      refresh();
+      handledReturnRef.current = true;
       window.history.replaceState({}, "", "/subscription");
+      setConfirming(true);
+      confirmCheckout()
+        .then((result) => {
+          if (result === "active") toast.success("Subscription activated! Welcome aboard 🎉");
+          else toast.info("PayPal is still finishing your subscription. Your plan will switch on within a few minutes.");
+        })
+        .finally(() => setConfirming(false));
     } else if (canceled === "true") {
-      toast.info("Subscription was canceled. No charges were made.");
+      handledReturnRef.current = true;
+      toast.info("Checkout was cancelled. No charges were made.");
       window.history.replaceState({}, "", "/subscription");
     }
-  }, [searchParams, refresh]);
+  }, [searchParams, user, confirmCheckout]);
+
+  const handleCancelPlan = async () => {
+    setCancelling(true);
+    try {
+      const result = await cancelSubscription();
+      const until = formatDay(result.access_until);
+      toast.success(until ? `Plan cancelled. You keep your features until ${until}.` : "Plan cancelled.");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Couldn't cancel your plan. Try again.");
+    } finally {
+      setCancelling(false);
+    }
+  };
+
+  const paidPlanName = subscription?.plan_name ? capitalize(subscription.plan_name) : currentPlan;
+  const canCancel = access.state === "active" || access.state === "payment_failed";
 
   const handleSubscribe = (planKey: string, planName: string) => {
     const paypalPlanId = PAYPAL_PLAN_IDS[planKey];
@@ -197,6 +246,58 @@ const Subscription = () => {
                 </span>
               )}
             </div>
+            {confirming && (
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Confirming your subscription with PayPal…
+              </div>
+            )}
+            {access.state === "cancelling" && (
+              <p className="text-sm text-foreground">
+                Cancels on {formatDay(access.accessUntil)}. You keep {paidPlanName} features until then, then move to Free.
+              </p>
+            )}
+            {access.state === "payment_failed" && (
+              <div className="flex items-start gap-2 rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm">
+                <AlertTriangle className="h-4 w-4 text-destructive mt-0.5 shrink-0" />
+                <p className="text-foreground">
+                  Payment failed.{" "}
+                  <a href={PAYPAL_MANAGE_URL} target="_blank" rel="noopener noreferrer" className="text-primary underline">
+                    Update your payment method in PayPal
+                  </a>
+                  {access.accessUntil
+                    ? ` by ${formatDay(access.accessUntil)} to keep ${paidPlanName}. PayPal will retry the charge.`
+                    : ` to get ${paidPlanName} back. Until then you're on the Free plan.`}
+                </p>
+              </div>
+            )}
+            {access.state === "active" && formatDay(subscription?.current_period_end) && (
+              <p className="text-xs text-muted-foreground">Renews on {formatDay(subscription?.current_period_end)}.</p>
+            )}
+            {canCancel && (
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button variant="outline" size="sm" disabled={cancelling}>
+                    {cancelling ? <Loader2 className="h-4 w-4 animate-spin" /> : "Cancel plan"}
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Cancel your {paidPlanName} plan?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      {access.state === "active" && formatDay(subscription?.current_period_end)
+                        ? `PayPal won't charge you again. You keep ${paidPlanName} features until ${formatDay(subscription?.current_period_end)}, then your account moves to Free.`
+                        : `PayPal won't charge you again, and your account moves to the Free plan at the end of the period you've paid for.`}{" "}
+                      Your audits and reports stay in your account.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Keep my plan</AlertDialogCancel>
+                    <AlertDialogAction onClick={handleCancelPlan}>Cancel plan</AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            )}
             {usage.periodStart && (
               <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                 <CalendarDays className="h-3.5 w-3.5" />

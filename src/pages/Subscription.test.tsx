@@ -1,112 +1,106 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, waitFor, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-
-const subscribeMock = vi.fn();
-const refreshMock = vi.fn();
-let mockCurrentPlan = "Free";
+import type { ReactNode } from "react";
 
 vi.mock("@/hooks/useAuth", () => ({
-  useAuth: () => ({ user: { uid: "uid-1", email: "user@example.com" } }),
+  useAuth: () => ({ user: { uid: "uid-1", email: "owner@example.com" } }),
 }));
 
 vi.mock("@/hooks/useUsageTracking", () => ({
-  useUsageTracking: () => ({
-    usage: { used: 1, limit: 3, canAnalyze: true, requiresAuth: false, requiresPaid: false, periodStart: null, periodEnd: null },
-  }),
+  useUsageTracking: () => ({ usage: { used: 3, limit: 250, canAnalyze: true, periodStart: null, periodEnd: null } }),
 }));
 
+vi.mock("@/components/AppShell", () => ({
+  default: ({ children }: { children: ReactNode }) => <div>{children}</div>,
+}));
+
+const toastMock = vi.hoisted(() => ({ success: vi.fn(), info: vi.fn(), error: vi.fn() }));
+vi.mock("sonner", () => ({ toast: toastMock }));
+
+const cancelSubscriptionMock = vi.fn();
+const confirmCheckoutMock = vi.fn();
+let subscriptionState: Record<string, unknown> = {};
 vi.mock("@/hooks/useSubscription", () => ({
   useSubscription: () => ({
-    currentPlan: mockCurrentPlan,
     loading: false,
-    subscribe: subscribeMock,
-    refresh: refreshMock,
+    subscribe: vi.fn(),
+    refresh: vi.fn(),
+    confirmCheckout: confirmCheckoutMock,
+    cancelSubscription: cancelSubscriptionMock,
+    ...subscriptionState,
   }),
 }));
-
-const navigateMock = vi.fn();
-vi.mock("react-router-dom", async () => {
-  const actual = await vi.importActual("react-router-dom");
-  return {
-    ...actual,
-    useNavigate: () => navigateMock,
-  };
-});
 
 import Subscription from "./Subscription";
 
-function renderPage() {
+function renderPage(path = "/subscription") {
   return render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[path]}>
       <Subscription />
     </MemoryRouter>
   );
 }
 
-describe("Subscription", () => {
+const activePro = {
+  currentPlan: "Pro",
+  subscription: { plan_name: "pro", status: "active", current_period_end: "2099-01-15T10:00:00Z" },
+  access: { state: "active", accessUntil: null },
+};
+
+describe("Subscription page", () => {
   beforeEach(() => {
-    mockCurrentPlan = "Free";
-    subscribeMock.mockReset();
-    refreshMock.mockReset();
-    navigateMock.mockReset();
+    cancelSubscriptionMock.mockReset();
+    confirmCheckoutMock.mockReset();
+    Object.values(toastMock).forEach((fn) => fn.mockReset());
+    subscriptionState = activePro;
   });
 
-  it("shows exactly four plans: Free, Pro, Agency, Enterprise", () => {
+  it("shows when an active plan renews and lets the customer cancel after confirming", async () => {
+    cancelSubscriptionMock.mockResolvedValue({ status: "cancelled", plan: "pro", access_until: "2099-01-15T10:00:00Z", email_sent: true });
     renderPage();
-    expect(screen.getByText("Free")).toBeInTheDocument();
-    expect(screen.getByText("Pro")).toBeInTheDocument();
-    expect(screen.getByText("Agency")).toBeInTheDocument();
-    expect(screen.getByText("Enterprise")).toBeInTheDocument();
-    expect(screen.queryByText("Starter")).not.toBeInTheDocument();
-    expect(screen.queryByText("Growth")).not.toBeInTheDocument();
+
+    expect(screen.getByText(/Renews on Jan 15, 2099/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Cancel plan" }));
+    expect(await screen.findByText(/Cancel your Pro plan\?/)).toBeInTheDocument();
+    expect(cancelSubscriptionMock).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getAllByRole("button", { name: "Cancel plan" }).at(-1)!);
+    await waitFor(() => expect(cancelSubscriptionMock).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(toastMock.success).toHaveBeenCalledWith(expect.stringContaining("Jan 15, 2099")));
   });
 
-  it("never markets API access or team collaboration anywhere on the page (still unbuilt)", () => {
+  it("shows the cancellation date and no cancel button once cancelled", () => {
+    subscriptionState = {
+      currentPlan: "Pro",
+      subscription: { plan_name: "pro", status: "cancelled", current_period_end: "2099-01-15T10:00:00Z" },
+      access: { state: "cancelling", accessUntil: "2099-01-15T10:00:00.000Z" },
+    };
     renderPage();
-    expect(screen.queryByText(/API access/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/team collaboration/i)).not.toBeInTheDocument();
+    expect(screen.getByText(/Cancels on Jan 15, 2099/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Cancel plan" })).not.toBeInTheDocument();
   });
 
-  it("markets funnel diagnostics on Pro now that the feature is real", () => {
+  it("tells the customer to update payment in PayPal after a failed payment", () => {
+    subscriptionState = {
+      currentPlan: "Agency",
+      subscription: { plan_name: "agency", status: "payment_failed" },
+      access: { state: "payment_failed", accessUntil: "2099-01-15T10:00:00.000Z" },
+    };
     renderPage();
-    expect(screen.getByText(/funnel diagnostics/i)).toBeInTheDocument();
+    expect(screen.getByText(/Payment failed/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Update your payment method in PayPal/ })).toHaveAttribute(
+      "href",
+      "https://www.paypal.com/myaccount/autopay/"
+    );
+    expect(screen.getByText(/to keep Agency/)).toBeInTheDocument();
   });
 
-  it("shows Free at $0/mo with a 3 audit allowance and no subscribe button", () => {
-    renderPage();
-    expect(screen.getByText("$0")).toBeInTheDocument();
-    expect(screen.getByText(/3 page audits total/i)).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /Get Free/i })).not.toBeInTheDocument();
-  });
-
-  it("shows Agency's per-site add-on pricing beyond the included 10 sites", () => {
-    renderPage();
-    expect(screen.getByText(/10 client sites included/i)).toBeInTheDocument();
-    expect(screen.getByText(/\$29\/mo per additional site/i)).toBeInTheDocument();
-  });
-
-  it("shows Enterprise as Custom pricing with volume tiers and a Contact Sales CTA instead of instant checkout", () => {
-    renderPage();
-    expect(screen.getByText("Custom")).toBeInTheDocument();
-    expect(screen.getByText(/10 \/ 100 \/ 1,000\+ accounts/i)).toBeInTheDocument();
-
-    const contactButton = screen.getByRole("button", { name: /Contact Sales/i });
-    fireEvent.click(contactButton);
-    expect(navigateMock).toHaveBeenCalledWith("/contact");
-    expect(subscribeMock).not.toHaveBeenCalled();
-  });
-
-  it("subscribes to Pro via PayPal with the live plan ID when Get Pro is clicked", () => {
-    renderPage();
-    fireEvent.click(screen.getByRole("button", { name: /Get Pro/i }));
-    expect(subscribeMock).toHaveBeenCalledWith("P-90R88089GU5681249NLFFYZQ", "pro");
-  });
-
-  it("shows Current Plan and disables the button for the user's active paid plan", () => {
-    mockCurrentPlan = "Pro";
-    renderPage();
-    const button = screen.getByRole("button", { name: /Current Plan/i });
-    expect(button).toBeDisabled();
+  it("confirms the subscription with the server on return from PayPal", async () => {
+    subscriptionState = { currentPlan: "Free", subscription: null, access: { state: "none", accessUntil: null } };
+    confirmCheckoutMock.mockResolvedValue("active");
+    renderPage("/subscription?success=true&subscription_id=I-123");
+    await waitFor(() => expect(confirmCheckoutMock).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(toastMock.success).toHaveBeenCalled());
   });
 });

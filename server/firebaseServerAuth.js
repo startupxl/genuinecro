@@ -52,5 +52,5 @@ export async function verifyIdToken(authHeader) {
     throw new Error("Invalid or expired token");
   }
 
-  return { uid: user.localId };
+  return { uid: user.localId, email: user.email || null };
 }
