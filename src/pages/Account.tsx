@@ -15,13 +15,14 @@ import { updateEmail } from "firebase/auth";
 import { getUserProfile, updateUserProfile } from "@/lib/firebase/users";
 import AppShell from "@/components/AppShell";
 import PageContainer from "@/components/PageContainer";
+import DeleteAccountCard from "@/components/DeleteAccountCard";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
 const Account = () => {
   const { user, refreshProfile } = useAuth();
   const { usage } = useUsageTracking();
-  const { currentPlan } = useSubscription();
+  const { currentPlan, subscription } = useSubscription();
   const navigate = useNavigate();
 
   const [displayName, setDisplayName] = useState("");
@@ -193,6 +194,14 @@ const Account = () => {
             </div>
           </CardContent>
         </Card>
+
+        <DeleteAccountCard
+          user={user}
+          hasPaidPlan={
+            Boolean(subscription?.paypal_subscription_id) &&
+            !["cancelled", "expired"].includes(String(subscription?.status).toLowerCase())
+          }
+        />
       </PageContainer>
     </AppShell>
   );

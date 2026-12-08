@@ -85,15 +85,15 @@ const faqData: FaqCategory[] = [
     items: [
       {
         question: "Is my data secure?",
-        answer: "Yes. All data is transmitted over HTTPS. Your analysis results and account information are stored securely with row-level security ensuring only you can access your data.",
+        answer: "Yes. Everything is sent over HTTPS, and your audits and account details are stored in Google Firebase with access rules that let only your account read them. The one exception is a report you choose to share: anyone with its share link can view that report until you revoke the link on the Reports page.",
       },
       {
         question: "Do you store the pages I analyze?",
-        answer: "We store the URL and analysis metadata (page type, device, timestamp) for your analysis history. The actual page content is processed in real-time and not permanently stored.",
+        answer: "We don't keep a copy of the page. We save what the audit found (the URL, page type, device, date, scores and findings) so you can see your history and track fixes. Screenshots you upload to App Audit are saved too, so your findings can show them. All of it is deleted if you delete your account.",
       },
       {
         question: "Can I delete my account?",
-        answer: "Account deletion is coming soon. In the meantime, contact support if you need your data removed.",
+        answer: "Yes. Go to Account settings and use Delete account at the bottom of the page. It permanently deletes your profile, audits, action items, monitoring settings and alerts, shared report links, funnels, App Audit screenshots and Google Analytics connection, and cancels your PayPal subscription first so you aren't charged again. You may be asked to sign in again before the deletion goes through. It can't be undone.",
       },
     ],
   },

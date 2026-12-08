@@ -6,10 +6,14 @@ service cloud.firestore {
     function isServerUser() {
       return request.auth != null && request.auth.token.email == "experiments@genuinecro.com";
     }
+    // Account deletion (DELETE /api/account, server/lib/accountDeletion.js)
+    // runs as the server user and removes every doc the customer owns. That is
+    // the only reason the server may delete from the user-data collections
+    // below; owners still can't delete their audit history piecemeal.
     match /users/{uid} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
       // Scheduled monitoring reads the owner's email to send alerts.
-      allow read: if isServerUser();
+      allow read, delete: if isServerUser();
     }
     match /analyses/{analysisId} {
       allow read: if request.auth != null && request.auth.uid == resource.data.userId;
@@ -17,9 +21,10 @@ service cloud.firestore {
       // the client writes them — anonymous usage is tracked in localStorage — and
       // leaving them open let anyone fill the collection.)
       allow create: if request.auth != null && request.auth.uid == request.resource.data.userId;
-      allow update, delete: if false;
+      allow update: if false;
       // Scheduled monitoring reads a site's latest audit and records the re-scan.
       allow read, create: if isServerUser();
+      allow delete: if isServerUser(); // account deletion only
     }
     // Server-side audit quota counter (one doc per user: { windowStart, count }).
     // Written only by the server service-user from server/middleware/quota.js so a
@@ -50,17 +55,17 @@ service cloud.firestore {
       allow create: if request.auth != null && request.auth.uid == request.resource.data.userId;
       allow update: if request.auth != null && request.auth.uid == resource.data.userId
                     && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["status"]);
-      allow delete: if false;
+      allow read, delete: if isServerUser(); // account deletion only
     }
     match /actionItems/{itemId} {
       allow read: if request.auth != null && request.auth.uid == resource.data.userId;
       allow create: if request.auth != null && request.auth.uid == request.resource.data.userId;
       allow update: if request.auth != null && request.auth.uid == resource.data.userId
                     && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["status", "resolvedAt", "userEvidence"]);
-      allow delete: if false;
       // Scheduled monitoring reads open items (to spot new critical issues) and
       // adds the re-scan's new findings.
       allow read, create: if isServerUser();
+      allow delete: if isServerUser(); // account deletion only
     }
     // Per-site business inputs (monthly traffic, AOV, baseline conversion rate)
     // used to turn a friction point's estimated % lift into a revenue estimate.
@@ -75,9 +80,9 @@ service cloud.firestore {
       allow create: if request.auth != null && request.auth.uid == request.resource.data.userId;
       allow update: if request.auth != null && request.auth.uid == resource.data.userId
                     && request.resource.data.userId == resource.data.userId;
-      allow delete: if false;
       // Scheduled monitoring lists the sites with monitoringEnabled == true.
       allow read: if isServerUser();
+      allow delete: if isServerUser(); // account deletion only
     }
     // Log of monitoring checks ("Check now" or scheduled) that found a score
     // drop or a new critical issue — immutable, owner-readable. Scheduled
@@ -86,7 +91,8 @@ service cloud.firestore {
       allow read: if request.auth != null && request.auth.uid == resource.data.userId;
       allow create: if (request.auth != null && request.auth.uid == request.resource.data.userId)
                     || isServerUser();
-      allow update, delete: if false;
+      allow update: if false;
+      allow read, delete: if isServerUser(); // account deletion only
     }
     // Scheduled monitoring's per-site timing and last result, keyed like
     // siteSettings ({uid}_{domain}). Only the server writes it (so an owner
@@ -111,6 +117,7 @@ service cloud.firestore {
       allow create: if request.auth != null && request.auth.uid == request.resource.data.userId;
       allow update: if false;
       allow delete: if request.auth != null && request.auth.uid == resource.data.userId;
+      allow list, delete: if isServerUser(); // account deletion
     }
     // A user-defined multi-step conversion funnel (name + ordered step URLs).
     match /funnels/{funnelId} {
@@ -118,13 +125,15 @@ service cloud.firestore {
       allow create: if request.auth != null && request.auth.uid == request.resource.data.userId;
       allow update: if false;
       allow delete: if request.auth != null && request.auth.uid == resource.data.userId;
+      allow read, delete: if isServerUser(); // account deletion
     }
     // One completed run of a funnel: per-step scores plus the AI's
     // sequence-level insights — immutable, owner-only.
     match /funnelRuns/{runId} {
       allow read: if request.auth != null && request.auth.uid == resource.data.userId;
       allow create: if request.auth != null && request.auth.uid == request.resource.data.userId;
-      allow update, delete: if false;
+      allow update: if false;
+      allow read, delete: if isServerUser(); // account deletion only
     }
     // Holds a user's GA4 OAuth refresh/access tokens and their domain-to-property
     // mappings (one account can serve several sites, e.g. an agency's clients) —

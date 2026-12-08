@@ -11,6 +11,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:rules": "firebase emulators:exec --only firestore --project demo-genuinecro \"vitest run server/firestoreRules.emulator.test.js\"",
     "postinstall": "vite build",
     "start": "node server.js"
   },

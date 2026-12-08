@@ -28,6 +28,13 @@ export function forgetPlan(uid) {
   planCache.delete(uid);
 }
 
+// Drops a deleted account's cached tokens and plan, so they stop working now
+// rather than when the cache entries expire.
+export function forgetUser(uid) {
+  for (const [key, value] of tokenCache) if (value.uid === uid) tokenCache.delete(key);
+  planCache.delete(uid);
+}
+
 const AUTH_ERRORS = new Set(["Missing Authorization header", "Invalid or expired token"]);
 
 // Resolves { uid } for a valid Firebase ID token. Throws the same two errors

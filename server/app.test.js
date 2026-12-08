@@ -30,6 +30,7 @@ vi.mock("./routes/funnelInsights.js", stubRouter);
 vi.mock("./routes/ga4.js", stubRouter);
 vi.mock("./routes/appAudit.js", stubRouter);
 vi.mock("./routes/monitoring.js", stubRouter);
+vi.mock("./routes/account.js", stubRouter);
 
 const PLANS = { "pro-token": "Pro", "agency-token": "agency" };
 const USERS = { "free-token": "free-user", "pro-token": "pro-user", "agency-token": "agency-user" };
@@ -230,5 +231,14 @@ describe("misc hardening", () => {
     const res = await request(app).post("/api/monitoring/run").set("X-Forwarded-For", "10.9.9.9");
     expect(res.status).toBe(200);
     expect(res.body.reached).toBe(true);
+  });
+
+  it("account deletion needs a signed-in user and is capped per account", async () => {
+    const del = (token) => as(token, "10.8.8.8")(request(app).delete("/api/account")).send({ confirm: "DELETE" });
+    expect((await del()).status).toBe(401);
+    expect((await del("garbage")).status).toBe(401);
+    for (let i = 0; i < 10; i++) expect((await del("free-token")).body.reached).toBe(true);
+    expect((await del("free-token")).status).toBe(429);
+    expect((await del("pro-token")).body.reached).toBe(true);
   });
 });

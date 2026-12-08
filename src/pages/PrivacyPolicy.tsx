@@ -6,7 +6,7 @@ const PrivacyPolicy = () => {
     <AppShell>
       <div className="max-w-3xl mx-auto w-full px-4 py-8 space-y-6">
         <h1 className="text-[1.75rem] leading-tight font-medium text-foreground font-display">Privacy policy</h1>
-        <p className="text-xs text-muted-foreground">Last updated: March 22, 2026</p>
+        <p className="text-xs text-muted-foreground">Last updated: December 8, 2026</p>
 
         <div className="prose prose-sm text-foreground space-y-4">
           <section className="space-y-2">
@@ -26,7 +26,7 @@ const PrivacyPolicy = () => {
           <section className="space-y-2">
             <h2 className="text-base font-semibold text-foreground">3. Data Storage & Security</h2>
             <p className="text-sm text-muted-foreground leading-relaxed">
-              All data is transmitted over HTTPS and stored with row-level security. We do not permanently store the content of analyzed pages — only the URL and analysis metadata (page type, device, timestamp) are retained for your analysis history.
+              All data is sent over HTTPS. Your account data is stored in Google Firebase (Cloud Firestore), with access rules that let each account read only its own records. We do not keep a copy of the pages you analyze. We do keep what an audit produces, for your history and action items: the URL, page type, device, date, scores, and findings (issue descriptions, suggested fixes and A/B test ideas). We also store screenshots you upload to App Audit, on our own server, so your findings can show them; business figures you enter, such as monthly traffic and average order value; your funnels and monitoring settings; and, if you connect Google Analytics, the access tokens needed to read your reports. If you create a share link for a report, anyone with the link can view that report until you revoke it. All of this is deleted when you delete your account.
             </p>
           </section>
 
@@ -40,14 +40,41 @@ const PrivacyPolicy = () => {
           <section className="space-y-2">
             <h2 className="text-base font-semibold text-foreground">5. Third-Party Services</h2>
             <p className="text-sm text-muted-foreground leading-relaxed">
-              We use third-party services for authentication, data storage, and AI-powered analysis. These services have their own privacy policies and we encourage you to review them.
+              We use the following services to run GenuineCRO. Each one receives only what it needs for its part of the service, and each has its own privacy policy.
             </p>
+            <ul className="list-disc pl-5 space-y-1 text-sm text-muted-foreground leading-relaxed">
+              <li>
+                <strong className="font-medium text-foreground">Google Firebase</strong>: signs you in and stores your account and audit data.
+              </li>
+              <li>
+                <strong className="font-medium text-foreground">Firecrawl</strong>: fetches the pages you ask us to analyze.
+              </li>
+              <li>
+                <strong className="font-medium text-foreground">OpenAI</strong>: provides our AI analysis. When you run an audit or use one of our AI tools, we send OpenAI the content of the page being analyzed, any screenshot you upload to App Audit, and any text you enter into the tool (such as ad copy or test ideas), and OpenAI returns the findings. See{" "}
+                <a href="https://openai.com/policies/privacy-policy/" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">OpenAI's privacy policy</a>.
+              </li>
+              <li>
+                <strong className="font-medium text-foreground">PayPal</strong>: processes subscription payments. You pay on PayPal; we never see your card or bank details.
+              </li>
+              <li>
+                <strong className="font-medium text-foreground">Google Analytics</strong>: only if you connect it. We read your analytics reports to add traffic and engagement data to your audits.
+              </li>
+              <li>
+                <strong className="font-medium text-foreground">Hostinger</strong>: hosts our servers, where App Audit screenshots are stored, and sends our emails, such as monitoring alerts.
+              </li>
+              <li>
+                <strong className="font-medium text-foreground">Kit</strong>: only if you turn on email updates in Settings. Your email address is added to our mailing list. Deleting your account doesn&apos;t remove you from this list; use the unsubscribe link in any email.
+              </li>
+              <li>
+                <strong className="font-medium text-foreground">Formspree</strong>: delivers messages you send through our contact form, including your name and email address.
+              </li>
+            </ul>
           </section>
 
           <section className="space-y-2">
             <h2 className="text-base font-semibold text-foreground">6. Your Rights</h2>
             <p className="text-sm text-muted-foreground leading-relaxed">
-              You have the right to access, correct, or delete your personal data. You may also request a copy of your data or ask us to restrict processing. <Link to="/contact" className="text-primary hover:underline">Contact us</Link> for any data-related requests.
+              You have the right to access, correct, or delete your personal data. You can delete your account and all the data stored with it at any time from Account settings: this permanently removes your profile, audits, screenshots, monitoring data, shared report links and Google Analytics connection, and cancels any active subscription. You may also request a copy of your data or ask us to restrict processing. <Link to="/contact" className="text-primary hover:underline">Contact us</Link> for any data-related requests.
             </p>
           </section>
 
