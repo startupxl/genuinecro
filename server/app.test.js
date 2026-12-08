@@ -1,5 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import request from "supertest";
+import http from "node:http";
+import { once } from "node:events";
 
 // Small limits so the caps are testable. Read by config/limits.js at import time.
 vi.hoisted(() => {
@@ -160,8 +162,34 @@ describe("request size", () => {
   });
 
   it("returns 401 BEFORE reading a large app-audit upload", async () => {
-    const res = await as(null, "8.8.4.4")(request(app).post("/api/app-audit/analyze")).send({ blob: "x".repeat(2_000_000) });
-    expect(res.status).toBe(401);
+    // Announce a 2MB body but send none of it: the 401 can only arrive if the server answers before
+    // reading the body. (Streaming the whole body raced the server closing the socket: ECONNRESET.)
+    const server = app.listen(0, "127.0.0.1");
+    await once(server, "listening");
+    try {
+      const status = await new Promise((resolve, reject) => {
+        const req = http.request(
+          {
+            host: "127.0.0.1",
+            port: server.address().port,
+            method: "POST",
+            path: "/api/app-audit/analyze",
+            headers: { "Content-Type": "application/json", "Content-Length": 2_000_000, "X-Forwarded-For": "8.8.4.4" },
+          },
+          (res) => {
+            res.resume();
+            resolve(res.statusCode);
+            req.destroy();
+          },
+        );
+        req.on("error", reject); // a no-op once resolved, e.g. the reset from req.destroy()
+        req.flushHeaders();
+      });
+      expect(status).toBe(401);
+    } finally {
+      server.closeAllConnections();
+      server.close();
+    }
   });
 
   it("lets a signed-in Pro user upload a large screenshot body", async () => {
