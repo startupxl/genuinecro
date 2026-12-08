@@ -56,7 +56,7 @@ describe("PrivacyPolicy", () => {
       </MemoryRouter>
     );
 
-    for (const name of ["Google Firebase", "Firecrawl", "OpenAI", "PayPal", "Google Analytics", "Hostinger", "Kit"]) {
+    for (const name of ["Google Firebase", "Firecrawl", "OpenAI", "PayPal", "Google Analytics", "Hostinger", "Cloudflare Turnstile", "Kit"]) {
       expect(screen.getByText(name, { selector: "strong" })).toBeInTheDocument();
     }
   });

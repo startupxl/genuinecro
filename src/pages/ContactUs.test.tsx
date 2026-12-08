@@ -26,6 +26,23 @@ vi.mock("@/hooks/useSubscription", () => ({
 const fetchMock = vi.fn();
 global.fetch = fetchMock as unknown as typeof fetch;
 
+// Stand-in widget: a button that "solves" the check, plus a reset spy.
+const turnstileResetMock = vi.fn();
+vi.mock("@/components/TurnstileWidget", async () => {
+  const React = await import("react");
+  return {
+    default: React.forwardRef(({ onToken }: { onToken: (t: string | null) => void }, ref) => {
+      React.useImperativeHandle(ref, () => ({
+        reset: () => {
+          turnstileResetMock();
+          onToken(null);
+        },
+      }));
+      return <button type="button" onClick={() => onToken("turnstile-token")}>Solve check</button>;
+    }),
+  };
+});
+
 import ContactUs from "./ContactUs";
 
 function fillForm() {
@@ -43,6 +60,9 @@ describe("ContactUs", () => {
     toastErrorMock.mockReset();
     mockUser = null;
     mockProfile = null;
+    turnstileResetMock.mockReset();
+    vi.unstubAllEnvs();
+    vi.stubEnv("VITE_TURNSTILE_SITE_KEY", "");
   });
 
   it("pre-fills the name field from the Firestore profile, not any stale Firebase Auth displayName", () => {
@@ -136,5 +156,55 @@ describe("ContactUs", () => {
 
     expect(screen.queryByText(/experiments@genuinecro\.com/i)).not.toBeInTheDocument();
     expect(document.body.innerHTML).not.toContain("experiments@genuinecro.com");
+  });
+
+  it("shows no security check when no Turnstile site key is configured", () => {
+    render(
+      <MemoryRouter>
+        <ContactUs />
+      </MemoryRouter>
+    );
+    expect(screen.queryByText("Solve check")).not.toBeInTheDocument();
+    expect(screen.getByText("Send message").closest("button")).toBeEnabled();
+  });
+
+  it("with Turnstile on, waits for the check, sends its token, then gets a fresh one", async () => {
+    vi.stubEnv("VITE_TURNSTILE_SITE_KEY", "site-key");
+    fetchMock.mockResolvedValue({ ok: true, json: async () => ({ success: true }) });
+    render(
+      <MemoryRouter>
+        <ContactUs />
+      </MemoryRouter>
+    );
+
+    fillForm();
+    const send = screen.getByText("Send message").closest("button")!;
+    expect(send).toBeDisabled();
+
+    fireEvent.click(screen.getByText("Solve check"));
+    expect(send).toBeEnabled();
+    fireEvent.click(send);
+
+    await waitFor(() => expect(toastSuccessMock).toHaveBeenCalled());
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body).turnstileToken).toBe("turnstile-token");
+    expect(turnstileResetMock).toHaveBeenCalled();
+    expect(screen.getByText("Send message").closest("button")).toBeDisabled();
+  });
+
+  it("gets a fresh check after a failed send too", async () => {
+    vi.stubEnv("VITE_TURNSTILE_SITE_KEY", "site-key");
+    fetchMock.mockResolvedValue({ ok: false, json: async () => ({ success: false, error: "Please complete the security check and try again." }) });
+    render(
+      <MemoryRouter>
+        <ContactUs />
+      </MemoryRouter>
+    );
+
+    fillForm();
+    fireEvent.click(screen.getByText("Solve check"));
+    fireEvent.click(screen.getByText("Send message"));
+
+    await waitFor(() => expect(toastErrorMock).toHaveBeenCalledWith("Please complete the security check and try again."));
+    expect(turnstileResetMock).toHaveBeenCalled();
   });
 });

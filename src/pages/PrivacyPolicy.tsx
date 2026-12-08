@@ -63,6 +63,9 @@ const PrivacyPolicy = () => {
                 <strong className="font-medium text-foreground">Hostinger</strong>: hosts our servers, where App Audit screenshots are stored, and runs our email, such as monitoring alerts. Messages you send through our contact form go straight to our support inbox here, with your name and email address, so we can reply. They aren&apos;t deleted automatically with your account; ask us and we&apos;ll delete them.
               </li>
               <li>
+                <strong className="font-medium text-foreground">Cloudflare Turnstile</strong>: on the contact form only, checks that a message comes from a person rather than a bot. It runs in your browser and receives technical details such as your IP address and browser information.
+              </li>
+              <li>
                 <strong className="font-medium text-foreground">Kit</strong>: only if you turn on email updates in Settings. Your email address is added to our mailing list. Deleting your account doesn&apos;t remove you from this list; use the unsubscribe link in any email.
               </li>
             </ul>

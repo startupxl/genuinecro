@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Send, Mail, MessageSquare } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -9,6 +9,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import AppShell from "@/components/AppShell";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
+import TurnstileWidget, { type TurnstileHandle } from "@/components/TurnstileWidget";
+
+// Public Turnstile site key, built in at `vite build`. Empty = no widget (local dev).
+const turnstileSiteKey = (): string => import.meta.env.VITE_TURNSTILE_SITE_KEY || "";
 
 const ContactUs = () => {
   const { user, profile } = useAuth();
@@ -19,6 +23,11 @@ const ContactUs = () => {
   const [sending, setSending] = useState(false);
   // Hidden from people; bots that fill every field fill this too (server/routes/contact.js).
   const [website, setWebsite] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [turnstileFailed, setTurnstileFailed] = useState(false);
+  const turnstileRef = useRef<TurnstileHandle>(null);
+  const siteKey = turnstileSiteKey();
+  const waitingForCheck = Boolean(siteKey) && !turnstileToken;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -31,7 +40,7 @@ const ContactUs = () => {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ name, email, subject, message, website }),
+        body: JSON.stringify({ name, email, subject, message, website, turnstileToken: turnstileToken ?? undefined }),
       });
       const data = await res.json().catch(() => null);
       if (!res.ok || !data?.success) {
@@ -44,6 +53,8 @@ const ContactUs = () => {
     } catch {
       toast.error("Couldn't send your message. Please try again in a few minutes.");
     } finally {
+      // A Turnstile token works once; get a fresh one for the next attempt.
+      turnstileRef.current?.reset();
       setSending(false);
     }
   };
@@ -106,7 +117,26 @@ const ContactUs = () => {
                     onChange={(e) => setWebsite(e.target.value)}
                   />
                 </div>
-                <Button type="submit" disabled={sending} className="w-full">
+                {siteKey && (
+                  <div className="space-y-1.5">
+                    <TurnstileWidget
+                      ref={turnstileRef}
+                      siteKey={siteKey}
+                      action="contact"
+                      onToken={(token) => {
+                        setTurnstileToken(token);
+                        if (token) setTurnstileFailed(false);
+                      }}
+                      onLoadError={() => setTurnstileFailed(true)}
+                    />
+                    {turnstileFailed && (
+                      <p role="alert" className="text-xs text-destructive">
+                        The security check couldn&apos;t load. Turn off content blockers for this page, or reload and try again.
+                      </p>
+                    )}
+                  </div>
+                )}
+                <Button type="submit" disabled={sending || waitingForCheck} className="w-full">
                   {sending ? "Sending…" : <><Send className="h-3.5 w-3.5 mr-1.5" /> Send message</>}
                 </Button>
               </form>

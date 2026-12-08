@@ -1,10 +1,12 @@
 import express from "express";
 import { sendMail } from "../lib/mailer.js";
+import { verifyTurnstile, TurnstileUnavailableError } from "../lib/turnstile.js";
 
 // The Contact Us form. Messages are emailed straight to our own inbox over
 // SMTP (server/lib/mailer.js), so no third-party form service keeps a copy.
-// Spam protection: a per-IP cap (server/app.js) and a hidden "website" field
-// that people never see but form-filling bots do.
+// Spam protection: a per-IP cap (server/app.js), a hidden "website" field
+// that people never see but form-filling bots do, and Cloudflare Turnstile
+// (when TURNSTILE_SECRET_KEY is set).
 
 export const TOPICS = {
   general: "General inquiry",
@@ -33,7 +35,7 @@ export function validateContact(body) {
   return { name, email, topic, message };
 }
 
-export function createContactRouter({ send = sendMail, env = process.env } = {}) {
+export function createContactRouter({ send = sendMail, verifyHuman = verifyTurnstile, env = process.env } = {}) {
   const router = express.Router();
 
   router.post("/", async (req, res) => {
@@ -42,6 +44,17 @@ export function createContactRouter({ send = sendMail, env = process.env } = {})
 
     const input = validateContact(req.body);
     if (input.error) return res.status(400).json({ success: false, error: input.error });
+
+    try {
+      const check = await verifyHuman(req.body?.turnstileToken, req.ip, { secret: env.TURNSTILE_SECRET_KEY });
+      if (!check.ok) {
+        return res.status(400).json({ success: false, code: "turnstile_failed", error: "Please complete the security check and try again." });
+      }
+    } catch (err) {
+      if (!(err instanceof TurnstileUnavailableError)) throw err;
+      console.error("Contact form:", err.message);
+      return res.status(503).json({ success: false, error: "We couldn't run the security check. Please try again in a few minutes." });
+    }
 
     const to = env.CONTACT_EMAIL;
     if (!to) {
