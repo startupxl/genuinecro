@@ -252,7 +252,7 @@ describe("Dashboard", () => {
       { url: "https://example.com", analysisType: "homepage", device: "desktop", conversionScore: 70, createdAt: "2026-06-01T00:00:00.000Z", categoryScores: { navigation: 70 } },
     ]);
     getLiveBenchmarksMock.mockResolvedValue({
-      navigation: { accountAvg: 20, topQuartile: 90, sampleCount: 12 },
+      navigation: { accountAvg: 20, topQuartile: 90, sampleCount: 120 },
     });
 
     render(

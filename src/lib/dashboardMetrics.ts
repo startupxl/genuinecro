@@ -178,7 +178,10 @@ export interface CategoryScoreEntry {
   worstSite?: { url: string; score: number };
 }
 
-export const MIN_LIVE_BENCHMARK_SAMPLES = 5;
+// Live cross-account figures replace the static table only once a category has
+// enough samples to mean something. Below this, a handful of (often internal)
+// audits would swing every customer's "vs benchmark" delta.
+export const MIN_LIVE_BENCHMARK_SAMPLES = 100;
 
 export interface LiveBenchmarkStats {
   accountAvg: number;

@@ -128,7 +128,7 @@ describe("buildAnalysisResultFromScan", () => {
 
   it("prefers live benchmarks over static ones when there are enough samples", () => {
     const result = buildAnalysisResultFromScan(baseScan, [], {
-      navigation: { accountAvg: 66, topQuartile: 90, sampleCount: 10 },
+      navigation: { accountAvg: 66, topQuartile: 90, sampleCount: 120 },
     });
     expect(result.benchmark.categoryScores.navigation?.industryAvg).toBe(66);
   });
