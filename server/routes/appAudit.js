@@ -40,7 +40,6 @@ router.post("/analyze", async (req, res) => {
       insightCluster: "",
       sourceCitation: null,
       screenshotUrl,
-      benchmark: { industryAvg: 50, topPerformers: 80, label: "Score" },
       abTest: { testName: "", hypothesis: "", control: "", variant: "", metric: "", duration: "", durationRationale: "" },
     }));
 

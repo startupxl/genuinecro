@@ -1,12 +1,6 @@
 import { collection, addDoc, query, where, orderBy, getDocs, doc, updateDoc, serverTimestamp } from "firebase/firestore";
 import { db } from "@/integrations/firebase/client";
 
-export interface EvidenceBenchmark {
-  industryAvg: number;
-  topPerformers: number;
-  label: string;
-}
-
 export interface EvidenceABTest {
   testName: string;
   hypothesis: string;
@@ -33,7 +27,6 @@ export interface FrictionPointInput {
   confidence?: "low" | "medium" | "high";
   /** Free-text notes/links a user attaches to back a finding when presenting to a client — separate from the AI's sourceCitation. */
   userEvidence?: string;
-  benchmark?: EvidenceBenchmark;
   abTest?: EvidenceABTest;
 }
 
@@ -77,7 +70,6 @@ export async function createActionItems(
         effort: fp.effort,
         confidence: fp.confidence,
         userEvidence: fp.userEvidence,
-        benchmark: fp.benchmark,
         abTest: fp.abTest,
       };
       for (const [key, value] of Object.entries(evidence)) {
@@ -121,7 +113,6 @@ function mapActionItemDoc(docSnap: { id: string; data: () => Record<string, unkn
     effort?: "low" | "medium" | "high";
     confidence?: "low" | "medium" | "high";
     userEvidence?: string;
-    benchmark?: EvidenceBenchmark;
     abTest?: EvidenceABTest;
   };
   return {
@@ -146,7 +137,6 @@ function mapActionItemDoc(docSnap: { id: string; data: () => Record<string, unkn
     effort: data.effort,
     confidence: data.confidence,
     userEvidence: data.userEvidence,
-    benchmark: data.benchmark,
     abTest: data.abTest,
   };
 }

@@ -2,6 +2,12 @@ import { describe, it, expect } from "vitest";
 import { buildAnalysisPrompt, SCORING_CATEGORIES } from "./analysisPrompt.js";
 
 describe("buildAnalysisPrompt", () => {
+  it("does not ask the model to invent per-issue industry benchmark figures", () => {
+    const prompt = buildAnalysisPrompt("homepage", "content", "https://example.com", "desktop");
+    expect(prompt).not.toContain("topPerformers");
+    expect(prompt).not.toMatch(/- benchmark:/);
+  });
+
   it("includes the URL, page type label, and device in the prompt", () => {
     const prompt = buildAnalysisPrompt("checkout", "# Some page content", "https://example.com", "desktop");
     expect(prompt).toContain("URL: https://example.com");

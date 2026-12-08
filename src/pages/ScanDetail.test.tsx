@@ -121,7 +121,7 @@ describe("ScanDetail", () => {
     expect(capturedResult?.frictionPoints.map((p) => p.title)).toEqual(["In this scan"]);
   });
 
-  it("reconstructs full evidence (selector/benchmark/abTest) for a matched action item", async () => {
+  it("reconstructs full evidence (selector/abTest) for a matched action item", async () => {
     getAnalysisByIdMock.mockResolvedValue({
       id: "scan-1",
       url: "https://a.com/",
@@ -146,7 +146,6 @@ describe("ScanDetail", () => {
         status: "open",
         createdAt: "2026-06-01T01:00:00.000Z",
         selector: "header > h1",
-        benchmark: { industryAvg: 55, topPerformers: 80, label: "Headline clarity" },
         abTest: {
           testName: "Headline Test",
           hypothesis: "h",
@@ -165,7 +164,7 @@ describe("ScanDetail", () => {
     });
     const point = capturedResult?.frictionPoints[0];
     expect(point?.selector).toBe("header > h1");
-    expect(point?.benchmark).toEqual({ industryAvg: 55, topPerformers: 80, label: "Headline clarity" });
+    expect(point && "benchmark" in point).toBe(false);
     expect(point?.abTest.testName).toBe("Headline Test");
   });
 });

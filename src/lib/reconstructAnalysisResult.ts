@@ -1,11 +1,10 @@
 import type { AnalysisRecord } from "./firebase/analyses";
-import type { ActionItem, EvidenceBenchmark, EvidenceABTest } from "./firebase/actionItems";
+import type { ActionItem, EvidenceABTest } from "./firebase/actionItems";
 import type { LiveBenchmarkStats } from "./firebase/benchmarks";
 import { CATEGORY_BENCHMARKS, MIN_LIVE_BENCHMARK_SAMPLES } from "./dashboardMetrics";
 import { buildSiteFrictionSummary } from "./siteAggregation";
 import type { AnalysisResult, AnalysisType, CategoryScore, FrictionCategory, FrictionPoint } from "./mockData";
 
-const DEFAULT_BENCHMARK: EvidenceBenchmark = { industryAvg: 50, topPerformers: 80, label: "" };
 const DEFAULT_ABTEST: EvidenceABTest = { testName: "", hypothesis: "", control: "", variant: "", metric: "", duration: "" };
 const DEFAULT_INDUSTRY_AVG = 55;
 const DEFAULT_TOP_QUARTILE = 80;
@@ -31,7 +30,6 @@ function toFrictionPoint(item: ActionItem): FrictionPoint {
     effort: item.effort,
     confidence: item.confidence,
     userEvidence: item.userEvidence,
-    benchmark: item.benchmark ?? DEFAULT_BENCHMARK,
     abTest: item.abTest ?? DEFAULT_ABTEST,
   };
 }
@@ -131,7 +129,6 @@ export function buildAnalysisResultFromSite(
     insightCluster: point.insightCluster,
     screenshotUrl: point.screenshotUrl,
     sourceCitation: point.sourceCitation,
-    benchmark: point.benchmark ?? DEFAULT_BENCHMARK,
     abTest: point.abTest ?? DEFAULT_ABTEST,
     affectedUrls: point.affectedUrls,
   }));

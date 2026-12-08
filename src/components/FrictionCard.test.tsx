@@ -15,7 +15,6 @@ function buildPoint(overrides: Partial<FrictionPoint> = {}): FrictionPoint {
     impactScore: 80,
     roiEstimate: "Could increase conversion by 10%",
     insightCluster: "Clarity Gap",
-    benchmark: { industryAvg: 50, topPerformers: 80, label: "Score" },
     abTest: { testName: "Test", hypothesis: "H", control: "C", variant: "V", metric: "M", duration: "2 weeks" },
     ...overrides,
   };

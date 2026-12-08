@@ -65,7 +65,7 @@ const mockConversionResult = {
   conversionScore: 60,
   benchmark: { overallScore: 60, industryAvg: 55, topQuartile: 78, categoryScores: {} },
   frictionPoints: [
-    { id: "fp-1", category: "navigation", severity: "high", title: "Nav issue", description: "d", selector: "nav", fix: "f", impactScore: 80, benchmark: { industryAvg: 50, topPerformers: 80, label: "x" }, abTest: { testName: "", hypothesis: "", control: "", variant: "", metric: "", duration: "" } },
+    { id: "fp-1", category: "navigation", severity: "high", title: "Nav issue", description: "d", selector: "nav", fix: "f", impactScore: 80, abTest: { testName: "", hypothesis: "", control: "", variant: "", metric: "", duration: "" } },
   ],
 };
 
