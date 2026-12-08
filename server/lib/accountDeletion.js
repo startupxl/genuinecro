@@ -83,20 +83,12 @@ export async function deleteAccountData(
   if (!uid || typeof uid !== "string") throw new Error("deleteAccountData needs a uid");
   await signIn();
 
-  // 1. Stop billing before anything is gone, so a failure here leaves the account intact.
-  let subscriptionCancelled = false;
   const subSnap = await getDoc(doc(db, "subscriptions", uid));
   const sub = subSnap.exists() ? subSnap.data() : null;
-  if (sub?.paypal_subscription_id && !ENDED_STATUSES.has(String(sub.status || "").toLowerCase())) {
-    if (!cancelSubscription) throw new SubscriptionCancelError("No way to cancel the PayPal subscription");
-    try {
-      ({ cancelled: subscriptionCancelled } = await cancelSubscription(sub.paypal_subscription_id));
-    } catch (err) {
-      throw new SubscriptionCancelError("Could not cancel the PayPal subscription", { cause: err });
-    }
-  }
 
-  // 2. Find every doc, and the screenshot files they point at.
+  // 1. Find every doc, and the screenshot files they point at. Reading first
+  // means a server that can't see the data (e.g. rules not deployed) fails here,
+  // before PayPal is touched.
   const refs = [];
   const deleted = {};
   const screenshots = new Set();
@@ -116,6 +108,27 @@ export async function deleteAccountData(
     const snap = name === "subscriptions" ? subSnap : await getDoc(ref);
     deleted[name] = snap.exists() ? 1 : 0;
     if (snap.exists()) refs.push(ref);
+  }
+
+  // 2. Stop billing before anything is gone, so a failure here leaves the account intact.
+  // That's the live subscription unless it already ended, plus any plan-change
+  // checkout still pending (its PayPal status is unknown here; the canceller checks).
+  const toCancel = [];
+  if (sub?.paypal_subscription_id && !ENDED_STATUSES.has(String(sub.status || "").toLowerCase())) {
+    toCancel.push(sub.paypal_subscription_id);
+  }
+  if (sub?.pending_subscription_id && sub.pending_subscription_id !== sub.paypal_subscription_id) {
+    toCancel.push(sub.pending_subscription_id);
+  }
+  let subscriptionCancelled = false;
+  for (const subscriptionId of toCancel) {
+    if (!cancelSubscription) throw new SubscriptionCancelError("No way to cancel the PayPal subscription");
+    try {
+      const { cancelled } = await cancelSubscription(subscriptionId);
+      subscriptionCancelled = subscriptionCancelled || cancelled;
+    } catch (err) {
+      throw new SubscriptionCancelError("Could not cancel the PayPal subscription", { cause: err });
+    }
   }
 
   // 3. Files before docs: if a doc delete fails, the retry can still find the paths.

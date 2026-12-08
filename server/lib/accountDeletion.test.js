@@ -7,6 +7,7 @@ import path from "path";
 const docs = new Map(); // "collection/id" -> data
 let commits = [];
 let failCommitAt = null;
+let failReadOf = null; // collection name whose query is refused, like a missing rules grant
 vi.mock("../firebaseServerAuth.js", () => ({ serverDb: {}, ensureServerSignedIn: async () => {} }));
 vi.mock("firebase/firestore", () => ({
   collection: (_db, name) => ({ name }),
@@ -15,6 +16,7 @@ vi.mock("firebase/firestore", () => ({
   where: (field, op, value) => ({ field, op, value }),
   getDoc: async (ref) => ({ exists: () => docs.has(ref.path), data: () => docs.get(ref.path) }),
   getDocs: async (q) => {
+    if (q.col.name === failReadOf) throw Object.assign(new Error("Missing or insufficient permissions."), { code: "permission-denied" });
     const rows = [...docs.entries()]
       .filter(([p]) => p.startsWith(`${q.col.name}/`))
       .filter(([, data]) => q.constraints.every((c) => data[c.field] === c.value))
@@ -66,6 +68,7 @@ describe("deleteAccountData", () => {
     docs.clear();
     commits = [];
     failCommitAt = null;
+    failReadOf = null;
     uploadsDir = fs.mkdtempSync(path.join(os.tmpdir(), "acct-del-"));
     for (const f of [SHOT_A, SHOT_B, OTHER_SHOT]) fs.writeFileSync(path.join(uploadsDir, f), "img");
     seed();
@@ -122,6 +125,43 @@ describe("deleteAccountData", () => {
     docs.set(`subscriptions/${UID}`, { status: "suspended", paypal_subscription_id: "I-ABC" });
     await expect(deleteAccountData(UID, { db: {}, uploadsDir, signIn: async () => {} })).rejects.toBeInstanceOf(SubscriptionCancelError);
     expect(docs.has(`users/${UID}`)).toBe(true);
+  });
+
+  it("doesn't cancel PayPal when it can't read the account's data first", async () => {
+    // e.g. firestore.rules not yet redeployed: the server can't list scanJobs.
+    docs.set(`subscriptions/${UID}`, { status: "active", paypal_subscription_id: "I-ABC" });
+    failReadOf = "scanJobs";
+    const cancelSubscription = vi.fn(async () => ({ cancelled: true, status: "ACTIVE" }));
+
+    await expect(deleteAccountData(UID, { db: {}, uploadsDir, signIn: async () => {}, cancelSubscription })).rejects.toThrow(
+      "insufficient permissions",
+    );
+    expect(cancelSubscription).not.toHaveBeenCalled();
+    expect(docs.has(`subscriptions/${UID}`)).toBe(true);
+  });
+
+  it("also cancels a plan-change checkout that is still pending", async () => {
+    docs.set(`subscriptions/${UID}`, {
+      status: "active",
+      paypal_subscription_id: "I-OLD",
+      pending_subscription_id: "I-NEW",
+      pending_plan_name: "agency",
+    });
+    const cancelSubscription = vi.fn(async () => ({ cancelled: true, status: "ACTIVE" }));
+
+    await deleteAccountData(UID, { db: {}, uploadsDir, signIn: async () => {}, cancelSubscription });
+
+    expect(cancelSubscription.mock.calls.map(([id]) => id)).toEqual(["I-OLD", "I-NEW"]);
+    expect(docs.has(`subscriptions/${UID}`)).toBe(false);
+  });
+
+  it("cancels a pending checkout even when the current plan already ended", async () => {
+    docs.set(`subscriptions/${UID}`, { status: "cancelled", paypal_subscription_id: "I-OLD", pending_subscription_id: "I-NEW" });
+    const cancelSubscription = vi.fn(async () => ({ cancelled: false, status: "APPROVAL_PENDING" }));
+
+    await deleteAccountData(UID, { db: {}, uploadsDir, signIn: async () => {}, cancelSubscription });
+
+    expect(cancelSubscription.mock.calls.map(([id]) => id)).toEqual(["I-NEW"]);
   });
 
   it("doesn't call PayPal for a subscription that already ended", async () => {
