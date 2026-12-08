@@ -46,14 +46,17 @@ describe("server scoring matches the browser", () => {
 });
 
 describe("server alert detection matches src/lib/monitoringCheck.ts", () => {
-  const fp = (title, severity = "high") => ({ category: "cta-effectiveness", severity, title, description: "", fix: "", impactScore: 50 });
+  const fp = (title, severity = "high", category = "cta-effectiveness") => ({ category, severity, title, description: "", fix: "", impactScore: 50 });
+  const known = (title, category = "cta-effectiveness") => ({ category, title });
   const cases = [
-    { previousScore: 70, newScore: 70, previousCriticalTitles: ["A"], newFrictionPoints: [fp("A")] },
-    { previousScore: 70, newScore: 85, previousCriticalTitles: [], newFrictionPoints: [] },
-    { previousScore: 70, newScore: 66, previousCriticalTitles: [], newFrictionPoints: [] },
-    { previousScore: 70, newScore: 65, previousCriticalTitles: [], newFrictionPoints: [] },
-    { previousScore: 70, newScore: 72, previousCriticalTitles: ["A"], newFrictionPoints: [fp("A"), fp("B"), fp("C", "med")] },
-    { previousScore: 80, newScore: 50, previousCriticalTitles: [], newFrictionPoints: [fp("X"), fp("Y", "low")] },
+    { previousScore: 70, newScore: 70, previousCriticalIssues: [known("A")], newFrictionPoints: [fp("A")] },
+    { previousScore: 70, newScore: 85, previousCriticalIssues: [], newFrictionPoints: [] },
+    { previousScore: 70, newScore: 66, previousCriticalIssues: [], newFrictionPoints: [] },
+    { previousScore: 70, newScore: 65, previousCriticalIssues: [], newFrictionPoints: [] },
+    { previousScore: 70, newScore: 72, previousCriticalIssues: [known("A")], newFrictionPoints: [fp("A"), fp("B"), fp("C", "med")] },
+    { previousScore: 80, newScore: 50, previousCriticalIssues: [], newFrictionPoints: [fp("X"), fp("Y", "low")] },
+    { previousScore: 60, newScore: 64, previousCriticalIssues: [known("Old", "trust-credibility")], newFrictionPoints: [fp("Reworded", "high", "trust-credibility"), fp("New", "high", "form-friction")] },
+    { previousScore: 70, newScore: 70, previousCriticalIssues: [{ title: " Same " }], newFrictionPoints: [fp("same")] },
   ];
   it.each(cases.map((c, i) => [i, c]))("case %i", (_i, input) => {
     expect(server.detectMonitoringAlert(input)).toEqual(clientCheck.detectMonitoringAlert(input));

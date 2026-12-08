@@ -24,8 +24,8 @@ const config = {
 
 const site = { id: "u1_shop.example", userId: "u1", domain: "shop.example", siteType: "ecommerce" };
 
-function fp(title, severity = "high") {
-  return { category: "trust-credibility", severity, title, description: "d", fix: "f", impactScore: 70 };
+function fp(title, severity = "high", category = "trust-credibility") {
+  return { category, severity, title, description: "d", fix: "f", impactScore: 70 };
 }
 
 function makeStore(overrides = {}) {
@@ -42,7 +42,7 @@ function makeStore(overrides = {}) {
       conversionGoal: { type: "purchase", isMacro: true },
       createdAt: new Date(NOW - 8 * DAY).toISOString(),
     })),
-    getActiveActionItems: vi.fn(async () => [{ title: "Old critical", severity: "high" }, { title: "Old minor", severity: "low" }]),
+    getActiveActionItems: vi.fn(async () => [{ title: "Old critical", severity: "high", category: "trust-credibility" }, { title: "Old minor", severity: "low", category: "navigation" }]),
     recordAnalysis: vi.fn(async () => {}),
     createActionItems: vi.fn(async () => {}),
     createAlert: vi.fn(async () => {}),
@@ -219,11 +219,20 @@ describe("checkSite", () => {
 
   it("alerts on a new critical issue even when the score holds", async () => {
     const deps = makeDeps({
-      runAudit: vi.fn(async () => ({ conversionScore: 72, technicalScore: 80, categoryScores: {}, frictionPoints: [fp("Old critical"), fp("Checkout button hidden")] })),
+      runAudit: vi.fn(async () => ({ conversionScore: 72, technicalScore: 80, categoryScores: {}, frictionPoints: [fp("Old critical"), fp("Checkout button hidden", "high", "cta-effectiveness")] })),
     });
     await checkSite(site, deps, config, NOW);
     expect(deps.store.createAlert).toHaveBeenCalledWith(expect.objectContaining({ scoreDelta: 2, newCriticalIssueTitles: ["Checkout button hidden"] }));
     expect(deps.sendMail).toHaveBeenCalledWith(expect.objectContaining({ subject: "shop.example: new critical issue found" }));
+  });
+
+  it("doesn't alert when a known critical issue comes back reworded", async () => {
+    const deps = makeDeps({
+      runAudit: vi.fn(async () => ({ conversionScore: 74, technicalScore: 80, categoryScores: {}, frictionPoints: [fp("No trust signals above fold")] })),
+    });
+    expect(await checkSite(site, deps, config, NOW)).toMatchObject({ lastStatus: "no_change" });
+    expect(deps.store.createAlert).not.toHaveBeenCalled();
+    expect(deps.sendMail).not.toHaveBeenCalled();
   });
 
   it("still writes the alert when email isn't set up, or the send fails", async () => {

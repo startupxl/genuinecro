@@ -114,7 +114,7 @@ export function createMonitoringStore(db = serverDb) {
       return snap.docs
         .map((d) => d.data())
         .filter((item) => domainOf(item.url) === domain)
-        .map((item) => ({ title: item.title, severity: item.severity }));
+        .map((item) => ({ title: item.title, severity: item.severity, category: item.category }));
     },
 
     async recordAnalysis(entry) {
