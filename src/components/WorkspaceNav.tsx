@@ -2,7 +2,7 @@ import { lazy, Suspense, useState } from "react";
 import { useNavigate, NavLink } from "react-router-dom";
 import {
   LayoutDashboard, ListChecks, ScanSearch, Radar, Filter, ArrowLeftRight, Scale, FlaskConical, Smartphone, FileText, Plus,
-  LogIn, LogOut, UserCog, CreditCard, HelpCircle, Settings, ChevronUp, X, PanelLeftClose, PanelLeftOpen,
+  LogIn, LogOut, UserCog, CreditCard, HelpCircle, Settings, ChevronUp, X, PanelLeftClose, PanelLeftOpen, Info,
   type LucideIcon,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
@@ -17,6 +17,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import BrandLogo from "@/components/BrandLogo";
+import { SITE_LINKS } from "@/lib/siteLinks";
 
 interface NavSection {
   label: string;
@@ -210,6 +211,50 @@ const WorkspaceNav = ({ onLogoClick, onSignIn, isOpen = false, onNavigate, isCol
           {toolSections.map((s) => renderSection(s))}
         </ul>
       </div>
+
+      {/* Help, contact and policies: on every screen, not just the home page footer. */}
+      <div className={`flex-shrink-0 border-t border-border px-4 py-2.5 ${railOnly}`}>
+        <ul aria-label="Help and policies" className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] leading-tight">
+          {SITE_LINKS.map((link) => (
+            <li key={link.path}>
+              <NavLink
+                to={link.path}
+                end
+                onClick={() => onNavigate?.()}
+                title={link.short === link.label ? undefined : link.label}
+                className={({ isActive }) =>
+                  isActive ? "text-foreground font-medium" : "text-muted-foreground hover:text-foreground transition-colors"
+                }
+              >
+                {link.short}
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+      </div>
+      {isCollapsed && (
+        <div className="hidden md:flex flex-shrink-0 justify-center border-t border-border py-2">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                aria-label="Help and policies"
+                title="Help and policies"
+                className="flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:bg-secondary/60 hover:text-foreground transition-colors"
+              >
+                <Info className={ICON} strokeWidth={STROKE} aria-hidden />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" side="right" className="w-56">
+              {SITE_LINKS.map((link) => (
+                <DropdownMenuItem key={link.path} onClick={() => navigate(link.path)} className="cursor-pointer">
+                  {link.label}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      )}
 
       <div className="flex-shrink-0">
         {user ? (
