@@ -71,6 +71,28 @@ describe("generateHeuristicAnalysis", () => {
     }
   });
 
+  it("states no unsourced statistics in issue descriptions or fixes", () => {
+    const formHeavy = "input form submit email password name phone address ".repeat(3);
+    const pages = [
+      generateHeuristicAnalysis(`Plain text. ${formHeavy}`, "https://example.com", "product-page", "mobile", null),
+      generateHeuristicAnalysis(`Plain text. ${formHeavy}`, "https://example.com", "landing-paid-media", "desktop", null),
+    ];
+    const points = pages.flatMap((r) => r.frictionPoints);
+    const titles = points.map((p) => p.title);
+    // Make sure the rules that used to quote statistics actually ran.
+    expect(titles).toEqual(expect.arrayContaining([
+      "No customer reviews or ratings",
+      "No social proof indicators",
+      "Form appears overly complex",
+      "Mobile performance critical",
+    ]));
+    for (const point of points) {
+      for (const text of [point.description, point.fix]) {
+        expect(text).not.toMatch(/%|#1\b|\d[\d,]*\+\s*customers/);
+      }
+    }
+  });
+
   it("assigns a valid effort and confidence rating to every friction point", () => {
     const result = generateHeuristicAnalysis("Just some plain text with no headings at all.", "https://example.com", "homepage", "desktop", null);
     expect(result.frictionPoints.length).toBeGreaterThan(0);
