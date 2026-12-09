@@ -1,58 +1,57 @@
 import { describe, it, expect } from "vitest";
-import { parseRoiPercentRange, computeRevenueImpact } from "./revenueImpact";
+import { displayableExpectedEffect, computeRevenueWhatIf, hasRevenueInputs } from "./revenueImpact";
 
-describe("parseRoiPercentRange", () => {
-  it("parses a percentage range like 'Could increase conversion by 15-30%'", () => {
-    expect(parseRoiPercentRange("Could increase conversion by 15-30%")).toEqual({ low: 15, high: 30 });
+describe("displayableExpectedEffect", () => {
+  it("returns a plain-language effect unchanged", () => {
+    expect(displayableExpectedEffect("More visitors should see the primary CTA without scrolling")).toBe(
+      "More visitors should see the primary CTA without scrolling"
+    );
   });
 
-  it("parses a single percentage like 'May reduce bounce by 15%' as the same low/high", () => {
-    expect(parseRoiPercentRange("May reduce bounce by 15%")).toEqual({ low: 15, high: 15 });
+  it.each([
+    "Could increase conversion by 15-30%",
+    "May reduce bounce by 15%",
+    "Could lift signups by 12 percent",
+    "Up to 2x more clicks",
+    "Worth $4,000 a month",
+  ])("hides a stored uplift figure: %s", (text) => {
+    expect(displayableExpectedEffect(text)).toBeNull();
   });
 
-  it("returns null when there is no percentage in the string", () => {
-    expect(parseRoiPercentRange("Improves user trust")).toBeNull();
+  it("allows ordinary numbers that aren't uplift claims", () => {
+    expect(displayableExpectedEffect("Checkout should fit in 3 steps")).toBe("Checkout should fit in 3 steps");
   });
 
-  it("returns null when roiEstimate is undefined", () => {
-    expect(parseRoiPercentRange(undefined)).toBeNull();
+  it("returns null for empty or missing text", () => {
+    expect(displayableExpectedEffect(undefined)).toBeNull();
+    expect(displayableExpectedEffect("   ")).toBeNull();
   });
 });
 
-describe("computeRevenueImpact", () => {
+describe("computeRevenueWhatIf", () => {
   const settings = { monthlyTraffic: 100000, averageOrderValue: 80, baselineConversionRate: 2.5 };
 
-  it("computes a low/high monthly revenue range from traffic, AOV, baseline conversion, and the roi range", () => {
-    // baseline conversions = 100000 * 0.025 = 2500/month
-    // low: 2500 * 0.15 * $80 = $30,000; high: 2500 * 0.30 * $80 = $60,000
-    const result = computeRevenueImpact(settings, "Could increase conversion by 15-30%");
-    expect(result).toEqual({ low: 30000, high: 60000 });
+  it("computes monthly revenue for the user's assumed lift", () => {
+    // baseline conversions = 100000 * 0.025 = 2500/month; 2500 * 0.05 * $80 = $10,000
+    expect(computeRevenueWhatIf(settings, 5)).toBe(10000);
   });
 
-  it("returns null when the roiEstimate has no parseable percentage", () => {
-    expect(computeRevenueImpact(settings, "Improves user trust")).toBeNull();
+  it.each([0, -5, Number.NaN])("returns null for a lift of %s", (lift) => {
+    expect(computeRevenueWhatIf(settings, lift)).toBeNull();
   });
 
-  it("returns null when roiEstimate is absent", () => {
-    expect(computeRevenueImpact(settings, undefined)).toBeNull();
+  it("returns null when any revenue input is missing", () => {
+    expect(computeRevenueWhatIf({ averageOrderValue: 80, baselineConversionRate: 2.5 }, 5)).toBeNull();
+    expect(computeRevenueWhatIf({ monthlyTraffic: 100000, baselineConversionRate: 2.5 }, 5)).toBeNull();
+    expect(computeRevenueWhatIf({ monthlyTraffic: 100000, averageOrderValue: 80 }, 5)).toBeNull();
+    expect(computeRevenueWhatIf(null, 5)).toBeNull();
   });
+});
 
-  it("returns null when monthlyTraffic is missing from settings", () => {
-    const result = computeRevenueImpact({ averageOrderValue: 80, baselineConversionRate: 2.5 }, "Could increase conversion by 15-30%");
-    expect(result).toBeNull();
-  });
-
-  it("returns null when averageOrderValue is missing from settings", () => {
-    const result = computeRevenueImpact({ monthlyTraffic: 100000, baselineConversionRate: 2.5 }, "Could increase conversion by 15-30%");
-    expect(result).toBeNull();
-  });
-
-  it("returns null when baselineConversionRate is missing from settings", () => {
-    const result = computeRevenueImpact({ monthlyTraffic: 100000, averageOrderValue: 80 }, "Could increase conversion by 15-30%");
-    expect(result).toBeNull();
-  });
-
-  it("returns null when settings is null", () => {
-    expect(computeRevenueImpact(null, "Could increase conversion by 15-30%")).toBeNull();
+describe("hasRevenueInputs", () => {
+  it("is true only when traffic, order value and conversion rate are all set", () => {
+    expect(hasRevenueInputs({ monthlyTraffic: 1, averageOrderValue: 1, baselineConversionRate: 1 })).toBe(true);
+    expect(hasRevenueInputs({ monthlyTraffic: 1, averageOrderValue: 1 })).toBe(false);
+    expect(hasRevenueInputs(null)).toBe(false);
   });
 });

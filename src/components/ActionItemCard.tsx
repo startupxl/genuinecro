@@ -1,10 +1,9 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { Zap, FileText } from "lucide-react";
 import type { ActionItem } from "@/lib/firebase/actionItems";
-import type { SiteSettings } from "@/lib/firebase/siteSettings";
 import type { MergedIssue } from "@/lib/actionCenter";
 import { shortPagePath } from "@/lib/actionCenter";
-import { computeRevenueImpact } from "@/lib/revenueImpact";
+import { displayableExpectedEffect } from "@/lib/revenueImpact";
 import { categoryLabels } from "@/lib/mockData";
 
 const severity: Record<ActionItem["severity"], { label: string; text: string; rail: string }> = {
@@ -23,7 +22,6 @@ const statusOptions: { value: ActionItem["status"]; label: string }[] = [
 
 interface ActionItemCardProps {
   issue: MergedIssue;
-  siteSettings?: SiteSettings | null;
   onStatusChange: (issue: MergedIssue, status: ActionItem["status"]) => void;
   /** Extra actions shown under the fix (the site home's next steps). */
   children?: React.ReactNode;
@@ -34,14 +32,14 @@ function isClamped(el: HTMLElement | null) {
   return !!el && el.scrollHeight > el.clientHeight + 1;
 }
 
-const ActionItemCard = ({ issue, siteSettings, onStatusChange, children }: ActionItemCardProps) => {
+const ActionItemCard = ({ issue, onStatusChange, children }: ActionItemCardProps) => {
   const { item, seenCount } = issue;
   const [expanded, setExpanded] = useState(false);
   const [clamped, setClamped] = useState(false);
   const descriptionRef = useRef<HTMLParagraphElement>(null);
   const fixRef = useRef<HTMLParagraphElement>(null);
   const sev = severity[item.severity] ?? severity.low;
-  const revenue = computeRevenueImpact(siteSettings, item.roiEstimate);
+  const expectedEffect = displayableExpectedEffect(item.roiEstimate);
   const page = shortPagePath(item.url);
 
   // Cards are narrow on wide screens, so measure the clamp instead of guessing from text length.
@@ -63,13 +61,7 @@ const ActionItemCard = ({ issue, siteSettings, onStatusChange, children }: Actio
         <span className={`font-semibold ${sev.text}`}>{sev.label}</span>
         <span className="text-muted-foreground">{categoryLabels[item.category] || item.category}</span>
         {seenCount > 1 && <span className="text-[11px] text-muted-foreground">Seen in {seenCount} checks</span>}
-        {revenue ? (
-          <span className="ml-auto font-medium text-foreground">
-            ${revenue.low.toLocaleString()}–${revenue.high.toLocaleString()} / month
-          </span>
-        ) : (
-          item.roiEstimate && <span className="ml-auto text-muted-foreground">{item.roiEstimate}</span>
-        )}
+        {expectedEffect && <span className="ml-auto text-muted-foreground">{expectedEffect}</span>}
       </div>
 
       <h3 className="text-base font-semibold leading-snug text-foreground mb-1">{item.title}</h3>

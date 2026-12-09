@@ -7,9 +7,7 @@ import AppShell from "@/components/AppShell";
 import PageContainer from "@/components/PageContainer";
 import ActionItemCard from "@/components/ActionItemCard";
 import { getActiveActionItems, updateActionItemStatus, type ActionItem } from "@/lib/firebase/actionItems";
-import { getSiteSettings, type SiteSettings } from "@/lib/firebase/siteSettings";
 import { groupActionItems, normalizeSiteDomain, type MergedIssue } from "@/lib/actionCenter";
-import { getDomain } from "@/lib/dashboardMetrics";
 import { cardGridClass } from "@/lib/layout";
 
 const ALL = "__all__";
@@ -17,7 +15,6 @@ const ALL = "__all__";
 const ActionCenter = () => {
   const { user } = useAuth();
   const [items, setItems] = useState<ActionItem[]>([]);
-  const [settingsByDomain, setSettingsByDomain] = useState<Record<string, SiteSettings | null>>({});
   const [searchParams] = useSearchParams();
   const [siteFilter, setSiteFilter] = useState(() => {
     const site = searchParams.get("site");
@@ -34,15 +31,9 @@ const ActionCenter = () => {
       return;
     }
     getActiveActionItems(uid)
-      .then(async (records) => {
+      .then((records) => {
         setItems(records);
         setLoading(false);
-        // Revenue settings are optional extras: load after the list, never block it.
-        const domains = [...new Set(records.map((r) => getDomain(r.url)))];
-        const entries = await Promise.all(
-          domains.map(async (d) => [d, await getSiteSettings(uid, d).catch(() => null)] as const)
-        );
-        setSettingsByDomain(Object.fromEntries(entries));
       })
       .catch((err) => {
         console.error("Failed to load action items:", err);
@@ -136,7 +127,6 @@ const ActionCenter = () => {
                     <ActionItemCard
                       key={issue.ids.join("|")}
                       issue={issue}
-                      siteSettings={settingsByDomain[group.domain]}
                       onStatusChange={handleStatusChange}
                     />
                   ))}

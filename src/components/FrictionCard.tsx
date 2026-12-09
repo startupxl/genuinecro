@@ -3,6 +3,7 @@ import { Clock, Eye, MousePointer, Code, ScanLine, Copy, Check, Sparkles, Layout
 import { useState } from "react";
 import type { FrictionPoint, FrictionSeverity, EffortLevel, ConfidenceLevel } from "@/lib/mockData";
 import { categoryLabels } from "@/lib/mockData";
+import { displayableExpectedEffect } from "@/lib/revenueImpact";
 
 const effortLabel: Record<EffortLevel, string> = { low: "Low effort", medium: "Medium effort", high: "High effort" };
 const confidenceLabel: Record<ConfidenceLevel, string> = { low: "Low confidence", medium: "Medium confidence", high: "High confidence" };
@@ -36,6 +37,7 @@ interface FrictionCardProps {
 }
 
 const FrictionCard = ({ point, index, isSelected, onClick }: FrictionCardProps) => {
+  const expectedEffect = displayableExpectedEffect(point.roiEstimate);
   const [copied, setCopied] = useState(false);
   const Icon = categoryIconMap[point.category] || Eye;
 
@@ -92,10 +94,10 @@ const FrictionCard = ({ point, index, isSelected, onClick }: FrictionCardProps) 
         {point.description}
       </p>
 
-      {/* ROI Estimate */}
-      {point.roiEstimate && (
+      {/* Expected effect (plain language; older invented uplift figures are hidden) */}
+      {expectedEffect && (
         <p className="mb-3">
-          <span className="text-[13px] font-semibold text-primary">{point.roiEstimate}</span>
+          <span className="text-[13px] font-semibold text-primary">{expectedEffect}</span>
         </p>
       )}
 

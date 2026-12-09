@@ -1,37 +1,34 @@
 import type { SiteSettings } from "./firebase/siteSettings";
 
-export interface RoiPercentRange {
-  low: number;
-  high: number;
+// An issue's expected effect must be plain language: no uplift percentages,
+// multipliers or money figures. Nobody can know those before a test runs.
+// Older analyses stored AI-invented ones ("Could increase conversion by
+// 20-40%"), so anything carrying a figure is hidden rather than shown as fact.
+const NUMERIC_CLAIM = /%|\bper\s?cent\b|\d+(?:\.\d+)?\s*(?:x|times)\b|[$€£]\s*\d/i;
+
+export function displayableExpectedEffect(text: string | undefined | null): string | null {
+  const trimmed = text?.trim();
+  if (!trimmed || NUMERIC_CLAIM.test(trimmed)) return null;
+  return trimmed;
 }
 
-export function parseRoiPercentRange(roiEstimate: string | undefined): RoiPercentRange | null {
-  if (!roiEstimate) return null;
-  const match = roiEstimate.match(/(\d+(?:\.\d+)?)(?:-(\d+(?:\.\d+)?))?%/);
-  if (!match) return null;
-  const low = Number(match[1]);
-  const high = match[2] ? Number(match[2]) : low;
-  return { low, high };
-}
-
-export interface RevenueImpactRange {
-  low: number;
-  high: number;
-}
-
-export function computeRevenueImpact(
+/**
+ * Monthly revenue if conversion rose by `liftPercent` (relative). The lift is
+ * the user's own assumption: GenuineCRO never supplies one.
+ */
+export function computeRevenueWhatIf(
   settings: SiteSettings | null | undefined,
-  roiEstimate: string | undefined
-): RevenueImpactRange | null {
+  liftPercent: number
+): number | null {
   if (!settings) return null;
   const { monthlyTraffic, averageOrderValue, baselineConversionRate } = settings;
   if (!monthlyTraffic || !averageOrderValue || !baselineConversionRate) return null;
-
-  const range = parseRoiPercentRange(roiEstimate);
-  if (!range) return null;
+  if (!Number.isFinite(liftPercent) || liftPercent <= 0) return null;
 
   const baselineConversions = monthlyTraffic * (baselineConversionRate / 100);
-  const low = Math.round(baselineConversions * (range.low / 100) * averageOrderValue);
-  const high = Math.round(baselineConversions * (range.high / 100) * averageOrderValue);
-  return { low, high };
+  return Math.round(baselineConversions * (liftPercent / 100) * averageOrderValue);
+}
+
+export function hasRevenueInputs(settings: SiteSettings | null | undefined): boolean {
+  return !!settings?.monthlyTraffic && !!settings.averageOrderValue && !!settings.baselineConversionRate;
 }

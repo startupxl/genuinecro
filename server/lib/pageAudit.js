@@ -2,6 +2,7 @@ import { buildAnalysisPrompt } from "./analysisPrompt.js";
 import { generateHeuristicAnalysis } from "./heuristicAnalysis.js";
 import { callOpenAI } from "./openai.js";
 import { recordCategoryScores } from "./benchmarks.js";
+import { sanitizeExpectedEffect } from "./expectedEffect.js";
 import { validateTargetUrl, UnsafeUrlError } from "./ssrf.js";
 import { AuditError, normalizeUrl } from "./auditError.js";
 
@@ -73,7 +74,7 @@ export async function analyzePage({ url, analysisType = "homepage", device = "de
     selector: fp.selector || "body",
     fix: fp.fix || "",
     impactScore: fp.impactScore || 50,
-    roiEstimate: fp.roiEstimate || "",
+    roiEstimate: sanitizeExpectedEffect(fp.roiEstimate),
     insightCluster: fp.insightCluster || "",
     sourceCitation: fp.sourceCitation || null,
     effort: fp.effort || undefined,

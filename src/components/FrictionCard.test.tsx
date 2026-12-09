@@ -13,7 +13,7 @@ function buildPoint(overrides: Partial<FrictionPoint> = {}): FrictionPoint {
     selector: ".hero",
     fix: "Do the fix.",
     impactScore: 80,
-    roiEstimate: "Could increase conversion by 10%",
+    roiEstimate: "More visitors should reach the primary CTA",
     insightCluster: "Clarity Gap",
     abTest: { testName: "Test", hypothesis: "H", control: "C", variant: "V", metric: "M", duration: "2 weeks" },
     ...overrides,
@@ -53,10 +53,17 @@ describe("FrictionCard", () => {
 
   it("shows what the fix is worth as plain text, not a pill", () => {
     render(<FrictionCard point={buildPoint()} index={0} isSelected={false} onClick={() => {}} />);
-    const worth = screen.getByText("Could increase conversion by 10%");
+    const worth = screen.getByText("More visitors should reach the primary CTA");
     expect(worth.className).not.toMatch(/rounded|bg-/);
     expect(worth.parentElement?.className ?? "").not.toMatch(/rounded|bg-/);
     expect(worth).toHaveClass("text-primary");
+  });
+
+  it("hides an uplift figure stored by an older analysis", () => {
+    render(
+      <FrictionCard point={buildPoint({ roiEstimate: "Could increase conversion by 10%" })} index={0} isSelected={false} onClick={() => {}} />
+    );
+    expect(screen.queryByText(/Could increase conversion/)).not.toBeInTheDocument();
   });
 
   it("no longer renders a pill-shaped severity badge", () => {

@@ -114,6 +114,31 @@ describe("POST /api/analyze/analyze-url", () => {
     expect(res.body.data.frictionPoints[0]).not.toHaveProperty("benchmark");
   });
 
+  it("drops an uplift percentage if the AI still puts one in roiEstimate", async () => {
+    fetchMock.mockResolvedValue({
+      ok: true,
+      json: async () => ({ data: { markdown: "# Page content", screenshot: null } }),
+    });
+    callOpenAIMock.mockResolvedValue({
+      conversionScore: 72,
+      grade: "Strong",
+      topIssues: [],
+      insightSummary: {},
+      categoryScores: {},
+      frictionPoints: [
+        { category: "cta-effectiveness", severity: "high", title: "A", impactScore: 80, roiEstimate: "Could increase conversion by 15-25%" },
+        { category: "cta-effectiveness", severity: "med", title: "B", impactScore: 60, roiEstimate: "More visitors should see the CTA" },
+      ],
+    });
+
+    const res = await request(buildApp())
+      .post("/api/analyze/analyze-url")
+      .send({ url: "example.com", analysisType: "homepage", device: "desktop" });
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.frictionPoints.map((p) => p.roiEstimate)).toEqual(["", "More visitors should see the CTA"]);
+  });
+
   it("passes through a sourceCitation when the AI includes one", async () => {
     fetchMock.mockResolvedValue({
       ok: true,

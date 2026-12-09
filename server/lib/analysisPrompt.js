@@ -140,13 +140,14 @@ ${criteriaSection}
 2. For each FAILED rule, generate a friction point
 3. Use the scoring system to calculate category scores and an overall conversion score
 4. Prioritize the TOP issues by revenue impact — not just a generic checklist
-5. Be SPECIFIC, not generic. Instead of "Improve CTA" → "Your CTA is below the fold on mobile — 73% of users never see it"
-6. Include ROI estimation where possible: "Fixing this could increase conversion by X%"
+5. Be SPECIFIC, not generic. Instead of "Improve CTA" → "Your CTA sits below the fold on mobile, so visitors have to scroll before they can act"
+6. Never put a number on the impact of a fix (no uplift %, multipliers or revenue figures) and never quote statistics you
+   cannot see on the page. Uplift can only be measured by testing; describe the expected effect in plain words instead.
 7. Group issues into insight clusters: Trust Gap, Clarity Gap, Effort Gap, Motivation Gap
 8. For the A/B test "duration", never give a bare guess. Base it on two factors and say so in "durationRationale":
    (a) run for at least 1-2 full weeks regardless of traffic, to average out weekday/weekend behavior differences;
    (b) the site needs enough conversions per variant to trust the result — lower-traffic pages or smaller expected
-   effects (from roiEstimate/impactScore) need longer. Use the device's baseline conversion rate above as the
+   effects (judge from impactScore) need longer. Use the device's baseline conversion rate above as the
    reference point, and state the assumption in plain language so the reader can judge whether it fits their real
    traffic, e.g. "Assumes traffic sufficient to reach ~300-350 conversions per variant at the ~2.7% baseline desktop
    conversion rate — extend the test if your traffic or conversion volume is lower."
@@ -166,7 +167,7 @@ For each friction point, provide:
 - selector: CSS selector or page area
 - fix: specific, actionable fix for ${device}
 - impactScore: 1–100 estimated conversion impact
-- roiEstimate: string like "Could increase conversion by 5-12%" or "May reduce bounce by 15%"
+- roiEstimate: the expected effect of fixing this, in plain words with NO numbers or percentages, e.g. "More mobile visitors should see and tap the primary CTA" (see instruction 6)
 - insightCluster: one of "Trust Gap", "Clarity Gap", "Effort Gap", "Motivation Gap", "Speed Gap"
 - effort: "low" | "medium" | "high" — implementation effort to SHIP the fix (copy/content tweak = low, new component or layout rework = medium, structural/backend change = high). This is about build effort, not the user-facing friction described by insightCluster.
 - confidence: "low" | "medium" | "high" — how confident you are in this recommendation's impact, based on how directly the page evidence supports it (a clearly observed, well-established pattern = high; an inferred or borderline case = low/medium)
@@ -205,7 +206,7 @@ Return ONLY valid JSON:
       "selector": ".hero-section",
       "fix": "Move primary CTA above the fold...",
       "impactScore": 85,
-      "roiEstimate": "Could increase click-through by 15-25%",
+      "roiEstimate": "More visitors should see the primary CTA without scrolling",
       "insightCluster": "Clarity Gap",
       "effort": "low",
       "confidence": "high",
