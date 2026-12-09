@@ -16,8 +16,12 @@ vi.mock("../lib/openai.js", () => ({
   callOpenAI: (...args) => callOpenAIMock(...args),
 }));
 
-const fetchMock = vi.fn();
-global.fetch = fetchMock;
+const fetchPageMock = vi.fn();
+vi.mock("../lib/pageFetcher.js", async (importOriginal) => {
+  const actual = await importOriginal();
+  return { ...actual, fetchPage: (...args) => fetchPageMock(...args) };
+});
+const { PageFetchError } = await import("../lib/pageFetcher.js");
 
 const { default: messageMatchRouter } = await import("./messageMatch.js");
 
@@ -33,8 +37,7 @@ describe("POST /api/message-match/check", () => {
     buildMessageMatchPromptMock.mockClear();
     generateHeuristicMessageMatchMock.mockReset();
     callOpenAIMock.mockReset();
-    fetchMock.mockReset();
-    process.env.FIRECRAWL_API_KEY = "test-firecrawl-key";
+    fetchPageMock.mockReset();
   });
 
   it("returns 400 when the URL is missing", async () => {
@@ -49,8 +52,8 @@ describe("POST /api/message-match/check", () => {
     expect(res.body).toEqual({ success: false, error: "Source message is required" });
   });
 
-  it("returns the scrape error when Firecrawl fails", async () => {
-    fetchMock.mockResolvedValue({ ok: false, status: 422, json: async () => ({ error: "Scrape blocked" }) });
+  it("returns the page fetcher's error when the page can't be read", async () => {
+    fetchPageMock.mockRejectedValue(new PageFetchError(422, "Scrape blocked"));
 
     const res = await request(buildApp())
       .post("/api/message-match/check")
@@ -61,10 +64,7 @@ describe("POST /api/message-match/check", () => {
   });
 
   it("returns AI-analyzed results on the happy path", async () => {
-    fetchMock.mockResolvedValue({
-      ok: true,
-      json: async () => ({ data: { markdown: "# 50% Off Widgets" } }),
-    });
+    fetchPageMock.mockResolvedValue({ markdown: "# 50% Off Widgets", screenshotUrl: null, provider: "firecrawl" });
     callOpenAIMock.mockResolvedValue({
       matchScore: 85,
       verdict: "Strong Match",
@@ -88,10 +88,7 @@ describe("POST /api/message-match/check", () => {
   });
 
   it("falls back to the heuristic checker when the AI call fails", async () => {
-    fetchMock.mockResolvedValue({
-      ok: true,
-      json: async () => ({ data: { markdown: "# 50% Off Widgets" } }),
-    });
+    fetchPageMock.mockResolvedValue({ markdown: "# 50% Off Widgets", screenshotUrl: null, provider: "firecrawl" });
     callOpenAIMock.mockRejectedValue(new Error("AI unavailable"));
     generateHeuristicMessageMatchMock.mockReturnValue({
       url: "https://example.com",

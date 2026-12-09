@@ -20,8 +20,12 @@ vi.mock("../lib/benchmarks.js", () => ({
   recordCategoryScores: (...args) => recordCategoryScoresMock(...args),
 }));
 
-const fetchMock = vi.fn();
-global.fetch = fetchMock;
+const fetchPageMock = vi.fn();
+vi.mock("../lib/pageFetcher.js", async (importOriginal) => {
+  const actual = await importOriginal();
+  return { ...actual, fetchPage: (...args) => fetchPageMock(...args) };
+});
+const { PageFetchError } = await import("../lib/pageFetcher.js");
 
 const { default: analyzeRouter } = await import("./analyze.js");
 
@@ -38,8 +42,7 @@ describe("POST /api/analyze/analyze-url", () => {
     generateHeuristicAnalysisMock.mockReset();
     callOpenAIMock.mockReset();
     recordCategoryScoresMock.mockClear();
-    fetchMock.mockReset();
-    process.env.FIRECRAWL_API_KEY = "test-firecrawl-key";
+    fetchPageMock.mockReset();
   });
 
   it("returns 400 when the URL is missing", async () => {
@@ -48,8 +51,8 @@ describe("POST /api/analyze/analyze-url", () => {
     expect(res.body).toEqual({ success: false, error: "URL is required" });
   });
 
-  it("returns the scrape error when Firecrawl fails", async () => {
-    fetchMock.mockResolvedValue({ ok: false, status: 422, json: async () => ({ error: "Scrape blocked" }) });
+  it("returns the page fetcher's error when the page can't be read", async () => {
+    fetchPageMock.mockRejectedValue(new PageFetchError(422, "Scrape blocked"));
 
     const res = await request(buildApp())
       .post("/api/analyze/analyze-url")
@@ -60,10 +63,7 @@ describe("POST /api/analyze/analyze-url", () => {
   });
 
   it("returns AI-analyzed results on the happy path", async () => {
-    fetchMock.mockResolvedValue({
-      ok: true,
-      json: async () => ({ data: { markdown: "# Page content", screenshot: "https://shot.example/a.png" } }),
-    });
+    fetchPageMock.mockResolvedValue({ markdown: "# Page content", screenshotUrl: "https://shot.example/a.png", provider: "firecrawl" });
     callOpenAIMock.mockResolvedValue({
       conversionScore: 72,
       grade: "Strong",
@@ -84,11 +84,24 @@ describe("POST /api/analyze/analyze-url", () => {
     expect(generateHeuristicAnalysisMock).not.toHaveBeenCalled();
   });
 
+  it("asks the page fetcher for a screenshot on the requested device", async () => {
+    fetchPageMock.mockResolvedValue({ markdown: "# Page content", screenshotUrl: null, provider: "direct" });
+    callOpenAIMock.mockResolvedValue({ frictionPoints: [] });
+
+    await request(buildApp()).post("/api/analyze/analyze-url").send({ url: "example.com", device: "mobile" });
+
+    expect(fetchPageMock).toHaveBeenCalledWith("https://example.com", { device: "mobile", screenshot: true });
+  });
+
+  it("refuses internal addresses without fetching them", async () => {
+    const res = await request(buildApp()).post("/api/analyze/analyze-url").send({ url: "http://127.0.0.1/admin" });
+
+    expect(res.status).toBe(400);
+    expect(fetchPageMock).not.toHaveBeenCalled();
+  });
+
   it("drops a per-issue benchmark if the AI still returns one", async () => {
-    fetchMock.mockResolvedValue({
-      ok: true,
-      json: async () => ({ data: { markdown: "# Page content", screenshot: null } }),
-    });
+    fetchPageMock.mockResolvedValue({ markdown: "# Page content", screenshotUrl: null, provider: "firecrawl" });
     callOpenAIMock.mockResolvedValue({
       conversionScore: 72,
       grade: "Strong",
@@ -115,10 +128,7 @@ describe("POST /api/analyze/analyze-url", () => {
   });
 
   it("drops an uplift percentage if the AI still puts one in roiEstimate", async () => {
-    fetchMock.mockResolvedValue({
-      ok: true,
-      json: async () => ({ data: { markdown: "# Page content", screenshot: null } }),
-    });
+    fetchPageMock.mockResolvedValue({ markdown: "# Page content", screenshotUrl: null, provider: "firecrawl" });
     callOpenAIMock.mockResolvedValue({
       conversionScore: 72,
       grade: "Strong",
@@ -140,10 +150,7 @@ describe("POST /api/analyze/analyze-url", () => {
   });
 
   it("passes through a sourceCitation when the AI includes one", async () => {
-    fetchMock.mockResolvedValue({
-      ok: true,
-      json: async () => ({ data: { markdown: "# Page content", screenshot: "https://shot.example/a.png" } }),
-    });
+    fetchPageMock.mockResolvedValue({ markdown: "# Page content", screenshotUrl: "https://shot.example/a.png", provider: "firecrawl" });
     callOpenAIMock.mockResolvedValue({
       conversionScore: 72,
       grade: "Strong",
@@ -172,10 +179,7 @@ describe("POST /api/analyze/analyze-url", () => {
   });
 
   it("defaults sourceCitation to null when the AI omits one", async () => {
-    fetchMock.mockResolvedValue({
-      ok: true,
-      json: async () => ({ data: { markdown: "# Page content", screenshot: "https://shot.example/a.png" } }),
-    });
+    fetchPageMock.mockResolvedValue({ markdown: "# Page content", screenshotUrl: "https://shot.example/a.png", provider: "firecrawl" });
     callOpenAIMock.mockResolvedValue({
       conversionScore: 72,
       grade: "Strong",
@@ -194,10 +198,7 @@ describe("POST /api/analyze/analyze-url", () => {
   });
 
   it("passes the siteType through to buildAnalysisPrompt when provided", async () => {
-    fetchMock.mockResolvedValue({
-      ok: true,
-      json: async () => ({ data: { markdown: "# Page content", screenshot: null } }),
-    });
+    fetchPageMock.mockResolvedValue({ markdown: "# Page content", screenshotUrl: null, provider: "firecrawl" });
     callOpenAIMock.mockResolvedValue({
       conversionScore: 72, grade: "Strong", topIssues: [], insightSummary: {}, categoryScores: {}, frictionPoints: [],
     });
@@ -210,10 +211,7 @@ describe("POST /api/analyze/analyze-url", () => {
   });
 
   it("passes through effort and confidence when the AI includes them", async () => {
-    fetchMock.mockResolvedValue({
-      ok: true,
-      json: async () => ({ data: { markdown: "# Page content", screenshot: "https://shot.example/a.png" } }),
-    });
+    fetchPageMock.mockResolvedValue({ markdown: "# Page content", screenshotUrl: "https://shot.example/a.png", provider: "firecrawl" });
     callOpenAIMock.mockResolvedValue({
       conversionScore: 72,
       grade: "Strong",
@@ -235,10 +233,7 @@ describe("POST /api/analyze/analyze-url", () => {
   });
 
   it("falls back to the heuristic analysis when the AI call fails", async () => {
-    fetchMock.mockResolvedValue({
-      ok: true,
-      json: async () => ({ data: { markdown: "# Page content", screenshot: null } }),
-    });
+    fetchPageMock.mockResolvedValue({ markdown: "# Page content", screenshotUrl: null, provider: "firecrawl" });
     callOpenAIMock.mockRejectedValue(new Error("AI unavailable"));
     generateHeuristicAnalysisMock.mockReturnValue({ conversionScore: 40, frictionPoints: [] });
 
@@ -251,10 +246,7 @@ describe("POST /api/analyze/analyze-url", () => {
   });
 
   it("records category scores for cross-account benchmarks on the AI happy path", async () => {
-    fetchMock.mockResolvedValue({
-      ok: true,
-      json: async () => ({ data: { markdown: "# Page content", screenshot: "https://shot.example/a.png" } }),
-    });
+    fetchPageMock.mockResolvedValue({ markdown: "# Page content", screenshotUrl: "https://shot.example/a.png", provider: "firecrawl" });
     callOpenAIMock.mockResolvedValue({
       conversionScore: 72,
       grade: "Strong",
@@ -273,10 +265,7 @@ describe("POST /api/analyze/analyze-url", () => {
   });
 
   it("does not record benchmark samples on the heuristic fallback path", async () => {
-    fetchMock.mockResolvedValue({
-      ok: true,
-      json: async () => ({ data: { markdown: "# Page content", screenshot: null } }),
-    });
+    fetchPageMock.mockResolvedValue({ markdown: "# Page content", screenshotUrl: null, provider: "firecrawl" });
     callOpenAIMock.mockRejectedValue(new Error("AI unavailable"));
     generateHeuristicAnalysisMock.mockReturnValue({ conversionScore: 40, frictionPoints: [] });
 
