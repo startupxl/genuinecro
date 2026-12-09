@@ -4,6 +4,7 @@ import { callOpenAI } from "./openai.js";
 import { recordCategoryScores } from "./benchmarks.js";
 import { sanitizeExpectedEffect } from "./expectedEffect.js";
 import { validateTargetUrl, UnsafeUrlError } from "./ssrf.js";
+import { fetchPage, PageFetchError } from "./pageFetcher.js";
 import { AuditError, normalizeUrl } from "./auditError.js";
 
 // The audit behind POST /api/analyze/analyze-url, pulled out of the route
@@ -16,9 +17,6 @@ export { AuditError };
 export async function analyzePage({ url, analysisType = "homepage", device = "desktop", siteType } = {}) {
   const formattedUrl = normalizeUrl(url);
 
-  const firecrawlKey = process.env.FIRECRAWL_API_KEY;
-  if (!firecrawlKey) throw new AuditError(500, "Firecrawl connector not configured");
-
   try {
     validateTargetUrl(formattedUrl);
   } catch (err) {
@@ -28,32 +26,14 @@ export async function analyzePage({ url, analysisType = "homepage", device = "de
     throw err;
   }
 
-  const scrapeRes = await fetch("https://api.firecrawl.dev/v1/scrape", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${firecrawlKey}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      url: formattedUrl,
-      formats: ["markdown", "links", "screenshot"],
-      onlyMainContent: false,
-      waitFor: 2000,
-      ...(device === "mobile" ? { mobile: true } : {}),
-    }),
-  });
-
-  const scrapeData = await scrapeRes.json();
-
-  if (!scrapeRes.ok) {
-    console.error("Firecrawl error:", scrapeData);
-    throw new AuditError(scrapeRes.status, scrapeData.error || `Scrape failed (${scrapeRes.status})`);
+  let page;
+  try {
+    page = await fetchPage(formattedUrl, { device, screenshot: true });
+  } catch (err) {
+    if (err instanceof PageFetchError) throw new AuditError(err.status, err.message);
+    throw err;
   }
-
-  const markdown = scrapeData.data?.markdown || scrapeData.markdown || "";
-  const screenshotUrl = scrapeData.data?.screenshot || scrapeData.screenshot || null;
-
-  if (!markdown) throw new AuditError(422, "No content extracted from URL");
+  const { markdown, screenshotUrl } = page;
 
   const prompt = buildAnalysisPrompt(analysisType, markdown, formattedUrl, device, siteType);
 

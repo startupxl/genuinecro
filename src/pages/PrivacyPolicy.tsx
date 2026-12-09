@@ -6,7 +6,7 @@ const PrivacyPolicy = () => {
     <AppShell>
       <div className="max-w-3xl mx-auto w-full px-4 py-8 space-y-6">
         <h1 className="text-[1.75rem] leading-tight font-medium text-foreground font-display">Privacy policy</h1>
-        <p className="text-xs text-muted-foreground">Last updated: December 8, 2026</p>
+        <p className="text-xs text-muted-foreground">Last updated: December 9, 2026</p>
 
         <div className="prose prose-sm text-foreground space-y-4">
           <section className="space-y-2">
@@ -47,7 +47,7 @@ const PrivacyPolicy = () => {
                 <strong className="font-medium text-foreground">Google Firebase</strong>: signs you in and stores your account and audit data.
               </li>
               <li>
-                <strong className="font-medium text-foreground">Firecrawl</strong>: fetches the pages you ask us to analyze.
+                <strong className="font-medium text-foreground">Firecrawl</strong>: fetches and screenshots the pages you ask us to analyze. We send it only the page address. If it is unavailable, our own server fetches the page instead.
               </li>
               <li>
                 <strong className="font-medium text-foreground">OpenAI</strong>: provides our AI analysis. When you run an audit or use one of our AI tools, we send OpenAI the content of the page being analyzed, any screenshot you upload to App Audit, and any text you enter into the tool (such as ad copy or test ideas), and OpenAI returns the findings. See{" "}

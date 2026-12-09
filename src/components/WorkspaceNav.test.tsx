@@ -315,4 +315,40 @@ describe("WorkspaceNav", () => {
     fireEvent.click(screen.getByRole("button", { name: "Expand sidebar" }));
     expect(onToggleCollapse).toHaveBeenCalled();
   });
+
+  it("links to help, contact and every policy page on any screen, signed in or not", () => {
+    for (const user of [null, { uid: "uid-1", email: "user@example.com", displayName: null }]) {
+      mockUser = user;
+      const { unmount } = render(
+        <MemoryRouter initialEntries={["/audits"]}>
+          <WorkspaceNav />
+        </MemoryRouter>
+      );
+      const links = screen.getByRole("list", { name: "Help and policies" });
+      const hrefs = within(links).getAllByRole("link").map((a) => a.getAttribute("href"));
+      expect(hrefs).toEqual(["/help", "/contact", "/free-cro-tools", "/privacy", "/terms", "/cancellation", "/delivery"]);
+      expect(within(links).getByText("Refunds")).toHaveAttribute("title", "Cancellations and refunds");
+      unmount();
+    }
+  });
+
+  it("closes the mobile menu when a help or policy link is used", () => {
+    const onNavigate = vi.fn();
+    render(
+      <MemoryRouter initialEntries={["/dashboard"]}>
+        <WorkspaceNav isOpen onNavigate={onNavigate} />
+      </MemoryRouter>
+    );
+    fireEvent.click(screen.getByText("Privacy"));
+    expect(onNavigate).toHaveBeenCalled();
+  });
+
+  it("offers the help and policy pages from one button when the sidebar is collapsed", () => {
+    render(
+      <MemoryRouter initialEntries={["/dashboard"]}>
+        <WorkspaceNav isCollapsed onToggleCollapse={() => {}} />
+      </MemoryRouter>
+    );
+    expect(screen.getByRole("button", { name: "Help and policies" })).toBeInTheDocument();
+  });
 });
