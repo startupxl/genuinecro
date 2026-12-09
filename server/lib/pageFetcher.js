@@ -94,11 +94,14 @@ export async function scrapeWithFirecrawl(url, { apiKey, device = "desktop", scr
   return { markdown, screenshotUrl: body.data?.screenshot || null, provider: "firecrawl" };
 }
 
-export async function fetchDirect(url, { device = "desktop", lookup } = {}) {
+export async function fetchDirect(url, { device = "desktop", lookup, timeoutMs = DIRECT_TIMEOUT_MS } = {}) {
   const headers = device === "mobile" ? { ...BROWSER_HEADERS, "User-Agent": MOBILE_UA } : BROWSER_HEADERS;
+  // One budget for every redirect hop and the body: safeFetch's own timeout
+  // is per hop and stops once headers arrive.
+  const deadline = Date.now() + timeoutMs;
   let res;
   try {
-    res = await safeFetch(url, { headers, timeoutMs: DIRECT_TIMEOUT_MS, lookup });
+    res = await beforeDeadline(safeFetch(url, { headers, timeoutMs, lookup }), deadline);
   } catch (err) {
     if (err instanceof UnsafeUrlError) {
       throw new PageFetchError(400, "That URL can't be scanned. Use a public http(s) address.");
@@ -123,8 +126,9 @@ export async function fetchDirect(url, { device = "desktop", lookup } = {}) {
 
   let html;
   try {
-    html = await readTextCapped(res, MAX_HTML_BYTES);
-  } catch {
+    html = await readTextCapped(res, MAX_HTML_BYTES, { deadline });
+  } catch (err) {
+    if (err.name === "AbortError") throw new PageFetchError(502, "The page took too long to respond");
     throw new PageFetchError(422, "The page is too large to scan");
   }
 
@@ -137,6 +141,18 @@ export async function fetchDirect(url, { device = "desktop", lookup } = {}) {
     );
   }
   return { markdown, screenshotUrl: null, provider: "direct" };
+}
+
+function beforeDeadline(promise, deadline) {
+  let timer;
+  const timedOut = new Promise((_, reject) => {
+    timer = setTimeout(() => {
+      const err = new Error("Timed out");
+      err.name = "AbortError";
+      reject(err);
+    }, Math.max(0, deadline - Date.now()));
+  });
+  return Promise.race([promise, timedOut]).finally(() => clearTimeout(timer));
 }
 
 // ---------- HTML -> markdown (enough structure for the audit prompts) ----------

@@ -183,6 +183,34 @@ describe("fetchDirect", () => {
     await expect(fetchDirect("https://widgets.example/a.pdf", { lookup: publicLookup })).rejects.toMatchObject({ status: 422 });
   });
 
+  it("gives up on a page that keeps sending its body too slowly", async () => {
+    let cancelled = false;
+    const body = {
+      getReader: () => ({
+        read: () => new Promise(() => {}),
+        cancel: async () => {
+          cancelled = true;
+        },
+      }),
+    };
+    fetchMock.mockResolvedValue({ ok: true, status: 200, headers: new Headers({ "content-type": "text/html" }), body });
+
+    await expect(fetchDirect("https://slow.example", { lookup: publicLookup, timeoutMs: 50 })).rejects.toMatchObject({
+      status: 502,
+      message: "The page took too long to respond",
+    });
+    expect(cancelled).toBe(true);
+  });
+
+  it("gives up when the response headers never arrive", async () => {
+    fetchMock.mockImplementation(() => new Promise(() => {}));
+
+    await expect(fetchDirect("https://slow.example", { lookup: publicLookup, timeoutMs: 50 })).rejects.toMatchObject({
+      status: 502,
+      message: "The page took too long to respond",
+    });
+  });
+
   it("refuses a JavaScript-only shell instead of auditing an empty page", async () => {
     fetchMock.mockResolvedValue(
       htmlResponse('<html><head><title>App</title></head><body><div id="root"></div><script src="/app.js"></script></body></html>')

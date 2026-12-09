@@ -172,15 +172,17 @@ export async function safeFetch(rawUrl, { headers, method = "GET", timeoutMs = 8
   throw new Error("Too many redirects");
 }
 
-// Reads a response body as text but stops (and throws) past maxBytes.
-export async function readTextCapped(res, maxBytes = 2_000_000) {
+// Reads a response body as text but stops (and throws) past maxBytes. With a
+// deadline (ms since epoch) it also cancels the body and throws an AbortError
+// once that time passes, so a server that drips bytes can't hold us forever.
+export async function readTextCapped(res, maxBytes = 2_000_000, { deadline } = {}) {
   if (!res.body?.getReader) return res.text(); // non-streaming (e.g. test doubles)
   const reader = res.body.getReader();
   const decoder = new TextDecoder();
   let received = 0;
   let out = "";
   for (;;) {
-    const { done, value } = await reader.read();
+    const { done, value } = deadline ? await readBefore(reader, deadline) : await reader.read();
     if (done) break;
     received += value.byteLength;
     if (received > maxBytes) {
@@ -190,4 +192,23 @@ export async function readTextCapped(res, maxBytes = 2_000_000) {
     out += decoder.decode(value, { stream: true });
   }
   return out + decoder.decode();
+}
+
+async function readBefore(reader, deadline) {
+  let timer;
+  const timedOut = new Promise((_, reject) => {
+    timer = setTimeout(() => {
+      const err = new Error("Response body timed out");
+      err.name = "AbortError";
+      reject(err);
+    }, Math.max(0, deadline - Date.now()));
+  });
+  try {
+    return await Promise.race([reader.read(), timedOut]);
+  } catch (err) {
+    if (err.name === "AbortError") await reader.cancel().catch(() => {});
+    throw err;
+  } finally {
+    clearTimeout(timer);
+  }
 }
