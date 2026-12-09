@@ -20,6 +20,7 @@ import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { usePlanCapabilities, getUpgradeMessage } from "@/hooks/usePlanCapabilities";
 import { useAuth } from "@/hooks/useAuth";
 import { useNavigate, Link } from "react-router-dom";
+import FlowStrip from "./FlowStrip";
 
 type SortOption = "impact-desc" | "impact-asc" | "severity";
 
@@ -368,6 +369,9 @@ const AnalysisView = ({ result, onNewAnalysis, onGoHome, analysisId }: AnalysisV
 
         {/* The list pane is a size container: once it can hold two readable cards side by side, the list becomes two columns. */}
         <div className="flex-1 overflow-y-auto p-3 md:p-4 [container-type:inline-size]">
+          {result.flowSteps && result.flowSteps.length > 0 && (
+            <FlowStrip steps={result.flowSteps} skippedSteps={result.skippedSteps} journeyAnalyzed={result.journeyAnalyzed} />
+          )}
           <div
             data-testid="friction-list"
             className="max-w-2xl mx-auto space-y-3 [@container(min-width:54rem)]:max-w-[72rem] [@container(min-width:54rem)]:grid [@container(min-width:54rem)]:grid-cols-2 [@container(min-width:54rem)]:gap-3 [@container(min-width:54rem)]:space-y-0"

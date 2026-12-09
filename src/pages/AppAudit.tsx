@@ -2,6 +2,7 @@ import { useState, useRef, type DragEvent } from "react";
 import { Lock, Upload, RefreshCw, Image as ImageIcon, X } from "lucide-react";
 import AppShell from "@/components/AppShell";
 import AnalysisView from "@/components/AnalysisView";
+import FlowAuditForm from "@/components/appAudit/FlowAuditForm";
 import { useAuth } from "@/hooks/useAuth";
 import { useUsageTracking } from "@/hooks/useUsageTracking";
 import { usePlanCapabilities, getUpgradeMessage } from "@/hooks/usePlanCapabilities";
@@ -19,6 +20,13 @@ function readFileAsDataUrl(file: File): Promise<string> {
   });
 }
 
+type Mode = "screen" | "flow";
+
+const MODES: { id: Mode; label: string }[] = [
+  { id: "screen", label: "Single screen" },
+  { id: "flow", label: "Flow" },
+];
+
 const AppAudit = () => {
   const { user } = useAuth();
   const capabilities = usePlanCapabilities();
@@ -34,6 +42,7 @@ const AppAudit = () => {
   const [running, setRunning] = useState(false);
   const [result, setResult] = useState<AnalysisResult | null>(null);
   const [analysisId, setAnalysisId] = useState<string | undefined>(undefined);
+  const [mode, setMode] = useState<Mode>("screen");
 
   const handleFile = async (file: File) => {
     if (!file.type.startsWith("image/")) {
@@ -141,8 +150,38 @@ const AppAudit = () => {
 
   return (
     <AppShell>
-      <div className="p-6 max-w-2xl">
-        <h1 className="text-[1.75rem] leading-tight font-medium text-foreground font-display mb-1">App audit</h1>
+      <div className={`p-6 ${mode === "flow" ? "max-w-3xl" : "max-w-2xl"}`}>
+        <h1 className="text-[1.75rem] leading-tight font-medium text-foreground font-display mb-3">App audit</h1>
+
+        <div role="tablist" aria-label="What to audit" className="inline-flex rounded-lg bg-secondary p-0.5 mb-4">
+          {MODES.map((m) => (
+            <button
+              key={m.id}
+              type="button"
+              role="tab"
+              aria-selected={mode === m.id}
+              onClick={() => setMode(m.id)}
+              disabled={running}
+              className={`h-8 px-3.5 rounded-md text-[13px] font-medium transition-colors ${
+                mode === m.id ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {m.label}
+            </button>
+          ))}
+        </div>
+
+        {mode === "flow" ? (
+          <FlowAuditForm
+            auditsLeft={usage.limit - usage.used}
+            trackAnalysis={trackAnalysis}
+            onComplete={(flowResult, id) => {
+              setResult(flowResult);
+              setAnalysisId(id);
+            }}
+          />
+        ) : (
+        <>
         <p className="text-sm text-muted-foreground mb-6">
           Screenshot an authenticated in-app screen — onboarding, a dashboard, settings, anything behind login — and get a
           product-experience audit: onboarding friction, feature discoverability, navigation, empty states, upgrade clarity.
@@ -225,6 +264,8 @@ const AppAudit = () => {
           {running ? <RefreshCw className="h-3.5 w-3.5 animate-spin" /> : null}
           {running ? "Auditing…" : "Run audit"}
         </button>
+        </>
+        )}
       </div>
     </AppShell>
   );
