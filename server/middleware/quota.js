@@ -20,7 +20,8 @@ import { PLAN_AUDIT_LIMITS, QUOTA_WINDOW_MS } from "../config/limits.js";
 
 const PAID = new Set(["pro", "agency", "enterprise"]);
 
-export async function reserveSlot(uid, limit, now = Date.now()) {
+// `cost` is how many audits this request uses (an App audit flow costs 2).
+export async function reserveSlot(uid, limit, now = Date.now(), cost = 1) {
   await ensureServerSignedIn();
   const ref = doc(serverDb, "usage", uid);
   const outcome = await runTransaction(serverDb, async (tx) => {
@@ -31,18 +32,18 @@ export async function reserveSlot(uid, limit, now = Date.now()) {
     const windowStart = fresh ? new Date(now).toISOString() : data.windowStart;
     const count = fresh ? 0 : Number(data.count) || 0;
 
-    if (count >= limit) {
+    if (count + cost > limit) {
       return { ok: false, resetsAt: new Date(Date.parse(windowStart) + QUOTA_WINDOW_MS).toISOString() };
     }
-    tx.set(ref, { windowStart, count: count + 1, updatedAt: new Date(now).toISOString() });
+    tx.set(ref, { windowStart, count: count + cost, updatedAt: new Date(now).toISOString() });
     return { ok: true };
   });
   return { ...outcome, ref };
 }
 
 // Gives back a slot taken by reserveSlot when the audit didn't happen.
-export function refundSlot(ref) {
-  return updateDoc(ref, { count: increment(-1) });
+export function refundSlot(ref, cost = 1) {
+  return updateDoc(ref, { count: increment(-cost) });
 }
 
 export function auditQuota() {

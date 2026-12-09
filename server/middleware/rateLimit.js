@@ -2,7 +2,8 @@
 // State is per Node process: fine for a single Hostinger app; if you ever run
 // multiple instances, swap the Map for a shared store (Redis/Firestore).
 
-export function createRateLimiter({ windowMs, max, key, message = "Too many requests. Please try again later." }) {
+// `cost(req)`, if given, is how much one request counts against `max` (default 1).
+export function createRateLimiter({ windowMs, max, key, cost, message = "Too many requests. Please try again later." }) {
   const hits = new Map(); // key -> { count, resetAt }
 
   const sweep = setInterval(() => {
@@ -20,7 +21,7 @@ export function createRateLimiter({ windowMs, max, key, message = "Too many requ
       entry = { count: 0, resetAt: now + windowMs };
       hits.set(id, entry);
     }
-    entry.count += 1;
+    entry.count += cost ? cost(req) : 1;
 
     res.setHeader("RateLimit-Limit", String(limit));
     res.setHeader("RateLimit-Remaining", String(Math.max(0, limit - entry.count)));
