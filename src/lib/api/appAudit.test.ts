@@ -77,3 +77,17 @@ describe("importFigmaFlow", () => {
     await expect(importFigmaFlow("https://www.figma.com/design/K/A", "t")).rejects.toThrow("Figma's API limit has been reached");
   });
 });
+
+describe("flow requests that come back as an HTML error page (e.g. the host's 120s cutoff)", () => {
+  beforeEach(() => {
+    global.fetch = vi.fn().mockResolvedValue({ ok: false, status: 504, json: async () => { throw new SyntaxError("Unexpected token '<'"); } });
+  });
+
+  it("explains a failed flow audit in plain words", async () => {
+    await expect(analyzeAppFlow({ flowName: "F", steps: [] })).rejects.toThrow(/took too long.*fewer screens/i);
+  });
+
+  it("explains a failed Figma import in plain words", async () => {
+    await expect(importFigmaFlow("https://www.figma.com/design/K/A", "t")).rejects.toThrow(/took too long.*upload the frames/i);
+  });
+});

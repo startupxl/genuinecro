@@ -142,3 +142,45 @@ describe("fetchFigmaFlow", () => {
     expect(err.status).toBe(404);
   });
 });
+
+describe("fetchFigmaFlow limits", () => {
+  const TOKEN = "figd_secret-token-value";
+
+  it("refuses a Figma file too large to load safely, before reading it", async () => {
+    const json = vi.fn();
+    const fetchImpl = vi.fn(async () => ({ ok: true, status: 200, headers: new Headers({ "content-length": String(80 * 1024 * 1024) }), json }));
+    const err = await fetchFigmaFlow({ url: "https://www.figma.com/design/KEY/App", token: TOKEN, fetchImpl }).catch((e) => e);
+    expect(err).toBeInstanceOf(FigmaError);
+    expect(err.status).toBe(413);
+    expect(err.message).toMatch(/upload/i);
+    expect(json).not.toHaveBeenCalled();
+  });
+
+  it("gives the whole import one deadline, including reading the response body, and reports it as a timeout", async () => {
+    const fetchImpl = vi.fn(async (_url, { signal }) => ({
+      ok: true,
+      status: 200,
+      headers: new Headers(),
+      // The body never finishes arriving until the deadline aborts it.
+      json: () => new Promise((_resolve, reject) => signal.addEventListener("abort", () => reject(Object.assign(new Error("aborted"), { name: "AbortError" })))),
+    }));
+    const err = await fetchFigmaFlow({ url: "https://www.figma.com/design/KEY/App", token: TOKEN, fetchImpl, deadlineMs: 20 }).catch((e) => e);
+    expect(err).toBeInstanceOf(FigmaError);
+    expect(err.status).toBe(504);
+    expect(err.message).toMatch(/upload the frames instead/i);
+  });
+
+  it("passes the same abort signal to every request in the import", async () => {
+    const JPEG2 = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(32)]);
+    const fetchImpl = vi.fn(async (url) => {
+      const u = String(url);
+      if (u.includes("/v1/files/")) return { ok: true, status: 200, headers: new Headers(), json: async () => doc(page([frame("1:1", { links: ["1:2"] }), frame("1:2")])) };
+      if (u.includes("/v1/images/")) return { ok: true, status: 200, headers: new Headers(), json: async () => ({ err: null, images: { "1:1": "https://s3.example/a.jpg", "1:2": "https://s3.example/b.jpg" } }) };
+      return { ok: true, status: 200, headers: new Headers(), arrayBuffer: async () => JPEG2 };
+    });
+    await fetchFigmaFlow({ url: "https://www.figma.com/design/KEY/App", token: TOKEN, fetchImpl });
+    const signals = new Set(fetchImpl.mock.calls.map(([, init]) => init.signal));
+    expect(signals.size).toBe(1);
+    expect([...signals][0]).toBeDefined();
+  });
+});

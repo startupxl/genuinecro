@@ -36,8 +36,12 @@ vi.mock("../lib/screenshotStorage.js", () => ({
 const { default: appAuditRouter } = await import("./appAudit.js");
 const { FigmaError } = await import("../lib/figma.js");
 
-function buildApp() {
+function buildApp({ receivedAt } = {}) {
   const app = express();
+  app.use((req, _res, next) => {
+    if (receivedAt !== undefined) req.receivedAt = receivedAt;
+    next();
+  });
   app.use(express.json({ limit: "24mb" }));
   app.use((req, _res, next) => {
     req.user = { uid: "u1" };
@@ -106,6 +110,7 @@ describe("POST /api/app-audit/flow", () => {
       context: "Create a project",
       steps: steps(3),
       source: "live",
+      timeoutMs: expect.any(Number),
     });
     await wait();
     expect(refundSlotMock).not.toHaveBeenCalled();
@@ -116,6 +121,29 @@ describe("POST /api/app-audit/flow", () => {
     expect(runFlowAuditMock.mock.calls[0][0].source).toBe("design");
     await post({ flowName: "F", steps: steps(2), source: "bogus" });
     expect(runFlowAuditMock.mock.calls[1][0].source).toBe("live");
+  });
+
+  it("gives the AI calls only the time left before the host's cutoff, counted from when the request arrived", async () => {
+    await request(buildApp({ receivedAt: Date.now() - 60_000 })).post("/api/app-audit/flow").send({ flowName: "F", steps: steps(2) });
+    const { timeoutMs } = runFlowAuditMock.mock.calls[0][0];
+    expect(timeoutMs).toBeGreaterThan(48_000);
+    expect(timeoutMs).toBeLessThanOrEqual(50_000);
+  });
+
+  it("gives the AI calls the full budget when the arrival time isn't known", async () => {
+    await post({ flowName: "F", steps: steps(2) });
+    expect(runFlowAuditMock.mock.calls[0][0].timeoutMs).toBeGreaterThan(105_000);
+  });
+
+  it("gives both audits back when the connection drops before the result is sent", async () => {
+    let finish;
+    runFlowAuditMock.mockImplementation(() => new Promise((resolve) => { finish = resolve; }));
+    await request(buildApp()).post("/api/app-audit/flow").send({ flowName: "F", steps: steps(2) }).timeout(100).catch(() => {});
+    await wait();
+    finish({ analysisType: "app-flow", frictionPoints: [] });
+    await wait();
+    expect(refundSlotMock).toHaveBeenCalledTimes(1);
+    expect(refundSlotMock).toHaveBeenCalledWith(QUOTA_REF, 2);
   });
 
   it("refuses with quota_exceeded when fewer than 2 audits are left", async () => {

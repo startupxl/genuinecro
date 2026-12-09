@@ -168,5 +168,11 @@ describe("runFlowAudit", () => {
     const unknown = await runFlowAudit({ flowName: "F", context: "", steps }, makeDeps());
     expect(unknown.flowSource).toBe("live");
   });
-});
 
+  it("uses a shorter timeout when the route passes one", async () => {
+    const deps = makeDeps();
+    await runFlowAudit({ flowName: "F", context: "", steps, timeoutMs: 40_000 }, deps);
+    expect(deps.callOpenAIVision.mock.calls[0][2]).toEqual({ timeoutMs: 40_000 });
+    expect(deps.callOpenAIVisionMulti.mock.calls[0][2]).toEqual({ detail: "low", timeoutMs: 40_000 });
+  });
+});

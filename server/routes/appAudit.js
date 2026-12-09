@@ -81,6 +81,11 @@ const MAX_FLOW_STEPS = 8;
 const MAX_FLOW_BYTES = 20 * 1024 * 1024;
 // A flow makes up to 9 AI calls, so it costs 2 of the plan's monthly audits.
 export const FLOW_AUDIT_COST = 2;
+// Hostinger ends a request at 120s, counting the upload. The AI calls get
+// whatever is left of this budget once the body has arrived (req.receivedAt is
+// stamped in server/app.js before the body is read), and never less than 5s.
+const FLOW_TIME_BUDGET_MS = 110_000;
+const MIN_AI_TIMEOUT_MS = 5_000;
 
 // Returns { flowName, context, steps } or { error }.
 function validateFlow(body) {
@@ -131,14 +136,26 @@ router.post("/flow", async (req, res) => {
       });
     }
     if (reservation) {
+      let refunded = false;
+      const refund = () => {
+        if (refunded) return;
+        refunded = true;
+        refundSlot(reservation.ref, FLOW_AUDIT_COST).catch((err) => console.error("Quota refund failed:", err));
+      };
       res.on("finish", () => {
-        if (res.statusCode >= 400) {
-          refundSlot(reservation.ref, FLOW_AUDIT_COST).catch((err) => console.error("Quota refund failed:", err));
-        }
+        if (res.statusCode >= 400) refund();
+      });
+      // The connection closed before a response was sent (the host's cutoff,
+      // or the user left): they never got a result, so they keep their audits.
+      res.on("close", () => {
+        if (!res.writableEnded) refund();
       });
     }
 
-    const result = await runFlowAudit({ flowName: input.flowName, context: input.context, steps: input.steps, source: input.source });
+    const elapsed = Date.now() - (req.receivedAt ?? Date.now());
+    const timeoutMs = Math.max(MIN_AI_TIMEOUT_MS, FLOW_TIME_BUDGET_MS - elapsed);
+    const result = await runFlowAudit({ flowName: input.flowName, context: input.context, steps: input.steps, source: input.source, timeoutMs });
+    if (res.writableEnded || res.destroyed) return;
     res.json({ success: true, data: result });
   } catch (error) {
     console.error("Flow audit error:", error instanceof Error ? error.message : error);

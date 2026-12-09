@@ -12,11 +12,11 @@ import { parseImageDataUrl, MAX_SCREENSHOT_BYTES, InvalidImageError } from "./sc
 
 const FIGMA_API = "https://api.figma.com/v1";
 export const MAX_FLOW_FRAMES = 8;
-const API_TIMEOUT_MS = 45_000;
-const DOWNLOAD_TIMEOUT_MS = 30_000;
-
-// AbortSignal.timeout exists in Node 18+, but not under jsdom-based test runs.
-const timeoutSignal = (ms) => (typeof AbortSignal.timeout === "function" ? AbortSignal.timeout(ms) : undefined);
+// One deadline for the whole import (file + render + downloads), so it ends
+// with a clear message inside Hostinger's 120s request cutoff.
+export const IMPORT_DEADLINE_MS = 100_000;
+// Big design-system files can be hundreds of MB of JSON; don't load those.
+export const MAX_FILE_JSON_BYTES = 50 * 1024 * 1024;
 
 export class FigmaError extends Error {
   constructor(status, message, { retryAfter } = {}) {
@@ -157,32 +157,38 @@ function errorForStatus(res) {
   return new FigmaError(502, `Figma returned an error (${res.status}). Try again, or upload the frames instead.`);
 }
 
-async function figmaApi(path, token, fetchImpl) {
-  let res;
+const TIMED_OUT = "Figma took too long to respond. Try again, or upload the frames instead.";
+
+// Network failures and the import deadline become a 504 with an "upload
+// instead" message; the underlying error is dropped (it says nothing useful
+// to the user, and keeps request details out of responses).
+async function figmaApi(path, token, fetchImpl, signal) {
   try {
-    res = await fetchImpl(`${FIGMA_API}${path}`, {
-      headers: { "X-Figma-Token": token },
-      signal: timeoutSignal(API_TIMEOUT_MS),
-    });
-  } catch {
-    throw new FigmaError(504, "Couldn't reach Figma in time. Try again, or upload the frames instead.");
+    const res = await fetchImpl(`${FIGMA_API}${path}`, { headers: { "X-Figma-Token": token }, signal });
+    if (!res.ok) throw errorForStatus(res);
+    if (Number(res.headers?.get?.("content-length")) > MAX_FILE_JSON_BYTES) {
+      throw new FigmaError(413, "That Figma file is too large to read in one go. Link to the page or frame the flow is on, or upload the frames instead.");
+    }
+    return await res.json();
+  } catch (err) {
+    if (err instanceof FigmaError) throw err;
+    throw new FigmaError(504, TIMED_OUT);
   }
-  if (!res.ok) throw errorForStatus(res);
-  return res.json();
 }
 
-async function downloadRender(url, fetchImpl) {
-  let res;
+async function downloadRender(url, fetchImpl, signal) {
+  let buffer;
   try {
-    res = await fetchImpl(url, { signal: timeoutSignal(DOWNLOAD_TIMEOUT_MS) });
-  } catch {
-    throw new FigmaError(504, "Downloading a rendered frame from Figma timed out. Try again, or upload the frames instead.");
+    const res = await fetchImpl(url, { signal });
+    if (!res.ok) throw new FigmaError(502, "Figma couldn't render one of the frames. Try again, or upload the frames instead.");
+    if (Number(res.headers?.get?.("content-length")) > MAX_SCREENSHOT_BYTES) {
+      throw new FigmaError(413, "A rendered frame is larger than 8 MB. Export smaller frames and upload them instead.");
+    }
+    buffer = Buffer.from(await res.arrayBuffer());
+  } catch (err) {
+    if (err instanceof FigmaError) throw err;
+    throw new FigmaError(504, TIMED_OUT);
   }
-  if (!res.ok) throw new FigmaError(502, "Figma couldn't render one of the frames. Try again, or upload the frames instead.");
-  if (Number(res.headers?.get?.("content-length")) > MAX_SCREENSHOT_BYTES) {
-    throw new FigmaError(413, "A rendered frame is larger than 8 MB. Export smaller frames and upload them instead.");
-  }
-  const buffer = Buffer.from(await res.arrayBuffer());
   const dataUrl = `data:image/jpeg;base64,${buffer.toString("base64")}`;
   try {
     parseImageDataUrl(dataUrl);
@@ -193,22 +199,32 @@ async function downloadRender(url, fetchImpl) {
   return dataUrl;
 }
 
-export async function fetchFigmaFlow({ url, token, fetchImpl = fetch }) {
+export async function fetchFigmaFlow({ url, token, fetchImpl = fetch, deadlineMs = IMPORT_DEADLINE_MS }) {
   if (!token || typeof token !== "string") throw new FigmaError(400, "A Figma personal access token is required.");
   const { fileKey, nodeId } = parseFigmaUrl(url);
 
-  const file = await figmaApi(`/files/${fileKey}`, token, fetchImpl);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), deadlineMs);
+  try {
+    return await importFlow(fileKey, nodeId, token, fetchImpl, controller.signal);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function importFlow(fileKey, nodeId, token, fetchImpl, signal) {
+  const file = await figmaApi(`/files/${fileKey}`, token, fetchImpl, signal);
   const { frames, orderSource, totalFrames } = orderFlowFrames(file.document, nodeId);
 
   const params = new URLSearchParams({ ids: frames.map((f) => f.id).join(","), format: "jpg", scale: "1" });
-  const rendered = await figmaApi(`/images/${fileKey}?${params}`, token, fetchImpl);
+  const rendered = await figmaApi(`/images/${fileKey}?${params}`, token, fetchImpl, signal);
   if (rendered.err) throw new FigmaError(502, "Figma couldn't render the frames. Try again, or upload the frames instead.");
 
   const withImages = await Promise.all(
     frames.map(async (f) => {
       const renderUrl = rendered.images?.[f.id];
       if (!renderUrl) throw new FigmaError(502, `Figma couldn't render the frame "${f.name}".`);
-      return { ...f, imageDataUrl: await downloadRender(renderUrl, fetchImpl) };
+      return { ...f, imageDataUrl: await downloadRender(renderUrl, fetchImpl, signal) };
     }),
   );
 

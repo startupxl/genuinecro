@@ -58,7 +58,9 @@ function basePoint(fp, id, selector, screenshotUrl, category, live) {
   };
 }
 
-export async function runFlowAudit({ flowName, context, steps, source }, deps = defaultDeps) {
+// `timeoutMs` (default FLOW_AI_TIMEOUT_MS) lets the route pass the time left
+// before the host's cutoff, once the upload itself has taken some of it.
+export async function runFlowAudit({ flowName, context, steps, source, timeoutMs = FLOW_AI_TIMEOUT_MS }, deps = defaultDeps) {
   const flowSource = FLOW_SOURCES.has(source) ? source : "live";
   const live = flowSource === "live";
   const total = steps.length;
@@ -68,13 +70,13 @@ export async function runFlowAudit({ flowName, context, steps, source }, deps = 
     deps.callOpenAIVision(
       buildAppAuditPrompt(s.label, context, { index: i + 1, total, flowName, source: flowSource }),
       s.imageDataUrl,
-      { timeoutMs: FLOW_AI_TIMEOUT_MS },
+      { timeoutMs },
     ),
   );
   const journeyCall = deps.callOpenAIVisionMulti(
     buildFlowJourneyPrompt(flowName, context, labels, flowSource),
     steps.map((s) => s.imageDataUrl),
-    { detail: "low", timeoutMs: FLOW_AI_TIMEOUT_MS },
+    { detail: "low", timeoutMs },
   );
 
   const [journeyOutcome, ...screenOutcomes] = await Promise.allSettled([journeyCall, ...screenCalls]);

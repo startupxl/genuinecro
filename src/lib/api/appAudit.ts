@@ -23,6 +23,16 @@ export async function analyzeAppScreen(input: AppAuditInput): Promise<AnalysisRe
   return data.data as AnalysisResult;
 }
 
+// The host answers a request that runs past its time limit with an HTML page,
+// not JSON; turn that into a message the user can act on.
+async function readJson(response: Response, timeoutMessage: string): Promise<{ success?: boolean; error?: string; data?: unknown } | null> {
+  try {
+    return await response.json();
+  } catch {
+    throw new Error(timeoutMessage);
+  }
+}
+
 export interface AppFlowInput {
   flowName: string;
   context?: string;
@@ -37,7 +47,7 @@ export async function analyzeAppFlow(input: AppFlowInput): Promise<AnalysisResul
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(input),
   });
-  const data = await response.json();
+  const data = await readJson(response, "The flow audit took too long to finish. Try again, or try fewer screens.");
   if (!response.ok || !data?.success) {
     throw new Error(data?.error || "Flow audit failed");
   }
@@ -64,7 +74,7 @@ export async function importFigmaFlow(url: string, token: string): Promise<Figma
     headers: { "Content-Type": "application/json", "X-Figma-Token": token },
     body: JSON.stringify({ url }),
   });
-  const data = await response.json();
+  const data = await readJson(response, "Figma took too long to respond. Try again, or upload the frames instead.");
   if (!response.ok || !data?.success) {
     throw new Error(data?.error || "Figma import failed");
   }
