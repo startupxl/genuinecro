@@ -123,11 +123,12 @@ export function useUsageTracking() {
     conversionScore: number,
     categoryScores?: Record<string, number>,
     technicalScore?: number,
-    conversionGoal?: ConversionGoal
+    conversionGoal?: ConversionGoal,
+    extraAuditCost?: number
   ): Promise<string | null> => {
     let analysisId: string | null = null;
     if (user) {
-      analysisId = await recordAnalysis({ userId: user.uid, url, analysisType, device, conversionScore, categoryScores, technicalScore, conversionGoal });
+      analysisId = await recordAnalysis({ userId: user.uid, url, analysisType, device, conversionScore, categoryScores, technicalScore, conversionGoal, extraAuditCost });
     } else {
       incrementAnonUsage();
     }

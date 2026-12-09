@@ -27,5 +27,6 @@ export const PLAN_AUDIT_LIMITS = { free: 3, pro: 250, agency: 800, enterprise: 8
 export const QUOTA_WINDOW_MS = 30 * DAY;
 
 export const MAX_JSON_BODY = "100kb";
-export const MAX_APP_AUDIT_BODY = "12mb";
+// Fits an App audit flow: up to 8 downscaled frames as base64 (server caps decoded bytes at 20 MB).
+export const MAX_APP_AUDIT_BODY = "24mb";
 export const MAX_AUDIT_LINKS = 100;

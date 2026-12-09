@@ -41,9 +41,15 @@ export function createApp({ distDir = path.join(__dirname, "..", "dist") } = {})
   // Auth + plan + rate limit run BEFORE the body is parsed, so an
   // unauthenticated client can't make us buffer a 12MB upload.
 
-  // The 12MB image upload is the one route that needs a big body.
+  // App audit uploads (one screenshot, or up to 8 flow frames: 24MB) are the one route that needs a big body.
   app.use(
     "/api/app-audit",
+    // Stamp arrival before anything reads the body: flow audits size their AI
+    // timeouts from the time left under the host's 120s request limit.
+    (req, _res, next) => {
+      req.receivedAt = Date.now();
+      next();
+    },
     requireAuth,
     requirePlan(["pro", "agency"], "App audits"),
     appAuditLimiter,

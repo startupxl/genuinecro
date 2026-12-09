@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Clock, Eye, MousePointer, Code, ScanLine, Copy, Check, Sparkles, LayoutGrid, DoorOpen, MessageSquareDiff, Filter as FilterIcon, ArrowUpFromLine, Compass, Layers, BookOpen, ListTree, Search, Heart, ShoppingCart, CreditCard, ShieldCheck, LogOut, TextCursorInput, BadgeCheck, Target, Zap, BarChart3, Globe, Gauge, StickyNote } from "lucide-react";
+import { Clock, Eye, MousePointer, Code, ScanLine, Copy, Check, Sparkles, LayoutGrid, DoorOpen, MessageSquareDiff, Filter as FilterIcon, ArrowUpFromLine, Compass, Layers, BookOpen, ListTree, Search, Heart, ShoppingCart, CreditCard, ShieldCheck, LogOut, TextCursorInput, BadgeCheck, Target, Zap, BarChart3, Globe, Gauge, StickyNote, Route } from "lucide-react";
 import { useState } from "react";
 import type { FrictionPoint, FrictionSeverity, EffortLevel, ConfidenceLevel } from "@/lib/mockData";
 import { categoryLabels } from "@/lib/mockData";
@@ -18,7 +18,7 @@ const categoryIconMap: Record<string, React.ElementType> = {
   "trust-signals": BadgeCheck, "conversion-clarity": Target,
   // New scoring categories
   "ux-clarity": Eye, "trust-credibility": ShieldCheck, "friction-effort": Zap,
-  "speed-performance": Clock, "intent-match": Target, "funnel-health": BarChart3,
+  "speed-performance": Clock, "intent-match": Target, "funnel-health": BarChart3, "user-journey": Route,
 };
 
 const severityTextClass: Record<FrictionSeverity, string> = {
