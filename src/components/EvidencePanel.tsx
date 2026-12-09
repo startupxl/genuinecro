@@ -1,5 +1,5 @@
 import { motion, AnimatePresence } from "framer-motion";
-import { Copy, Check, ExternalLink, Clock, Eye, MousePointer, Code, ScanLine, ZoomIn, Sparkles, LayoutGrid, DoorOpen, MessageSquareDiff, Filter, ArrowUpFromLine, Compass, Layers, BookOpen, ListTree, Search, Heart, ShoppingCart, CreditCard, ShieldCheck, LogOut, TextCursorInput, BadgeCheck, Target, FlaskConical, Wand2, Lock } from "lucide-react";
+import { Copy, Check, ExternalLink, Clock, Eye, MousePointer, Code, ScanLine, ZoomIn, Sparkles, LayoutGrid, DoorOpen, MessageSquareDiff, Filter, ArrowUpFromLine, Compass, Layers, BookOpen, ListTree, Search, Heart, ShoppingCart, CreditCard, ShieldCheck, LogOut, TextCursorInput, BadgeCheck, Target, FlaskConical, Wand2, Lock, Route } from "lucide-react";
 import { useState, useEffect } from "react";
 import type { FrictionPoint, FrictionCategory, EffortLevel, ConfidenceLevel } from "@/lib/mockData";
 import { categoryLabels } from "@/lib/mockData";
@@ -44,6 +44,7 @@ const categoryIconMap: Record<FrictionCategory, React.ElementType> = {
   "speed-performance": Clock,
   "intent-match": Target,
   "funnel-health": Filter,
+  "user-journey": Route,
 };
 
 const severityLabel: Record<string, string> = {

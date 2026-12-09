@@ -22,3 +22,49 @@ export async function analyzeAppScreen(input: AppAuditInput): Promise<AnalysisRe
 
   return data.data as AnalysisResult;
 }
+
+export interface AppFlowInput {
+  flowName: string;
+  context?: string;
+  steps: { label: string; imageDataUrl: string }[];
+}
+
+export async function analyzeAppFlow(input: AppFlowInput): Promise<AnalysisResult> {
+  const response = await apiFetch("/api/app-audit/flow", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+  const data = await response.json();
+  if (!response.ok || !data?.success) {
+    throw new Error(data?.error || "Flow audit failed");
+  }
+  return data.data as AnalysisResult;
+}
+
+export interface FigmaFrame {
+  id: string;
+  name: string;
+  imageDataUrl: string;
+}
+
+export interface FigmaFlowImport {
+  frames: FigmaFrame[];
+  orderSource: "prototype" | "canvas";
+  totalFrames: number;
+}
+
+// The personal access token goes only in a header: never in the URL or body,
+// and never stored. The server uses it for this one request.
+export async function importFigmaFlow(url: string, token: string): Promise<FigmaFlowImport> {
+  const response = await apiFetch("/api/app-audit/figma-import", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Figma-Token": token },
+    body: JSON.stringify({ url }),
+  });
+  const data = await response.json();
+  if (!response.ok || !data?.success) {
+    throw new Error(data?.error || "Figma import failed");
+  }
+  return data.data as FigmaFlowImport;
+}

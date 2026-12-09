@@ -1,4 +1,4 @@
-import { collection, addDoc, query, where, orderBy, limit, getDocs, getCountFromServer, doc, getDoc, serverTimestamp, Timestamp } from "firebase/firestore";
+import { collection, addDoc, query, where, orderBy, limit, getDocs, getCountFromServer, getAggregateFromServer, count, sum, doc, getDoc, serverTimestamp, Timestamp } from "firebase/firestore";
 import { db } from "@/integrations/firebase/client";
 import type { ConversionGoal } from "@/lib/conversionGoals";
 
@@ -11,6 +11,8 @@ export interface AnalysisEntry {
   categoryScores?: Record<string, number>;
   technicalScore?: number;
   conversionGoal?: ConversionGoal;
+  /** Audits this analysis uses beyond the first (an App audit flow costs 2, so 1). */
+  extraAuditCost?: number;
 }
 
 export async function recordAnalysis(entry: AnalysisEntry): Promise<string> {
@@ -22,14 +24,23 @@ export async function recordAnalysis(entry: AnalysisEntry): Promise<string> {
   return docRef.id;
 }
 
+// Audits used since `since`: one per analysis, plus any extraAuditCost (an App
+// audit flow counts as 2). Falls back to a plain count if the aggregate fails.
 export async function countAnalysesSince(userId: string, since: Date): Promise<number> {
   const q = query(
     collection(db, "analyses"),
     where("userId", "==", userId),
     where("createdAt", ">=", Timestamp.fromDate(since))
   );
-  const snapshot = await getCountFromServer(q);
-  return snapshot.data().count;
+  try {
+    const snapshot = await getAggregateFromServer(q, { n: count(), extra: sum("extraAuditCost") });
+    const { n, extra } = snapshot.data();
+    return n + (extra || 0);
+  } catch (err) {
+    console.error("Usage aggregate failed, counting analyses instead:", err);
+    const snapshot = await getCountFromServer(q);
+    return snapshot.data().count;
+  }
 }
 
 export interface AnalysisRecord {
