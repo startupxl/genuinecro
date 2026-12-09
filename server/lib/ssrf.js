@@ -96,8 +96,9 @@ export function isPrivateAddress(ip) {
 }
 
 // Cheap synchronous check (no DNS) for URLs we hand to a third-party scraper
-// (Firecrawl). It won't stop DNS tricks, but it rejects obviously internal
-// targets and junk input before we spend an API call on them.
+// (Firecrawl, via pageFetcher.js, whose direct fallback uses safeFetch). It
+// won't stop DNS tricks, but it rejects obviously internal targets and junk
+// input before we spend an API call on them.
 export function validateTargetUrl(rawUrl) {
   if (typeof rawUrl !== "string" || rawUrl.length > 2048) throw new UnsafeUrlError("Invalid URL");
   let url;
