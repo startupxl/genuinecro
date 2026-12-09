@@ -5,7 +5,7 @@ global.fetch = fetchMock;
 
 process.env.OPENAI_API_KEY = "test-openai-key";
 
-const { callOpenAI, callOpenAIVision } = await import("./openai.js");
+const { callOpenAI, callOpenAIVision, callOpenAIVisionMulti } = await import("./openai.js");
 
 describe("callOpenAI", () => {
   beforeEach(() => {
@@ -94,5 +94,49 @@ describe("callOpenAIVision", () => {
   it("throws when the response is not ok", async () => {
     fetchMock.mockResolvedValue({ ok: false, status: 429, text: async () => "rate limited" });
     await expect(callOpenAIVision("prompt", "data:image/png;base64,abc123")).rejects.toThrow();
+  });
+});
+
+describe("callOpenAIVisionMulti", () => {
+  beforeEach(() => {
+    fetchMock.mockReset();
+    fetchMock.mockResolvedValue({ ok: true, json: async () => ({ choices: [{ message: { content: '{"journeyScore": 60}' } }] }) });
+  });
+
+  it("sends one image part per frame, in order, with the requested detail", async () => {
+    const result = await callOpenAIVisionMulti("journey", ["data:image/jpeg;base64,AAA", "data:image/jpeg;base64,BBB"], { detail: "low" });
+    expect(result).toEqual({ journeyScore: 60 });
+    const body = JSON.parse(fetchMock.mock.calls[0][1].body);
+    expect(body.messages[1].content).toEqual([
+      { type: "text", text: "journey" },
+      { type: "image_url", image_url: { url: "data:image/jpeg;base64,AAA", detail: "low" } },
+      { type: "image_url", image_url: { url: "data:image/jpeg;base64,BBB", detail: "low" } },
+    ]);
+  });
+
+  it("passes an abort signal when given a timeout", async () => {
+    await callOpenAIVisionMulti("journey", ["data:image/jpeg;base64,AAA"], { timeoutMs: 100_000 });
+    expect(fetchMock.mock.calls[0][1].signal).toBeDefined();
+  });
+
+  it("reports a timed-out call as a timeout, not a parse failure", async () => {
+    fetchMock.mockImplementation((_url, { signal }) => new Promise((_resolve, reject) => {
+      signal.addEventListener("abort", () => reject(Object.assign(new Error("aborted"), { name: "AbortError" })));
+    }));
+    await expect(callOpenAIVisionMulti("journey", ["data:image/jpeg;base64,AAA"], { timeoutMs: 10 })).rejects.toThrow(/timed out/i);
+  });
+});
+
+describe("callOpenAIVision with a timeout", () => {
+  beforeEach(() => {
+    fetchMock.mockReset();
+    fetchMock.mockResolvedValue({ ok: true, json: async () => ({ choices: [{ message: { content: "{}" } }] }) });
+  });
+
+  it("passes an abort signal only when a timeout is given", async () => {
+    await callOpenAIVision("p", "data:image/png;base64,abc");
+    expect(fetchMock.mock.calls[0][1].signal).toBeUndefined();
+    await callOpenAIVision("p", "data:image/png;base64,abc", { timeoutMs: 100_000 });
+    expect(fetchMock.mock.calls[1][1].signal).toBeDefined();
   });
 });
