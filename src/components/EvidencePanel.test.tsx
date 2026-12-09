@@ -108,6 +108,17 @@ describe("EvidencePanel", () => {
     expect(screen.getByText(/Assumes ~1,000 weekly visitors/)).toBeInTheDocument();
   });
 
+  it("hides the A/B test card when the finding has no test idea (e.g. an app audit of design frames)", () => {
+    render(<EvidencePanel point={buildPoint({ abTest: { testName: "", hypothesis: "", control: "", variant: "", metric: "", duration: "" } })} />);
+    expect(screen.queryByText(/A\/B test recommendation/i)).not.toBeInTheDocument();
+  });
+
+  it("leaves out the Duration row when a test idea has no duration (we don't estimate one for app flows)", () => {
+    render(<EvidencePanel point={buildPoint({ abTest: { testName: "Back link", hypothesis: "H", control: "C", variant: "V", metric: "Completion", duration: "" } })} />);
+    expect(screen.getByText(/A\/B test recommendation/i)).toBeInTheDocument();
+    expect(screen.queryByText("Duration")).not.toBeInTheDocument();
+  });
+
   it("omits the duration rationale line when the A/B test recommendation doesn't carry one", () => {
     render(<EvidencePanel point={buildPoint()} />);
     expect(screen.queryByText("Why this duration?")).not.toBeInTheDocument();

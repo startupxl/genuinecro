@@ -402,7 +402,8 @@ const EvidencePanel = ({ point, siteSettings }: EvidencePanelProps) => {
                 )}
               </div>
 
-              {/* A/B Test Recommendation */}
+              {/* A/B Test Recommendation (absent for findings with no test idea, e.g. app audits of design frames) */}
+              {(point.abTest?.hypothesis || point.abTest?.variant) && (
               <div>
                 <div className="flex items-center gap-2 mb-2">
                   <FlaskConical className="h-3.5 w-3.5 text-primary" />
@@ -433,10 +434,12 @@ const EvidencePanel = ({ point, siteSettings }: EvidencePanelProps) => {
                       <span className="text-[10px] text-muted-foreground block mb-0.5">Primary metric</span>
                       <span className="text-xs font-medium text-foreground">{point.abTest.metric}</span>
                     </div>
+                    {point.abTest.duration && (
                     <div>
                       <span className="text-[10px] text-muted-foreground block mb-0.5">Duration</span>
                       <span className="text-xs font-medium text-foreground">{point.abTest.duration}</span>
                     </div>
+                    )}
                   </div>
                   {point.abTest.durationRationale && (
                     <div className="pt-2 border-t border-primary/10">
@@ -446,6 +449,7 @@ const EvidencePanel = ({ point, siteSettings }: EvidencePanelProps) => {
                   )}
                 </div>
               </div>
+              )}
               <div className="pt-2 border-t border-border/50">
                 <div className="flex items-center justify-between">
                   <span className="text-xs text-muted-foreground">

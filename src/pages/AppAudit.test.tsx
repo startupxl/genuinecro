@@ -311,4 +311,30 @@ describe("AppAudit flow mode", () => {
     fireEvent.click(screen.getByRole("button", { name: /Import frames/i }));
     await waitFor(() => expect(toastErrorMock).toHaveBeenCalledWith("Figma import failed", expect.objectContaining({ description: expect.stringMatching(/upload them instead/) })));
   });
+
+  it("treats uploaded screens as the live app by default and sends that source", async () => {
+    analyzeAppFlowMock.mockResolvedValue(flowResult());
+    await openFlowTab();
+    expect(screen.getByRole("radio", { name: /Live app/i })).toBeChecked();
+    await uploadFlowFiles(["a.png", "b.png"]);
+    fireEvent.change(screen.getByPlaceholderText(/New user onboarding/i), { target: { value: "Checkout" } });
+    fireEvent.click(screen.getByRole("button", { name: /Run flow audit/i }));
+    await waitFor(() => expect(analyzeAppFlowMock).toHaveBeenCalled());
+    expect(analyzeAppFlowMock.mock.calls[0][0].source).toBe("live");
+  });
+
+  it("switches to Figma design after a Figma import, and the user can switch back", async () => {
+    importFigmaFlowMock.mockResolvedValue({
+      frames: [{ id: "1:1", name: "A", imageDataUrl: "data:image/jpeg;base64,a" }, { id: "1:2", name: "B", imageDataUrl: "data:image/jpeg;base64,b" }],
+      orderSource: "prototype",
+      totalFrames: 2,
+    });
+    await openFlowTab();
+    fireEvent.change(screen.getByLabelText("Figma link"), { target: { value: "https://www.figma.com/design/K/App" } });
+    fireEvent.change(screen.getByLabelText("Figma personal access token"), { target: { value: "figd_secret" } });
+    fireEvent.click(screen.getByRole("button", { name: /Import frames/i }));
+    await waitFor(() => expect(screen.getByRole("radio", { name: /Figma design/i })).toBeChecked());
+    fireEvent.click(screen.getByRole("radio", { name: /Live app/i }));
+    expect(screen.getByRole("radio", { name: /Live app/i })).toBeChecked();
+  });
 });

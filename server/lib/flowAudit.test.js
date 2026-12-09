@@ -131,4 +131,42 @@ describe("runFlowAudit", () => {
     await expect(runFlowAudit({ flowName: "F", context: "", steps }, deps)).rejects.toThrow("AI unavailable");
     expect(deps.saveScreenshot).not.toHaveBeenCalled();
   });
+
+  it("passes the source to both prompts and returns it on the result", async () => {
+    const deps = makeDeps();
+    const result = await runFlowAudit({ flowName: "F", context: "", steps, source: "live" }, deps);
+    expect(deps.callOpenAIVisionMulti.mock.calls[0][0].toLowerCase()).toContain("live product");
+    expect(deps.callOpenAIVision.mock.calls[0][0]).toContain('"abTest"');
+    expect(result.flowSource).toBe("live");
+  });
+
+  it("turns a live-app finding's test idea into its abTest, without durations or uplift claims", async () => {
+    const deps = makeDeps({
+      journey: async () => ({
+        journeyScore: 50,
+        frictionPoints: [{
+          title: "No way back from sign up", fromStep: 2, toStep: 3,
+          abTest: { hypothesis: "Adding a back link will lift completion by 15%", control: "No back link", variant: "Back link top-left", metric: "Sign-up completion rate" },
+        }, {
+          title: "Button moves", fromStep: 1, toStep: 2,
+          abTest: { hypothesis: "Keeping the button in one place reduces hesitation", control: "Moves", variant: "Fixed", metric: "Step 2 completion" },
+        }],
+      }),
+    });
+    const result = await runFlowAudit({ flowName: "F", context: "", steps, source: "live" }, deps);
+    expect(result.frictionPoints[0].abTest).toEqual({
+      testName: "No way back from sign up", hypothesis: "", control: "No back link", variant: "Back link top-left",
+      metric: "Sign-up completion rate", duration: "", durationRationale: "",
+    });
+    expect(result.frictionPoints[1].abTest.hypothesis).toBe("Keeping the button in one place reduces hesitation");
+  });
+
+  it("gives design frames no A/B test, and defaults an unknown source to live", async () => {
+    const design = await runFlowAudit({ flowName: "F", context: "", steps, source: "design" }, makeDeps());
+    expect(design.flowSource).toBe("design");
+    expect(design.frictionPoints.every((fp) => fp.abTest.hypothesis === "")).toBe(true);
+    const unknown = await runFlowAudit({ flowName: "F", context: "", steps }, makeDeps());
+    expect(unknown.flowSource).toBe("live");
+  });
 });
+

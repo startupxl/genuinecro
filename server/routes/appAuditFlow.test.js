@@ -105,9 +105,17 @@ describe("POST /api/app-audit/flow", () => {
       flowName: "Onboarding",
       context: "Create a project",
       steps: steps(3),
+      source: "live",
     });
     await wait();
     expect(refundSlotMock).not.toHaveBeenCalled();
+  });
+
+  it("passes a design source through, and treats anything else as live", async () => {
+    await post({ flowName: "F", steps: steps(2), source: "design" });
+    expect(runFlowAuditMock.mock.calls[0][0].source).toBe("design");
+    await post({ flowName: "F", steps: steps(2), source: "bogus" });
+    expect(runFlowAuditMock.mock.calls[1][0].source).toBe("live");
   });
 
   it("refuses with quota_exceeded when fewer than 2 audits are left", async () => {

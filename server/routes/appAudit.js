@@ -105,7 +105,8 @@ function validateFlow(body) {
   }
   if (totalBytes > MAX_FLOW_BYTES) return { error: "The screens add up to more than 20 MB. Use smaller images." };
 
-  return { flowName, context: typeof body?.context === "string" ? body.context.trim().slice(0, 2000) : "", steps };
+  const source = body?.source === "design" ? "design" : "live";
+  return { flowName, context: typeof body?.context === "string" ? body.context.trim().slice(0, 2000) : "", steps, source };
 }
 
 router.post("/flow", async (req, res) => {
@@ -137,7 +138,7 @@ router.post("/flow", async (req, res) => {
       });
     }
 
-    const result = await runFlowAudit({ flowName: input.flowName, context: input.context, steps: input.steps });
+    const result = await runFlowAudit({ flowName: input.flowName, context: input.context, steps: input.steps, source: input.source });
     res.json({ success: true, data: result });
   } catch (error) {
     console.error("Flow audit error:", error instanceof Error ? error.message : error);

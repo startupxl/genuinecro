@@ -90,3 +90,33 @@ describe("buildFlowJourneyPrompt", () => {
     expect(lower).toContain("do not invent statistics");
   });
 });
+
+describe("flow prompts by source (Figma design vs live app)", () => {
+  const labels = ["Welcome", "Sign up"];
+
+  it("frames live-app screens as changes to A/B test, and asks for a test idea per finding", () => {
+    const prompt = buildFlowJourneyPrompt("Onboarding", "", labels, "live");
+    expect(prompt.toLowerCase()).toContain("live product");
+    expect(prompt).toContain('"abTest"');
+    expect(prompt).toContain('"hypothesis"');
+    expect(prompt).toContain('"metric"');
+    expect(prompt.toLowerCase()).toContain("no durations");
+  });
+
+  it("frames design frames as fixes to make before building, with no A/B test idea", () => {
+    const prompt = buildFlowJourneyPrompt("Onboarding", "", labels, "design");
+    expect(prompt.toLowerCase()).toContain("design");
+    expect(prompt.toLowerCase()).toContain("usability test");
+    expect(prompt).not.toContain('"abTest"');
+  });
+
+  it("asks a live-app screen review for a test idea too", () => {
+    const step = { index: 1, total: 2, flowName: "Onboarding", source: "live" };
+    expect(buildAppAuditPrompt("Welcome", "", step)).toContain('"abTest"');
+    expect(buildAppAuditPrompt("Welcome", "", { ...step, source: "design" })).not.toContain('"abTest"');
+  });
+
+  it("leaves the single-screen prompt without a test idea", () => {
+    expect(buildAppAuditPrompt("Dashboard", "")).not.toContain('"abTest"');
+  });
+});

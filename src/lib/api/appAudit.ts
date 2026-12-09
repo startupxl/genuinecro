@@ -26,6 +26,8 @@ export async function analyzeAppScreen(input: AppAuditInput): Promise<AnalysisRe
 export interface AppFlowInput {
   flowName: string;
   context?: string;
+  /** Design frames (e.g. Figma) or screenshots of the live app. */
+  source?: "design" | "live";
   steps: { label: string; imageDataUrl: string }[];
 }
 

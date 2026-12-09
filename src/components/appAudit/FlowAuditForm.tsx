@@ -62,6 +62,8 @@ const FlowAuditForm = ({ auditsLeft, trackAnalysis, onComplete }: FlowAuditFormP
   const [context, setContext] = useState("");
   const [dragActive, setDragActive] = useState(false);
   const [running, setRunning] = useState(false);
+  // Live-app screenshots get A/B test ideas; design frames get fixes to make before building.
+  const [source, setSource] = useState<"live" | "design">("live");
 
   const [figmaUrl, setFigmaUrl] = useState("");
   // The token lives only in this component's state for the one import call.
@@ -132,6 +134,7 @@ const FlowAuditForm = ({ auditsLeft, trackAnalysis, onComplete }: FlowAuditFormP
         imported.frames.map(async (f) => ({ key: nextKey(), label: f.name, imageDataUrl: await prepareImage(f.imageDataUrl) })),
       );
       addSteps(prepared);
+      setSource("design");
       const notes: string[] = [];
       if (imported.orderSource === "canvas") {
         notes.push("No prototype links were found, so the screens are in canvas order. Check the order before running.");
@@ -157,6 +160,7 @@ const FlowAuditForm = ({ auditsLeft, trackAnalysis, onComplete }: FlowAuditFormP
       const result = await analyzeAppFlow({
         flowName: name,
         context: context.trim() || undefined,
+        source,
         steps: steps.map((s, i) => ({ label: s.label.trim() || `Screen ${i + 1}`, imageDataUrl: s.imageDataUrl })),
       });
 
@@ -185,8 +189,9 @@ const FlowAuditForm = ({ auditsLeft, trackAnalysis, onComplete }: FlowAuditFormP
   return (
     <div>
       <p className="text-sm text-muted-foreground mb-5">
-        Add the screens of one flow in order (a Figma prototype, onboarding, an upgrade path) and get each screen reviewed plus
-        the journey between them: drop-off risk, dead ends, missing back paths, inconsistent patterns and steps you could cut.
+        Add the screens of one flow in order, from your live app or a Figma design (onboarding, checkout, an upgrade path), and
+        get each screen reviewed plus the journey between them: drop-off risk, dead ends, missing back paths, inconsistent
+        patterns and steps you could cut. Live-app flows also get an A/B test idea for each finding.
       </p>
 
       <div className="grid gap-3 md:grid-cols-2">
@@ -308,6 +313,36 @@ const FlowAuditForm = ({ auditsLeft, trackAnalysis, onComplete }: FlowAuditFormP
       </div>
 
       <div className="mt-5 space-y-3">
+        <fieldset>
+          <legend className="text-[13px] font-medium text-foreground mb-1.5">These screens are</legend>
+          <div className="flex flex-wrap gap-2">
+            {([
+              { id: "live", label: "Live app", hint: "Screenshots of the real product. Findings come with A/B test ideas." },
+              { id: "design", label: "Figma design", hint: "Design frames. Findings are fixes to make before it's built." },
+            ] as const).map((opt) => (
+              <label
+                key={opt.id}
+                className={`flex-1 min-w-[14rem] cursor-pointer rounded-lg border p-2.5 transition-colors ${
+                  source === opt.id ? "border-primary bg-primary/5" : "border-border hover:border-primary/40"
+                }`}
+              >
+                <span className="flex items-center gap-2 text-[13px] font-medium text-foreground">
+                  <input
+                    type="radio"
+                    name="flow-source"
+                    value={opt.id}
+                    checked={source === opt.id}
+                    onChange={() => setSource(opt.id)}
+                    disabled={running}
+                    className="accent-[hsl(var(--primary))]"
+                  />
+                  {opt.label}
+                </span>
+                <span className="block text-[11px] text-muted-foreground mt-0.5 pl-5">{opt.hint}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
         <div>
           <label htmlFor="flow-name" className="text-[13px] font-medium text-foreground block mb-1.5">Flow name</label>
           <input

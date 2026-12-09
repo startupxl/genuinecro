@@ -28,4 +28,11 @@ describe("FlowStrip", () => {
     render(<FlowStrip steps={steps} journeyAnalyzed={false} />);
     expect(screen.getByText(/journey review couldn't run/i)).toBeInTheDocument();
   });
+
+  it("says whether the screens are the live app or a design", () => {
+    const { rerender } = render(<FlowStrip steps={steps} source="live" />);
+    expect(screen.getByText(/Live app/)).toBeInTheDocument();
+    rerender(<FlowStrip steps={steps} source="design" />);
+    expect(screen.getByText(/Design frames/)).toBeInTheDocument();
+  });
 });

@@ -197,6 +197,8 @@ export interface AnalysisResult {
   topIssues?: string[];
   insightSummary?: InsightSummary;
   conversionGoal?: ConversionGoal;
+  /** App audit flows only: whether the screens are design frames or the live app. */
+  flowSource?: "design" | "live";
   /** App audit flows only: the screens in order. */
   flowSteps?: FlowStep[];
   /** App audit flows only: steps whose own review failed. */

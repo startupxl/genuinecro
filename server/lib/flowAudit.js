@@ -11,6 +11,26 @@ import { saveScreenshot } from "./screenshotStorage.js";
 export const FLOW_AI_TIMEOUT_MS = 100_000;
 const JOURNEY_CATEGORIES = new Set(["user-journey", "onboarding-friction", "navigation", "ux-clarity"]);
 const EMPTY_AB_TEST = { testName: "", hypothesis: "", control: "", variant: "", metric: "", duration: "", durationRationale: "" };
+export const FLOW_SOURCES = new Set(["design", "live"]);
+
+const text = (v) => (typeof v === "string" ? v.trim().slice(0, 500) : "");
+
+// A live-app finding's test idea, in the abTest shape the report and the Test
+// brief writer read. Durations stay empty: we don't estimate them. A hypothesis
+// that claims an uplift figure is dropped, same rule as expected effects.
+function toAbTest(idea, title) {
+  if (!idea || typeof idea !== "object") return EMPTY_AB_TEST;
+  const result = {
+    testName: text(title),
+    hypothesis: sanitizeExpectedEffect(text(idea.hypothesis)),
+    control: text(idea.control),
+    variant: text(idea.variant),
+    metric: text(idea.metric),
+    duration: "",
+    durationRationale: "",
+  };
+  return result.hypothesis || result.variant ? result : EMPTY_AB_TEST;
+}
 
 const defaultDeps = { callOpenAIVision, callOpenAIVisionMulti, saveScreenshot };
 
@@ -20,7 +40,7 @@ const clampStep = (value, total, fallback) => {
 };
 const score = (value) => (typeof value === "number" && Number.isFinite(value) ? Math.round(value) : null);
 
-function basePoint(fp, id, selector, screenshotUrl, category) {
+function basePoint(fp, id, selector, screenshotUrl, category, live) {
   return {
     id,
     category,
@@ -34,23 +54,25 @@ function basePoint(fp, id, selector, screenshotUrl, category) {
     insightCluster: "",
     sourceCitation: null,
     screenshotUrl,
-    abTest: EMPTY_AB_TEST,
+    abTest: live ? toAbTest(fp.abTest, fp.title || "Issue detected") : EMPTY_AB_TEST,
   };
 }
 
-export async function runFlowAudit({ flowName, context, steps }, deps = defaultDeps) {
+export async function runFlowAudit({ flowName, context, steps, source }, deps = defaultDeps) {
+  const flowSource = FLOW_SOURCES.has(source) ? source : "live";
+  const live = flowSource === "live";
   const total = steps.length;
   const labels = steps.map((s) => s.label);
 
   const screenCalls = steps.map((s, i) =>
     deps.callOpenAIVision(
-      buildAppAuditPrompt(s.label, context, { index: i + 1, total, flowName }),
+      buildAppAuditPrompt(s.label, context, { index: i + 1, total, flowName, source: flowSource }),
       s.imageDataUrl,
       { timeoutMs: FLOW_AI_TIMEOUT_MS },
     ),
   );
   const journeyCall = deps.callOpenAIVisionMulti(
-    buildFlowJourneyPrompt(flowName, context, labels),
+    buildFlowJourneyPrompt(flowName, context, labels, flowSource),
     steps.map((s) => s.imageDataUrl),
     { detail: "low", timeoutMs: FLOW_AI_TIMEOUT_MS },
   );
@@ -74,12 +96,12 @@ export async function runFlowAudit({ flowName, context, steps }, deps = defaultD
     const to = Math.max(from, clampStep(fp.toStep, total, from));
     const span = from === to ? `Step ${from}` : `Step ${from} → ${to}`;
     const category = JOURNEY_CATEGORIES.has(fp.category) ? fp.category : "user-journey";
-    return basePoint(fp, `j-${n + 1}`, `Journey · ${span}`, urls[from - 1], category);
+    return basePoint(fp, `j-${n + 1}`, `Journey · ${span}`, urls[from - 1], category, live);
   });
 
   const screenPoints = screens.flatMap((data, i) =>
     (data?.frictionPoints || []).map((fp, n) =>
-      basePoint(fp, `s${i + 1}-${n + 1}`, `Step ${i + 1} · ${labels[i]} — ${fp.location || "screen"}`, urls[i], fp.category || "ux-clarity"),
+      basePoint(fp, `s${i + 1}-${n + 1}`, `Step ${i + 1} · ${labels[i]} — ${fp.location || "screen"}`, urls[i], fp.category || "ux-clarity", live),
     ),
   );
 
@@ -99,6 +121,7 @@ export async function runFlowAudit({ flowName, context, steps }, deps = defaultD
     timestamp: new Date().toISOString(),
     device: "desktop",
     analysisType: "app-flow",
+    flowSource,
     screenshotUrl: urls[0],
     conversionScore: overall,
     grade: journey?.grade || screens.find((d) => d?.grade)?.grade || "Needs Optimization",

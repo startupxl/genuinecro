@@ -370,7 +370,7 @@ const AnalysisView = ({ result, onNewAnalysis, onGoHome, analysisId }: AnalysisV
         {/* The list pane is a size container: once it can hold two readable cards side by side, the list becomes two columns. */}
         <div className="flex-1 overflow-y-auto p-3 md:p-4 [container-type:inline-size]">
           {result.flowSteps && result.flowSteps.length > 0 && (
-            <FlowStrip steps={result.flowSteps} skippedSteps={result.skippedSteps} journeyAnalyzed={result.journeyAnalyzed} />
+            <FlowStrip steps={result.flowSteps} skippedSteps={result.skippedSteps} journeyAnalyzed={result.journeyAnalyzed} source={result.flowSource} />
           )}
           <div
             data-testid="friction-list"
