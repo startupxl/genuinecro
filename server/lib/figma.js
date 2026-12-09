@@ -158,6 +158,31 @@ function errorForStatus(res) {
 }
 
 const TIMED_OUT = "Figma took too long to respond. Try again, or upload the frames instead.";
+const FILE_TOO_LARGE =
+  "That Figma file is too large to read in one go. Link to the page or frame the flow is on, or upload the frames instead.";
+const RENDER_TOO_LARGE = "A rendered frame is larger than 8 MB. Export smaller frames and upload them instead.";
+
+// Reads a body into a Buffer, stopping past maxBytes. Content-Length is checked
+// first, but compressed or chunked responses don't announce their real size, so
+// the count while streaming is what actually protects server memory.
+async function readCapped(res, maxBytes, tooLargeMessage) {
+  if (Number(res.headers?.get?.("content-length")) > maxBytes) throw new FigmaError(413, tooLargeMessage);
+  if (!res.body?.getReader) return null; // non-streaming test doubles: caller uses json()/arrayBuffer()
+  const reader = res.body.getReader();
+  const chunks = [];
+  let received = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    received += value.byteLength;
+    if (received > maxBytes) {
+      await reader.cancel().catch(() => {});
+      throw new FigmaError(413, tooLargeMessage);
+    }
+    chunks.push(value);
+  }
+  return Buffer.concat(chunks);
+}
 
 // Network failures and the import deadline become a 504 with an "upload
 // instead" message; the underlying error is dropped (it says nothing useful
@@ -166,10 +191,8 @@ async function figmaApi(path, token, fetchImpl, signal) {
   try {
     const res = await fetchImpl(`${FIGMA_API}${path}`, { headers: { "X-Figma-Token": token }, signal });
     if (!res.ok) throw errorForStatus(res);
-    if (Number(res.headers?.get?.("content-length")) > MAX_FILE_JSON_BYTES) {
-      throw new FigmaError(413, "That Figma file is too large to read in one go. Link to the page or frame the flow is on, or upload the frames instead.");
-    }
-    return await res.json();
+    const bytes = await readCapped(res, MAX_FILE_JSON_BYTES, FILE_TOO_LARGE);
+    return bytes ? JSON.parse(bytes.toString("utf8")) : await res.json();
   } catch (err) {
     if (err instanceof FigmaError) throw err;
     throw new FigmaError(504, TIMED_OUT);
@@ -181,10 +204,7 @@ async function downloadRender(url, fetchImpl, signal) {
   try {
     const res = await fetchImpl(url, { signal });
     if (!res.ok) throw new FigmaError(502, "Figma couldn't render one of the frames. Try again, or upload the frames instead.");
-    if (Number(res.headers?.get?.("content-length")) > MAX_SCREENSHOT_BYTES) {
-      throw new FigmaError(413, "A rendered frame is larger than 8 MB. Export smaller frames and upload them instead.");
-    }
-    buffer = Buffer.from(await res.arrayBuffer());
+    buffer = (await readCapped(res, MAX_SCREENSHOT_BYTES, RENDER_TOO_LARGE)) || Buffer.from(await res.arrayBuffer());
   } catch (err) {
     if (err instanceof FigmaError) throw err;
     throw new FigmaError(504, TIMED_OUT);

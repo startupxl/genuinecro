@@ -156,6 +156,39 @@ describe("fetchFigmaFlow limits", () => {
     expect(json).not.toHaveBeenCalled();
   });
 
+  // A response whose size isn't announced (chunked/compressed), streamed in 1 MB chunks.
+  const unannounced = (megabytes) => {
+    const chunk = new Uint8Array(1024 * 1024).fill(32);
+    let sent = 0;
+    const stream = new ReadableStream({
+      pull(controller) {
+        if (sent++ < megabytes) controller.enqueue(chunk);
+        else controller.close();
+      },
+    });
+    return new Response(stream, { status: 200 });
+  };
+
+  it("stops reading a Figma file that turns out too large even without a Content-Length", async () => {
+    const fetchImpl = vi.fn(async () => unannounced(60));
+    const err = await fetchFigmaFlow({ url: "https://www.figma.com/design/KEY/App", token: TOKEN, fetchImpl }).catch((e) => e);
+    expect(err).toBeInstanceOf(FigmaError);
+    expect(err.status).toBe(413);
+    expect(err.message).toMatch(/upload/i);
+  });
+
+  it("stops downloading a rendered frame past 8 MB even without a Content-Length", async () => {
+    const fetchImpl = vi.fn(async (url) => {
+      const u = String(url);
+      if (u.includes("/v1/files/")) return new Response(JSON.stringify(doc(page([frame("1:1", { links: ["1:2"] }), frame("1:2")]))));
+      if (u.includes("/v1/images/")) return new Response(JSON.stringify({ err: null, images: { "1:1": "https://s3.example/a.jpg", "1:2": "https://s3.example/b.jpg" } }));
+      return unannounced(9);
+    });
+    const err = await fetchFigmaFlow({ url: "https://www.figma.com/design/KEY/App", token: TOKEN, fetchImpl }).catch((e) => e);
+    expect(err).toBeInstanceOf(FigmaError);
+    expect(err.status).toBe(413);
+  });
+
   it("gives the whole import one deadline, including reading the response body, and reports it as a timeout", async () => {
     const fetchImpl = vi.fn(async (_url, { signal }) => ({
       ok: true,
