@@ -1,6 +1,11 @@
 import { useState } from "react";
 import PublicToolLayout from "@/components/PublicToolLayout";
+import TestValuationPanel from "@/components/TestValuationPanel";
 import { runSignificanceTest, type SignificanceTestResult } from "@/lib/stats/abTestStats";
+
+function signed(n: number, digits: number): string {
+  return `${n >= 0 ? "+" : "−"}${Math.abs(n).toFixed(digits)}`;
+}
 
 const SignificanceCalculator = () => {
   const [controlVisitors, setControlVisitors] = useState("");
@@ -8,11 +13,13 @@ const SignificanceCalculator = () => {
   const [variantVisitors, setVariantVisitors] = useState("");
   const [variantConversions, setVariantConversions] = useState("");
   const [result, setResult] = useState<SignificanceTestResult | null>(null);
+  const [testedVisitors, setTestedVisitors] = useState({ control: 0, variant: 0 });
 
   const isComplete = controlVisitors !== "" && controlConversions !== "" && variantVisitors !== "" && variantConversions !== "";
 
   const handleCalculate = () => {
     if (!isComplete) return;
+    setTestedVisitors({ control: Number(controlVisitors), variant: Number(variantVisitors) });
     setResult(
       runSignificanceTest({
         controlVisitors: Number(controlVisitors),
@@ -100,6 +107,11 @@ const SignificanceCalculator = () => {
             <p className="text-xs text-muted-foreground mt-1">
               p-value: {result.pValue.toFixed(4)} · z-score: {result.zScore.toFixed(2)}
             </p>
+            <p className="text-xs text-muted-foreground mt-1">
+              {result.confidenceLevel}% range of the lift: {signed(result.relativeLiftInterval.low, 1)}% to{" "}
+              {signed(result.relativeLiftInterval.high, 1)}% ({signed(result.absoluteLiftInterval.low, 2)} to{" "}
+              {signed(result.absoluteLiftInterval.high, 2)} percentage points)
+            </p>
           </div>
           <div className="grid grid-cols-3 gap-3">
             <div className="bg-surface border border-border rounded-lg p-3">
@@ -119,6 +131,10 @@ const SignificanceCalculator = () => {
             </div>
           </div>
         </div>
+      )}
+
+      {result && (
+        <TestValuationPanel controlVisitors={testedVisitors.control} variantVisitors={testedVisitors.variant} result={result} />
       )}
     </PublicToolLayout>
   );
