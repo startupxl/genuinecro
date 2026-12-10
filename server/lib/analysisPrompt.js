@@ -14,13 +14,6 @@ export const SCORING_CATEGORIES = {
   "checkout-friction": { weight: 0.05, label: "Checkout Friction" },
 };
 
-// ── Benchmark data (from BENCHMARK.md) ──
-export const DEVICE_BENCHMARKS = {
-  mobile: { conversionRate: "2.7–2.8%", addToCart: "6–8%", cartAbandonment: "70–72%", trafficShare: "76–77%" },
-  desktop: { conversionRate: "2.7–2.8%", addToCart: "6–8%", cartAbandonment: "68–70%", trafficShare: "22–23%" },
-  tablet: { conversionRate: "~2.9%", addToCart: "7–9%", cartAbandonment: "65–68%", trafficShare: "~1–2%" },
-};
-
 // ── The 100+ rules organized by scoring category ──
 const RULES_REFERENCE = `
 ## A. Content Hierarchy (10 rules)
@@ -48,7 +41,7 @@ Customer reviews visible; Ratings displayed; Real testimonials; Trust badges (pa
 Fields ≤5; Autofill enabled; Guest checkout; No forced signup; Inline validation; Clear error messages; Mobile keyboard optimized; Dropdowns minimized; Progress indicator; No unnecessary fields.
 
 ## I. CTA Effectiveness (10 rules)
-Primary CTA visible without scroll; Only 1 dominant CTA; Action-oriented CTA language; High CTA contrast; CTA repeated logically; Pricing visible and clear; Transparent pricing; No hidden fees; CTA click-through rate vs benchmark; Form completion rate vs benchmark.
+Primary CTA visible without scroll; Only 1 dominant CTA; Action-oriented CTA language; High CTA contrast; CTA repeated logically; Pricing visible and clear; Transparent pricing; No hidden fees; CTA stands out as the obvious next step; Forms look quick to complete.
 
 ## J. Checkout Friction (5 rules)
 Shipping cost shown early; Taxes visible; Multiple payment options; Fast checkout (<3 steps); Save cart.
@@ -94,7 +87,6 @@ ${list}`;
 export function buildAnalysisPrompt(analysisType, markdown, url, device, siteType) {
   const typeLabel = ANALYSIS_TYPE_LABELS[analysisType] || analysisType;
   const emphasis = ANALYSIS_TYPE_EMPHASIS[analysisType] || ANALYSIS_TYPE_EMPHASIS.homepage;
-  const deviceBench = DEVICE_BENCHMARKS[device] || DEVICE_BENCHMARKS.desktop;
   const criteriaSection = buildCriteriaSection(analysisType);
   const siteTypeLabel = SITE_TYPE_LABELS[siteType];
 
@@ -125,12 +117,6 @@ Severity mapping: 90–100 = Elite | 75–89 = Strong | 50–74 = Needs Optimiza
 - If no trust signals found → reduce score by 20%
 - If checkout has >3 steps or >5 form fields → cap Checkout Friction at 50
 
-## DEVICE BENCHMARKS (Global Averages)
-- Conversion Rate: ${deviceBench.conversionRate}
-- Add-to-Cart Rate: ${deviceBench.addToCart}
-- Cart Abandonment: ${deviceBench.cartAbandonment}
-- Traffic Share: ${deviceBench.trafficShare}
-
 ## THE 100+ RULE ENGINE — Evaluate against ALL of these:
 ${RULES_REFERENCE}
 ${criteriaSection}
@@ -146,11 +132,11 @@ ${criteriaSection}
 7. Group issues into insight clusters: Trust Gap, Clarity Gap, Effort Gap, Motivation Gap
 8. For the A/B test "duration", never give a bare guess. Base it on two factors and say so in "durationRationale":
    (a) run for at least 1-2 full weeks regardless of traffic, to average out weekday/weekend behavior differences;
-   (b) the site needs enough conversions per variant to trust the result — lower-traffic pages or smaller expected
-   effects (judge from impactScore) need longer. Use the device's baseline conversion rate above as the
-   reference point, and state the assumption in plain language so the reader can judge whether it fits their real
-   traffic, e.g. "Assumes traffic sufficient to reach ~300-350 conversions per variant at the ~2.7% baseline desktop
-   conversion rate — extend the test if your traffic or conversion volume is lower."
+   (b) the test needs enough conversions per variant to trust the result — lower-traffic pages or smaller expected
+   effects (judge from impactScore) need longer. You can't see this site's traffic or conversion rate, so never
+   assume or quote one; say what the reader should check, e.g. "Run for at least two full weeks, and until each
+   variant reaches the sample size the sample size calculator gives for your own conversion rate and the smallest
+   lift worth acting on — longer if your traffic is low."
 9. MESSAGE CONSISTENCY CHECK — separately from everything else, evaluate whether this page's own headline, subheadline,
    value proposition, and primary CTA tell ONE coherent story. Does the subheadline actually support the promise made
    in the headline? Does the CTA follow logically from the value proposition, or does it feel bolted on? Is the same
@@ -210,7 +196,7 @@ Return ONLY valid JSON:
       "insightCluster": "Clarity Gap",
       "effort": "low",
       "confidence": "high",
-      "abTest": { "testName": "CTA Placement", "hypothesis": "...", "control": "...", "variant": "...", "metric": "...", "duration": "2 weeks", "durationRationale": "Assumes traffic sufficient to reach ~300-350 conversions per variant at the ~2.7% baseline desktop conversion rate over 2 weeks — extend the test if your traffic or conversion volume is lower." }
+      "abTest": { "testName": "CTA Placement", "hypothesis": "...", "control": "...", "variant": "...", "metric": "...", "duration": "2 weeks", "durationRationale": "Run for at least two full weeks to cover weekday and weekend behavior, and until each variant reaches the sample size the sample size calculator gives for your own conversion rate — longer if your traffic is low." }
     }
   ],
   "benchmark": {
