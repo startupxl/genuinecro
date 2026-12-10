@@ -6,7 +6,7 @@ const PrivacyPolicy = () => {
     <AppShell>
       <div className="max-w-3xl mx-auto w-full px-4 py-8 space-y-6">
         <h1 className="text-[1.75rem] leading-tight font-medium text-foreground font-display">Privacy policy</h1>
-        <p className="text-xs text-muted-foreground">Last updated: December 9, 2026</p>
+        <p className="text-xs text-muted-foreground">Last updated: December 10, 2026</p>
 
         <div className="prose prose-sm text-foreground space-y-4">
           <section className="space-y-2">
@@ -26,7 +26,7 @@ const PrivacyPolicy = () => {
           <section className="space-y-2">
             <h2 className="text-base font-semibold text-foreground">3. Data Storage & Security</h2>
             <p className="text-sm text-muted-foreground leading-relaxed">
-              All data is sent over HTTPS. Your account data is stored in Google Firebase (Cloud Firestore), with access rules that let each account read only its own records. We do not keep a copy of the pages you analyze. We do keep what an audit produces, for your history and action items: the URL, page type, device, date, scores, and findings (issue descriptions, suggested fixes and A/B test ideas). We also store screenshots you upload to App Audit, on our own server, so your findings can show them; business figures you enter, such as monthly traffic and average order value; your funnels and monitoring settings; and, if you connect Google Analytics, the access tokens needed to read your reports. If you create a share link for a report, anyone with the link can view that report until you revoke it. All of this is deleted when you delete your account.
+              All data is sent over HTTPS. Your account data is stored in Google Firebase (Cloud Firestore), with access rules that let each account read only its own records. We do not keep a copy of the pages you analyze. We do keep what an audit produces, for your history and action items: the URL, page type, device, date, scores, and findings (issue descriptions, suggested fixes and A/B test ideas). We also store screenshots you upload to App Audit, and the screenshot taken of each page you audit, on our own server, so your findings can show them; business figures you enter, such as monthly traffic and average order value; your funnels and monitoring settings; and, if you connect Google Analytics, the access tokens needed to read your reports. If you create a share link for a report, anyone with the link can view that report until you revoke it. All of this is deleted when you delete your account.
             </p>
           </section>
 
@@ -60,7 +60,7 @@ const PrivacyPolicy = () => {
                 <strong className="font-medium text-foreground">Google Analytics</strong>: only if you connect it. We read your analytics reports to add traffic and engagement data to your audits.
               </li>
               <li>
-                <strong className="font-medium text-foreground">Hostinger</strong>: hosts our servers, where App Audit screenshots are stored, and runs our email, such as monitoring alerts. Messages you send through our contact form go straight to our support inbox here, with your name and email address, so we can reply. They aren&apos;t deleted automatically with your account; ask us and we&apos;ll delete them.
+                <strong className="font-medium text-foreground">Hostinger</strong>: hosts our servers, where audit screenshots are stored, and runs our email, such as monitoring alerts. Messages you send through our contact form go straight to our support inbox here, with your name and email address, so we can reply. They aren&apos;t deleted automatically with your account; ask us and we&apos;ll delete them.
               </li>
               <li>
                 <strong className="font-medium text-foreground">Cloudflare Turnstile</strong>: on the contact form only, checks that a message comes from a person rather than a bot. It runs in your browser and receives technical details such as your IP address and browser information.

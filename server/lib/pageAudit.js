@@ -5,6 +5,7 @@ import { recordCategoryScores } from "./benchmarks.js";
 import { sanitizeExpectedEffect } from "./expectedEffect.js";
 import { validateTargetUrl, UnsafeUrlError } from "./ssrf.js";
 import { fetchPage, PageFetchError } from "./pageFetcher.js";
+import { storePageScreenshot } from "./pageScreenshot.js";
 import { AuditError, normalizeUrl } from "./auditError.js";
 
 // The audit behind POST /api/analyze/analyze-url, pulled out of the route
@@ -33,7 +34,10 @@ export async function analyzePage({ url, analysisType = "homepage", device = "de
     if (err instanceof PageFetchError) throw new AuditError(err.status, err.message);
     throw err;
   }
-  const { markdown, screenshotUrl } = page;
+  const { markdown } = page;
+  // Copy the screenshot to our own storage while the AI works: the provider's
+  // link expires after a day, and this one is saved with the audit.
+  const storedScreenshot = storePageScreenshot(page.screenshotUrl);
 
   const prompt = buildAnalysisPrompt(analysisType, markdown, formattedUrl, device, siteType);
 
@@ -42,8 +46,9 @@ export async function analyzePage({ url, analysisType = "homepage", device = "de
     aiData = await callOpenAI(prompt);
   } catch (err) {
     console.log("AI analysis unavailable, using heuristic analysis:", err.message);
-    return generateHeuristicAnalysis(markdown, formattedUrl, analysisType, device, screenshotUrl);
+    return generateHeuristicAnalysis(markdown, formattedUrl, analysisType, device, await storedScreenshot);
   }
+  const screenshotUrl = await storedScreenshot;
 
   const frictionPoints = (aiData.frictionPoints || []).map((fp, i) => ({
     id: `fp-${i + 1}`,

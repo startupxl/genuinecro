@@ -20,6 +20,11 @@ vi.mock("../lib/benchmarks.js", () => ({
   recordCategoryScores: (...args) => recordCategoryScoresMock(...args),
 }));
 
+const storePageScreenshotMock = vi.fn(async (url) => (url ? "/uploads/app-audits/stored.png" : null));
+vi.mock("../lib/pageScreenshot.js", () => ({
+  storePageScreenshot: (...args) => storePageScreenshotMock(...args),
+}));
+
 const fetchPageMock = vi.fn();
 vi.mock("../lib/pageFetcher.js", async (importOriginal) => {
   const actual = await importOriginal();
@@ -80,8 +85,20 @@ describe("POST /api/analyze/analyze-url", () => {
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
     expect(res.body.data.conversionScore).toBe(72);
-    expect(res.body.data.frictionPoints[0].screenshotUrl).toBe("https://shot.example/a.png");
+    expect(res.body.data.screenshotUrl).toBe("/uploads/app-audits/stored.png");
+    expect(res.body.data.frictionPoints[0].screenshotUrl).toBe("/uploads/app-audits/stored.png");
+    expect(storePageScreenshotMock).toHaveBeenCalledWith("https://shot.example/a.png");
     expect(generateHeuristicAnalysisMock).not.toHaveBeenCalled();
+  });
+
+  it("stores the screenshot for the heuristic fallback too", async () => {
+    fetchPageMock.mockResolvedValue({ markdown: "# Page content", screenshotUrl: "https://shot.example/a.png", provider: "firecrawl" });
+    callOpenAIMock.mockRejectedValue(new Error("AI unavailable"));
+    generateHeuristicAnalysisMock.mockReturnValue({ conversionScore: 40, frictionPoints: [] });
+
+    await request(buildApp()).post("/api/analyze/analyze-url").send({ url: "example.com" });
+
+    expect(generateHeuristicAnalysisMock.mock.calls[0][4]).toBe("/uploads/app-audits/stored.png");
   });
 
   it("asks the page fetcher for a screenshot on the requested device", async () => {

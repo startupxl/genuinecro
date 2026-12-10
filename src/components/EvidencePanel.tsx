@@ -66,6 +66,8 @@ const EvidencePanel = ({ point, siteSettings }: EvidencePanelProps) => {
   const revenueWhatIf = computeRevenueWhatIf(siteSettings, Number(assumedLift));
   const [copied, setCopied] = useState(false);
   const [imageExpanded, setImageExpanded] = useState(false);
+  // Older audits saved Firecrawl's screenshot link, which expires after a day.
+  const [brokenScreenshot, setBrokenScreenshot] = useState<string | null>(null);
   const [evidenceDraft, setEvidenceDraft] = useState(point?.userEvidence ?? "");
   const [savingEvidence, setSavingEvidence] = useState(false);
   const [variants, setVariants] = useState<CopyVariant[] | null>(null);
@@ -152,7 +154,7 @@ const EvidencePanel = ({ point, siteSettings }: EvidencePanelProps) => {
               </div>
 
               {/* Visual Evidence */}
-              {point.screenshotUrl && (
+              {point.screenshotUrl && point.screenshotUrl !== brokenScreenshot && (
                 <div>
                   <h4 className="text-label text-muted-foreground mb-2">
                     Visual evidence
@@ -164,6 +166,7 @@ const EvidencePanel = ({ point, siteSettings }: EvidencePanelProps) => {
                     <img
                       src={point.screenshotUrl}
                       alt={`Visual evidence for: ${point.title}`}
+                      onError={() => setBrokenScreenshot(point.screenshotUrl ?? null)}
                       className={`w-full object-cover transition-all duration-300 ${
                         imageExpanded ? "max-h-[600px]" : "max-h-[200px]"
                       }`}
