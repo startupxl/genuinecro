@@ -92,7 +92,7 @@ describe("Subscription", () => {
   it("shows Free at $0/mo with a 3 audit allowance and no subscribe button", () => {
     renderPage();
     expect(screen.getByText("$0")).toBeInTheDocument();
-    expect(screen.getByText(/3 page audits total/i)).toBeInTheDocument();
+    expect(screen.getByText(/3 page audits every 30 days/i)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Get Free/i })).not.toBeInTheDocument();
   });
 

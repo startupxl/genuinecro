@@ -56,7 +56,7 @@ const plans: PlanDef[] = [
     period: "/mo",
     bestFor: "Trying GenuineCRO before committing",
     description: "Try the full audit on a few pages. No card needed.",
-    audits: "3 page audits total",
+    audits: "3 page audits every 30 days",
     includes: [
       { text: "Desktop page audits", included: true },
       { text: "Trust and clarity checks", included: true },

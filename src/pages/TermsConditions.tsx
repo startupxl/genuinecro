@@ -32,7 +32,7 @@ const TermsConditions = () => {
           <section className="space-y-2">
             <h2 className="text-base font-semibold text-foreground">4. Usage Limits & Plans</h2>
             <p className="text-sm text-muted-foreground leading-relaxed">
-              Free accounts are limited to a set number of analyses per month. Paid plans offer increased or unlimited usage. We reserve the right to modify plan features and pricing with reasonable notice.
+              Free accounts are limited to a set number of analyses per month. Paid plans include more usage. We reserve the right to modify plan features and pricing with reasonable notice.
             </p>
           </section>
 
