@@ -32,3 +32,11 @@ describe("Sidebar — revenue impact settings entry point", () => {
     expect(screen.queryByRole("button", { name: /Set up|Edit/i })).not.toBeInTheDocument();
   });
 });
+
+describe("Sidebar — page screenshot", () => {
+  it("hides the screenshot section when the image can't be loaded (an expired link)", () => {
+    render(<Sidebar result={{ ...baseResult, screenshotUrl: "https://expired.example/shot.png" }} />);
+    fireEvent.error(screen.getByAltText(/desktop screenshot of/i));
+    expect(screen.queryByText(/Page screenshot/i)).not.toBeInTheDocument();
+  });
+});

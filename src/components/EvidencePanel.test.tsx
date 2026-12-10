@@ -233,4 +233,10 @@ describe("EvidencePanel", () => {
       expect(generateVariantCopyMock).not.toHaveBeenCalled();
     });
   });
+
+  it("hides the visual evidence when the screenshot can't be loaded (an expired link)", () => {
+    render(<EvidencePanel point={buildPoint({ screenshotUrl: "https://expired.example/shot.png" })} />);
+    fireEvent.error(screen.getByAltText(/Visual evidence for/i));
+    expect(screen.queryByText("Visual evidence")).not.toBeInTheDocument();
+  });
 });

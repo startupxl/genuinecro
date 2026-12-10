@@ -25,6 +25,8 @@ const Sidebar = ({ result, onEditRevenueSettings, hasSiteSettings }: SidebarProp
   result.frictionPoints.forEach((p) => counts[p.severity]++);
   const { benchmark } = result;
   const [screenshotExpanded, setScreenshotExpanded] = useState(false);
+  // Older audits saved Firecrawl's screenshot link, which expires after a day.
+  const [brokenScreenshot, setBrokenScreenshot] = useState<string | null>(null);
   const DeviceIcon = result.device === "mobile" ? Smartphone : Monitor;
 
   const score = result.conversionScore ?? benchmark.overallScore;
@@ -243,7 +245,7 @@ const Sidebar = ({ result, onEditRevenueSettings, hasSiteSettings }: SidebarProp
       </div>
 
       {/* Page Screenshot */}
-      {result.screenshotUrl && (
+      {result.screenshotUrl && result.screenshotUrl !== brokenScreenshot && (
         <div className="px-4 py-4 border-b border-border/50">
           <h2 className="text-label text-muted-foreground mb-2">
             Page screenshot ({result.device})
@@ -255,6 +257,7 @@ const Sidebar = ({ result, onEditRevenueSettings, hasSiteSettings }: SidebarProp
             <img
               src={result.screenshotUrl}
               alt={`${result.device} screenshot of ${result.url}`}
+              onError={() => setBrokenScreenshot(result.screenshotUrl ?? null)}
               className={`w-full object-cover object-top transition-all duration-300 ${
                 screenshotExpanded ? "max-h-[500px]" : "max-h-[160px]"
               }`}
