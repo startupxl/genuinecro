@@ -32,7 +32,8 @@ export type FrictionCategory =
   | "friction-effort"
   | "speed-performance"
   | "intent-match"
-  | "funnel-health";
+  | "funnel-health"
+  | "user-journey";
 
 export type AnalysisType =
   | "homepage"
@@ -42,7 +43,8 @@ export type AnalysisType =
   | "product-page"
   | "landing-marketing"
   | "landing-paid-media"
-  | "app-screen";
+  | "app-screen"
+  | "app-flow";
 
 export const analysisTypeLabels: Record<AnalysisType, string> = {
   homepage: "Homepage",
@@ -53,6 +55,7 @@ export const analysisTypeLabels: Record<AnalysisType, string> = {
   "landing-marketing": "Marketing landing page",
   "landing-paid-media": "Paid ad landing page",
   "app-screen": "App screen",
+  "app-flow": "App flow",
 };
 
 /** Detect page type from URL path and query params */
@@ -172,6 +175,15 @@ export interface BenchmarkSummary {
   categoryScores: Partial<Record<string, CategoryScore>>;
 }
 
+/** One screen of an App audit flow, in journey order. */
+export interface FlowStep {
+  step: number;
+  label: string;
+  screenshotUrl: string;
+  /** The screen's own score, or null when its review didn't run. */
+  score: number | null;
+}
+
 export interface AnalysisResult {
   url: string;
   timestamp: string;
@@ -185,6 +197,14 @@ export interface AnalysisResult {
   topIssues?: string[];
   insightSummary?: InsightSummary;
   conversionGoal?: ConversionGoal;
+  /** App audit flows only: whether the screens are design frames or the live app. */
+  flowSource?: "design" | "live";
+  /** App audit flows only: the screens in order. */
+  flowSteps?: FlowStep[];
+  /** App audit flows only: steps whose own review failed. */
+  skippedSteps?: number[];
+  /** App audit flows only: false when the journey review couldn't run. */
+  journeyAnalyzed?: boolean;
 }
 
 /** Flattens a BenchmarkSummary's per-category scores down to plain numbers for storage. */
@@ -229,6 +249,7 @@ export const categoryLabels: Record<string, string> = {
   "speed-performance": "Speed and performance",
   "intent-match": "Intent match",
   "funnel-health": "Funnel health",
+  "user-journey": "User journey",
   // Current scoring categories (10-category taxonomy)
   "visual-friction": "Visual friction",
   "ux-friction": "UX friction",
@@ -249,6 +270,7 @@ export const categoryIcons: Record<string, string> = {
   "trust-signals": "badge-check", "conversion-clarity": "target",
   "ux-clarity": "eye", "trust-credibility": "shield-check", "friction-effort": "zap",
   "speed-performance": "clock", "intent-match": "target", "funnel-health": "funnel",
+  "user-journey": "route",
 };
 
 export const categoriesForType: Record<AnalysisType, FrictionCategory[]> = {

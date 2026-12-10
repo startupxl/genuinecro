@@ -27,7 +27,7 @@ vi.mock("firebase/firestore", () => ({
   },
 }));
 
-const { auditQuota } = await import("./quota.js");
+const { auditQuota, reserveSlot, refundSlot } = await import("./quota.js");
 
 function buildApp({ plan = "free", user = { uid: "u1" }, handlerStatus = 200 } = {}) {
   const app = express();
@@ -107,5 +107,23 @@ describe("auditQuota", () => {
     expect((await post(buildApp({ plan: "free" }))).status).toBe(200);
     expect(spy).toHaveBeenCalled();
     spy.mockRestore();
+  });
+});
+
+describe("reserveSlot with a cost", () => {
+  it("refuses a 2-audit reservation when only 1 audit is left", async () => {
+    store.set("usage/u1", { windowStart: new Date().toISOString(), count: 249 });
+    const out = await reserveSlot("u1", 250, Date.now(), 2);
+    expect(out.ok).toBe(false);
+    expect(store.get("usage/u1").count).toBe(249);
+  });
+
+  it("takes 2 slots at once when they fit, and refundSlot gives both back", async () => {
+    store.set("usage/u1", { windowStart: new Date().toISOString(), count: 248 });
+    const out = await reserveSlot("u1", 250, Date.now(), 2);
+    expect(out.ok).toBe(true);
+    expect(store.get("usage/u1").count).toBe(250);
+    await refundSlot(out.ref, 2);
+    expect(store.get("usage/u1").count).toBe(248);
   });
 });

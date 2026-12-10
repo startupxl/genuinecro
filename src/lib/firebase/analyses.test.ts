@@ -8,6 +8,7 @@ const orderByMock = vi.fn((..._args: unknown[]) => ({ __orderBy: true }));
 const limitMock = vi.fn((..._args: unknown[]) => ({ __limit: true }));
 const getDocsMock = vi.fn();
 const getCountFromServerMock = vi.fn();
+const getAggregateFromServerMock = vi.fn();
 const docMock = vi.fn((...args: unknown[]) => ({ __doc: args }));
 const getDocMock = vi.fn();
 
@@ -20,6 +21,9 @@ vi.mock("firebase/firestore", () => ({
   limit: (...args: unknown[]) => limitMock(...args),
   getDocs: (...args: unknown[]) => getDocsMock(...args),
   getCountFromServer: (...args: unknown[]) => getCountFromServerMock(...args),
+  getAggregateFromServer: (...args: unknown[]) => getAggregateFromServerMock(...args),
+  count: () => ({ __count: true }),
+  sum: (field: string) => ({ __sum: field }),
   doc: (...args: unknown[]) => docMock(...args),
   getDoc: (...args: unknown[]) => getDocMock(...args),
   serverTimestamp: () => "server-timestamp",
@@ -34,6 +38,7 @@ describe("firebase analyses module", () => {
   beforeEach(() => {
     addDocMock.mockReset();
     getCountFromServerMock.mockReset();
+    getAggregateFromServerMock.mockReset();
     getDocsMock.mockReset();
   });
 
@@ -125,10 +130,28 @@ describe("firebase analyses module", () => {
   });
 
   it("counts analyses for a user since a given date", async () => {
-    getCountFromServerMock.mockResolvedValue({ data: () => ({ count: 7 }) });
+    getAggregateFromServerMock.mockResolvedValue({ data: () => ({ n: 7, extra: 0 }) });
     const count = await countAnalysesSince("uid-1", new Date("2026-06-01T00:00:00.000Z"));
     expect(count).toBe(7);
     expect(whereMock).toHaveBeenCalledWith("userId", "==", "uid-1");
+  });
+
+  it("adds each analysis's extra audit cost, so a 2-audit flow counts as 2", async () => {
+    getAggregateFromServerMock.mockResolvedValue({ data: () => ({ n: 7, extra: 3 }) });
+    expect(await countAnalysesSince("uid-1", new Date())).toBe(10);
+    expect(getAggregateFromServerMock.mock.calls[0][1]).toEqual({ n: { __count: true }, extra: { __sum: "extraAuditCost" } });
+  });
+
+  it("falls back to a plain count if the aggregate query fails", async () => {
+    getAggregateFromServerMock.mockRejectedValue(new Error("FAILED_PRECONDITION"));
+    getCountFromServerMock.mockResolvedValue({ data: () => ({ count: 4 }) });
+    expect(await countAnalysesSince("uid-1", new Date())).toBe(4);
+  });
+
+  it("stores extraAuditCost on a flow's analysis record", async () => {
+    addDocMock.mockResolvedValue({ id: "doc-9" });
+    await recordAnalysis({ userId: "uid-1", url: "Onboarding", analysisType: "app-flow", device: "desktop", conversionScore: 50, extraAuditCost: 1 });
+    expect(addDocMock.mock.calls[0][1]).toMatchObject({ analysisType: "app-flow", extraAuditCost: 1 });
   });
 });
 

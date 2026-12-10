@@ -46,6 +46,8 @@ export const appAuditLimiter = createRateLimiter({
   windowMs: LIMITS.HOUR,
   max: LIMITS.appAuditPerUserPerHour,
   key: (req) => `uid:${req.user.uid}`,
+  // A flow audit makes up to 9 vision calls, so it weighs 3 single-screen audits.
+  cost: (req) => (req.path.startsWith("/flow") ? 3 : 1),
 });
 
 export const resetAllLimiters = () => {

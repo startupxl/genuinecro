@@ -58,6 +58,17 @@ describe("useUsageTracking", () => {
     });
   });
 
+  it("records a flow's extra audit cost", async () => {
+    countAnalysesSinceMock.mockResolvedValue(0);
+    recordAnalysisMock.mockResolvedValue("doc-2");
+    const { result } = renderHook(() => useUsageTracking());
+
+    await waitFor(() => expect(result.current.usage).toBeDefined());
+    await result.current.trackAnalysis("Onboarding", "app-flow", "desktop", 50, undefined, undefined, undefined, 1);
+
+    expect(recordAnalysisMock).toHaveBeenCalledWith(expect.objectContaining({ analysisType: "app-flow", extraAuditCost: 1 }));
+  });
+
   it("returns the new analysis's id for a signed-in user", async () => {
     countAnalysesSinceMock.mockResolvedValue(0);
     recordAnalysisMock.mockResolvedValue("doc-1");

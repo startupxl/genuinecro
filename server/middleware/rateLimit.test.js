@@ -48,3 +48,11 @@ describe("createRateLimiter", () => {
     expect((await request(app).get("/").set("x-tier", "big")).headers["ratelimit-limit"]).toBe("3");
   });
 });
+
+describe("createRateLimiter with a per-request cost", () => {
+  it("counts a request by its cost", async () => {
+    const app = buildApp(createRateLimiter({ windowMs: 60_000, max: 5, key: () => "k", cost: () => 3 }));
+    expect((await request(app).get("/")).status).toBe(200);
+    expect((await request(app).get("/")).status).toBe(429);
+  });
+});

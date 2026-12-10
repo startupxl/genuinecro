@@ -8,9 +8,11 @@ const saveScreenshotMock = vi.fn(() => "/uploads/app-audits/fixed-uuid.png");
 
 vi.mock("../lib/appAuditPrompt.js", () => ({
   buildAppAuditPrompt: (...args) => buildAppAuditPromptMock(...args),
+  buildFlowJourneyPrompt: vi.fn(),
 }));
 vi.mock("../lib/openai.js", () => ({
   callOpenAIVision: (...args) => callOpenAIVisionMock(...args),
+  callOpenAIVisionMulti: vi.fn(),
 }));
 const parseImageDataUrlMock = vi.fn();
 class InvalidImageError extends Error {}
@@ -19,6 +21,9 @@ vi.mock("../lib/screenshotStorage.js", () => ({
   parseImageDataUrl: (...args) => parseImageDataUrlMock(...args),
   InvalidImageError,
 }));
+
+// The flow route reserves quota through Firestore; single-screen tests don't touch it.
+vi.mock("../middleware/quota.js", () => ({ reserveSlot: vi.fn(), refundSlot: vi.fn() }));
 
 const { default: appAuditRouter } = await import("./appAudit.js");
 
