@@ -1,6 +1,7 @@
 import express from "express";
 import { buildMultivariateIdeaPrompt } from "../lib/multivariateIdeaPrompt.js";
 import { callOpenAI } from "../lib/openai.js";
+import { reportServerError } from "../lib/errorTracking.js";
 
 const router = express.Router();
 
@@ -25,6 +26,7 @@ router.post("/expand", async (req, res) => {
     });
   } catch (error) {
     console.error("Multivariate idea expansion error:", error);
+    reportServerError(error, req);
     res.status(500).json({ success: false, error: error instanceof Error ? error.message : "Multivariate idea expansion failed" });
   }
 });

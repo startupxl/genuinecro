@@ -20,6 +20,7 @@ import { auditQuota } from "./middleware/quota.js";
 import { auditLimiter, aiLimiter, appAuditLimiter } from "./middleware/limiters.js";
 import { MAX_JSON_BODY, MAX_APP_AUDIT_BODY, LIMITS } from "./config/limits.js";
 import { createRateLimiter } from "./middleware/rateLimit.js";
+import { errorHandler } from "./middleware/errorHandler.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -162,17 +163,8 @@ export function createApp({ distDir = path.join(__dirname, "..", "dist") } = {})
     res.sendFile(path.join(distDir, "index.html"));
   });
 
-  // Body-parser errors (too large, malformed JSON) -> clean JSON, not a stack trace.
-  app.use((err, req, res, next) => {
-    if (err?.type === "entity.too.large") {
-      return res.status(413).json({ success: false, error: "That upload is too large." });
-    }
-    if (err?.type === "entity.parse.failed") {
-      return res.status(400).json({ success: false, error: "Invalid JSON body." });
-    }
-    console.error("Unhandled error:", err);
-    res.status(500).json({ success: false, error: "Something went wrong." });
-  });
+  // Body-parser errors -> clean JSON 4xx; anything else is reported and returns a 500.
+  app.use(errorHandler);
 
   return app;
 }

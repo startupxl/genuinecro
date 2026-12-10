@@ -1,6 +1,7 @@
 import { doc, getDoc } from "firebase/firestore";
 import { serverDb, ensureServerSignedIn, verifyIdToken } from "../firebaseServerAuth.js";
 import { effectivePlan } from "../lib/subscriptionAccess.js";
+import { reportServerError } from "../lib/errorTracking.js";
 
 const TOKEN_TTL_MS = 60_000;
 const PLAN_TTL_MS = 60_000;
@@ -56,6 +57,7 @@ function sendAuthFailure(res, err) {
     return res.status(401).json({ success: false, error: "Please sign in to use this feature." });
   }
   console.error("Auth service error:", err);
+  reportServerError(err, res.req);
   return res.status(503).json({ success: false, error: "Authentication is temporarily unavailable. Try again shortly." });
 }
 
@@ -109,6 +111,7 @@ export function requirePlan(allowed = ["pro", "agency"], featureName = "This fea
       next();
     } catch (err) {
       console.error("Plan lookup failed:", err);
+      reportServerError(err, req);
       res.status(503).json({ success: false, error: "Could not verify your plan. Try again shortly." });
     }
   };

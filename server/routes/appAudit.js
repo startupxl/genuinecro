@@ -7,6 +7,7 @@ import { runFlowAudit } from "../lib/flowAudit.js";
 import { fetchFigmaFlow, FigmaError } from "../lib/figma.js";
 import { reserveSlot, refundSlot } from "../middleware/quota.js";
 import { PLAN_AUDIT_LIMITS } from "../config/limits.js";
+import { reportServerError } from "../lib/errorTracking.js";
 
 const router = express.Router();
 
@@ -70,6 +71,7 @@ router.post("/analyze", async (req, res) => {
     res.json({ success: true, data: result });
   } catch (error) {
     console.error("App audit error:", error);
+    reportServerError(error, req);
     res.status(500).json({ success: false, error: error instanceof Error ? error.message : "App audit failed" });
   }
 });
@@ -159,6 +161,7 @@ router.post("/flow", async (req, res) => {
     res.json({ success: true, data: result });
   } catch (error) {
     console.error("Flow audit error:", error instanceof Error ? error.message : error);
+    reportServerError(error, req);
     res.status(500).json({ success: false, error: error instanceof Error ? error.message : "Flow audit failed" });
   }
 });
@@ -186,6 +189,7 @@ router.post("/figma-import", async (req, res) => {
     // Unexpected errors: log the type only and keep details out of the
     // response, so nothing request-specific (like the token) can leak.
     console.error("Figma import error:", error?.name || "Error");
+    reportServerError(new Error(`Figma import error: ${error?.name || "Error"}`), req);
     res.status(500).json({ success: false, error: "Figma import failed. Try again, or upload the frames instead." });
   }
 });

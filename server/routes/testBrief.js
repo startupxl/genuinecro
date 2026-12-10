@@ -1,6 +1,7 @@
 import express from "express";
 import { buildTestBriefPrompt } from "../lib/testBriefPrompt.js";
 import { callOpenAI } from "../lib/openai.js";
+import { reportServerError } from "../lib/errorTracking.js";
 
 const router = express.Router();
 
@@ -30,6 +31,7 @@ router.post("/generate", async (req, res) => {
     });
   } catch (error) {
     console.error("Test brief generation error:", error);
+    reportServerError(error, req);
     res.status(500).json({ success: false, error: error instanceof Error ? error.message : "Test brief generation failed" });
   }
 });

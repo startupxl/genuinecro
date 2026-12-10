@@ -5,6 +5,7 @@ import { callOpenAI } from "../lib/openai.js";
 import { deadlineFor, aiTimeLeft } from "../lib/timeBudget.js";
 import { validateTargetUrl, UnsafeUrlError } from "../lib/ssrf.js";
 import { fetchPage, PageFetchError } from "../lib/pageFetcher.js";
+import { reportServerError } from "../lib/errorTracking.js";
 
 const router = express.Router();
 
@@ -71,6 +72,7 @@ router.post("/check", async (req, res) => {
     res.json({ success: true, data: result });
   } catch (error) {
     console.error("Message match error:", error);
+    reportServerError(error, req);
     res.status(500).json({ success: false, error: error instanceof Error ? error.message : "Message match check failed" });
   }
 });

@@ -1,6 +1,7 @@
 import express from "express";
 import { sendMail } from "../lib/mailer.js";
 import { verifyTurnstile, TurnstileUnavailableError } from "../lib/turnstile.js";
+import { reportServerError } from "../lib/errorTracking.js";
 
 // The Contact Us form. Messages are emailed straight to our own inbox over
 // SMTP (server/lib/mailer.js), so no third-party form service keeps a copy.
@@ -59,6 +60,7 @@ export function createContactRouter({ send = sendMail, verifyHuman = verifyTurns
     const to = env.CONTACT_EMAIL;
     if (!to) {
       console.error("Contact form message dropped: CONTACT_EMAIL is not set.");
+      reportServerError(new Error("Contact form unavailable: CONTACT_EMAIL is not set"), req);
       return res.status(503).json({ success: false, error: "The contact form is unavailable right now. Please try again later." });
     }
 
@@ -72,11 +74,13 @@ export function createContactRouter({ send = sendMail, verifyHuman = verifyTurns
       });
       if (!result?.sent) {
         console.error("Contact form message dropped: outgoing email is not configured (SMTP_HOST / MAIL_FROM).");
+        reportServerError(new Error("Contact form unavailable: SMTP_HOST / MAIL_FROM not set"), req);
         return res.status(503).json({ success: false, error: "The contact form is unavailable right now. Please try again later." });
       }
       res.json({ success: true });
     } catch (err) {
       console.error("Contact form email failed:", err);
+      reportServerError(err, req);
       res.status(502).json({ success: false, error: "Couldn't send your message. Please try again in a few minutes." });
     }
   });

@@ -5,6 +5,7 @@ import { forgetPlan } from "../middleware/auth.js";
 import { describeAccess, effectivePlan, paidThrough, laterOf } from "../lib/subscriptionAccess.js";
 import { sendMail } from "../lib/mailer.js";
 import { buildCancellationEmail } from "../lib/subscriptionEmail.js";
+import { reportServerError } from "../lib/errorTracking.js";
 
 const router = express.Router();
 // Defaults to LIVE (real payments). Set PAYPAL_ENV=sandbox only for testing, and
@@ -194,6 +195,7 @@ async function recordActive({ ref, uid, current, pending }, subscriptionId, payp
     } catch (err) {
       // The new plan is live either way; flag the old one for a manual cancel.
       console.error(`Could not cancel replaced PayPal subscription ${previousId} for ${uid}:`, err.message);
+      reportServerError(new Error(`Could not cancel replaced PayPal subscription ${previousId} for ${uid}: ${err.message}`));
     }
   }
   return true;
@@ -276,6 +278,7 @@ router.post("/create-subscription", async (req, res) => {
     if (isAuthError(err)) {
       return res.status(401).json({ error: "Unauthorized" });
     }
+    reportServerError(err, req);
     res.status(500).json({ error: err.message || "Unknown error" });
   }
 });
@@ -300,6 +303,7 @@ router.get("/subscription-status", async (req, res) => {
     if (isAuthError(err)) {
       return res.status(401).json({ error: "Unauthorized" });
     }
+    reportServerError(err, req);
     res.status(500).json({ error: err.message || "Unknown error" });
   }
 });
@@ -342,6 +346,7 @@ router.post("/confirm-subscription", async (req, res) => {
   } catch (err) {
     console.error("PayPal confirm subscription error:", err);
     if (isAuthError(err)) return res.status(401).json({ error: "Unauthorized" });
+    reportServerError(err, req);
     res.status(500).json({ error: "Could not confirm your subscription with PayPal" });
   }
 });
@@ -395,6 +400,7 @@ router.post("/cancel-subscription", async (req, res) => {
         ({ sent: emailSent } = await sendMail({ to: decoded.email, ...email }));
       } catch (err) {
         console.error("Cancellation email failed:", err.message);
+        reportServerError(err, req);
       }
     }
 
@@ -402,6 +408,7 @@ router.post("/cancel-subscription", async (req, res) => {
   } catch (err) {
     console.error("PayPal cancel subscription error:", err);
     if (isAuthError(err)) return res.status(401).json({ error: "Unauthorized" });
+    reportServerError(err, req);
     res.status(502).json({ error: "PayPal didn't accept the cancellation. Try again, or cancel in your PayPal account." });
   }
 });
@@ -422,6 +429,7 @@ router.post("/webhook", async (req, res) => {
       verified = await verifyWebhookSignature(req);
     } catch (err) {
       console.error("PayPal webhook verification unavailable:", err.message);
+      reportServerError(err, req);
       // Misconfiguration or PayPal outage: reject (PayPal will retry) rather than trust the call.
       return res.status(503).json({ error: "Webhook verification unavailable" });
     }
@@ -501,6 +509,7 @@ router.post("/webhook", async (req, res) => {
     res.json({ received: true });
   } catch (err) {
     console.error("Webhook error:", err);
+    reportServerError(err, req);
     res.status(500).json({ error: "Webhook processing failed" });
   }
 });

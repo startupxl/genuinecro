@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, createContext, useContext } from "react";
 import { onAuthStateChanged, signOut as firebaseSignOut, type User } from "firebase/auth";
+import { setErrorTrackingUser } from "@/lib/errorTracking";
 import { auth } from "@/integrations/firebase/client";
 import { ensureUserProfile, getUserProfile, type UserProfile } from "@/lib/firebase/users";
 
@@ -30,6 +31,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
       setUser(firebaseUser);
       setLoading(false);
+      setErrorTrackingUser(firebaseUser?.uid ?? null);
       if (firebaseUser) {
         ensureUserProfile(firebaseUser.uid, {
           email: firebaseUser.email,
