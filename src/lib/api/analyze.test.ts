@@ -53,3 +53,19 @@ describe("analyzeUrl", () => {
     await expect(analyzeUrl("https://example.com", "homepage", "desktop")).rejects.toThrow("No content extracted");
   });
 });
+
+describe("analyzeUrl when the host times out", () => {
+  it("turns the host's HTML timeout page into a message the user can act on", async () => {
+    fetchMock.mockReset();
+    fetchMock.mockResolvedValue({
+      ok: false,
+      status: 504,
+      json: async () => {
+        throw new SyntaxError("Unexpected token '<', \"<html>\" is not valid JSON");
+      },
+    });
+    await expect(analyzeUrl("https://example.com", "homepage", "desktop")).rejects.toThrow(
+      "The audit took too long to finish. Please try again in a minute."
+    );
+  });
+});

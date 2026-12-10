@@ -109,3 +109,40 @@ describe("POST /api/message-match/check", () => {
     expect(res.body.data.matchScore).toBe(60);
   });
 });
+
+describe("POST /api/message-match/check time budget", () => {
+  function appStartedAgo(elapsedMs) {
+    const app = express();
+    app.use((req, _res, next) => {
+      req.receivedAt = Date.now() - elapsedMs;
+      next();
+    });
+    app.use(express.json());
+    app.use("/api/message-match", messageMatchRouter);
+    return app;
+  }
+  const body = { url: "example.com", sourceMessage: "Get 50% off" };
+
+  beforeEach(() => {
+    callOpenAIMock.mockReset();
+    generateHeuristicMessageMatchMock.mockReset();
+    fetchPageMock.mockReset();
+    fetchPageMock.mockResolvedValue({ markdown: "# Page", screenshotUrl: null, provider: "firecrawl" });
+  });
+
+  it("gives the AI only the time left of the 110s budget since the request arrived", async () => {
+    callOpenAIMock.mockResolvedValue({ matchScore: 80 });
+    await request(appStartedAgo(30_000)).post("/api/message-match/check").send(body);
+    const { timeoutMs } = callOpenAIMock.mock.calls[0][1];
+    expect(timeoutMs).toBeLessThanOrEqual(80_000);
+    expect(timeoutMs).toBeGreaterThan(75_000);
+  });
+
+  it("skips the AI and uses the built-in checker when less than 5s is left", async () => {
+    generateHeuristicMessageMatchMock.mockReturnValue({ matchScore: 30 });
+    const res = await request(appStartedAgo(107_000)).post("/api/message-match/check").send(body);
+    expect(res.status).toBe(200);
+    expect(callOpenAIMock).not.toHaveBeenCalled();
+    expect(res.body.data.matchScore).toBe(30);
+  });
+});

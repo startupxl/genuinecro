@@ -1,4 +1,4 @@
-import { apiFetch } from "./apiFetch";
+import { apiFetch, readJson } from "./apiFetch";
 export interface MessageMatchResult {
   url: string;
   sourceMessage: string;
@@ -17,7 +17,7 @@ export async function checkMessageMatch(url: string, sourceMessage: string): Pro
     body: JSON.stringify({ url, sourceMessage }),
   });
 
-  const data = await response.json();
+  const data = await readJson(response, "The check took too long to finish. Please try again in a minute.");
 
   if (!response.ok || !data?.success) {
     throw new Error(data?.error || "Message match check failed");

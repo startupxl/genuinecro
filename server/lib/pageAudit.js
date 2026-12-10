@@ -7,6 +7,7 @@ import { validateTargetUrl, UnsafeUrlError } from "./ssrf.js";
 import { fetchPage, PageFetchError } from "./pageFetcher.js";
 import { storePageScreenshot } from "./pageScreenshot.js";
 import { AuditError, normalizeUrl } from "./auditError.js";
+import { REQUEST_BUDGET_MS, aiTimeLeft } from "./timeBudget.js";
 
 // The audit behind POST /api/analyze/analyze-url, pulled out of the route
 // handler so the scheduled monitoring job (server/lib/monitoringJob.js) runs
@@ -15,7 +16,12 @@ import { AuditError, normalizeUrl } from "./auditError.js";
 
 export { AuditError };
 
-export async function analyzePage({ url, analysisType = "homepage", device = "desktop", siteType } = {}) {
+// deadline: when the answer must be ready (the route passes the request's
+// arrival time + 110s). The AI gets whatever is left after reading the page;
+// if that runs out, the audit returns the built-in analysis instead.
+export async function analyzePage({ url, analysisType = "homepage", device = "desktop", siteType, deadline } = {}) {
+  const startedAt = Date.now();
+  const mustFinishBy = deadline ?? startedAt + REQUEST_BUDGET_MS;
   const formattedUrl = normalizeUrl(url);
 
   try {
@@ -41,10 +47,15 @@ export async function analyzePage({ url, analysisType = "homepage", device = "de
 
   const prompt = buildAnalysisPrompt(analysisType, markdown, formattedUrl, device, siteType);
 
+  const fetchedAt = Date.now();
+  const aiMs = aiTimeLeft(mustFinishBy, fetchedAt);
   let aiData;
   try {
-    aiData = await callOpenAI(prompt);
+    if (!aiMs) throw new Error("no time left for the AI analysis");
+    aiData = await callOpenAI(prompt, { timeoutMs: aiMs });
+    logTimings(page.provider, startedAt, fetchedAt, "ok");
   } catch (err) {
+    logTimings(page.provider, startedAt, fetchedAt, err.message);
     console.log("AI analysis unavailable, using heuristic analysis:", err.message);
     return generateHeuristicAnalysis(markdown, formattedUrl, analysisType, device, await storedScreenshot);
   }
@@ -94,4 +105,13 @@ export async function analyzePage({ url, analysisType = "homepage", device = "de
   }
 
   return result;
+}
+
+// One line per audit in the server log, so slow steps on the host can be told
+// apart (page read vs AI). No URLs or page content.
+function logTimings(provider, startedAt, fetchedAt, aiOutcome) {
+  const secs = (ms) => (ms / 1000).toFixed(1);
+  console.log(
+    `Page audit timings: read page ${secs(fetchedAt - startedAt)}s via ${provider || "unknown"}, AI ${secs(Date.now() - fetchedAt)}s (${aiOutcome})`
+  );
 }

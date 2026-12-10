@@ -1,6 +1,6 @@
 import type { AnalysisResult, AnalysisType } from '@/lib/mockData';
 import type { SiteType } from '@/lib/firebase/siteSettings';
-import { apiFetch } from "./apiFetch";
+import { apiFetch, readJson } from "./apiFetch";
 
 export async function analyzeUrl(
   url: string,
@@ -14,7 +14,7 @@ export async function analyzeUrl(
     body: JSON.stringify({ url, analysisType, device, siteType }),
   });
 
-  const data = await response.json();
+  const data = await readJson(response, "The audit took too long to finish. Please try again in a minute.");
 
   if (!response.ok || !data?.success) {
     throw new Error(data?.error || 'Analysis failed');

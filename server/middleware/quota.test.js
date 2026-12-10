@@ -87,6 +87,21 @@ describe("auditQuota", () => {
     expect(store.get("usage/u1").count).toBe(0);
   });
 
+  it("refunds the slot when the visitor's connection closes before the audit answers", async () => {
+    const app = express();
+    app.use(express.json());
+    app.use((req, _res, next) => {
+      req.user = { uid: "u1" };
+      req.plan = "free";
+      next();
+    });
+    // The host's proxy gives up and drops the connection; the audit never answers in time.
+    app.post("/analyze", auditQuota(), (req) => req.socket.destroy());
+    await post(app).catch(() => {});
+    await wait();
+    expect(store.get("usage/u1").count).toBe(0);
+  });
+
   it("doesn't touch the counter for anonymous visitors", async () => {
     expect((await post(buildApp({ user: null }))).status).toBe(200);
     expect(store.size).toBe(0);
