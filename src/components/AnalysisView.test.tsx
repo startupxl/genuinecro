@@ -77,7 +77,7 @@ const result: AnalysisResult = {
     point("3", "navigation", "Confusing nav"),
     point("4", "ux-clarity", "Vague CTA"),
   ] as AnalysisResult["frictionPoints"],
-  benchmark: { overallScore: 65, industryAvg: 55, topQuartile: 80, categoryScores: {} },
+  benchmark: { overallScore: 65, categoryScores: {} },
 };
 
 function renderView(analysisId?: string) {

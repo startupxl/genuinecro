@@ -95,7 +95,7 @@ function auditResult() {
         abTest: { testName: "", hypothesis: "", control: "", variant: "", metric: "", duration: "" },
       },
     ],
-    benchmark: { overallScore: 62, industryAvg: 55, topQuartile: 78, categoryScores: {} },
+    benchmark: { overallScore: 62, categoryScores: {} },
   };
 }
 

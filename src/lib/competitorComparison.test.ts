@@ -4,8 +4,8 @@ import { buildCategoryComparison, summarizeGaps } from "./competitorComparison";
 describe("buildCategoryComparison", () => {
   it("pairs up matching categories from both sides with a delta", () => {
     const rows = buildCategoryComparison(
-      { navigation: { score: 70, industryAvg: 55 }, "trust-credibility": { score: 60, industryAvg: 55 } },
-      { navigation: { score: 50, industryAvg: 55 }, "trust-credibility": { score: 80, industryAvg: 55 } }
+      { navigation: { score: 70 }, "trust-credibility": { score: 60 } },
+      { navigation: { score: 50 }, "trust-credibility": { score: 80 } }
     );
     const nav = rows.find((r) => r.category === "navigation")!;
     expect(nav).toEqual({ category: "navigation", yourScore: 70, competitorScore: 50, delta: 20 });
@@ -14,7 +14,7 @@ describe("buildCategoryComparison", () => {
   });
 
   it("includes a category present only on one side, treating the missing side as 0", () => {
-    const rows = buildCategoryComparison({ performance: { score: 65, industryAvg: 55 } }, {});
+    const rows = buildCategoryComparison({ performance: { score: 65 } }, {});
     expect(rows).toEqual([{ category: "performance", yourScore: 65, competitorScore: 0, delta: 65 }]);
   });
 

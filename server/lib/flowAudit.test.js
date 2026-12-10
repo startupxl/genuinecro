@@ -175,4 +175,9 @@ describe("runFlowAudit", () => {
     expect(deps.callOpenAIVision.mock.calls[0][2]).toEqual({ timeoutMs: 40_000 });
     expect(deps.callOpenAIVisionMulti.mock.calls[0][2]).toEqual({ detail: "low", timeoutMs: 40_000 });
   });
+
+  it("carries no placeholder average or top-quartile figures", async () => {
+    const result = await runFlowAudit({ flowName: "Onboarding", context: "", steps }, makeDeps());
+    expect(result.benchmark).toEqual({ overallScore: result.conversionScore, categoryScores: {} });
+  });
 });

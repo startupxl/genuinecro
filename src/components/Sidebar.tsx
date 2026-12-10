@@ -71,8 +71,8 @@ const Sidebar = ({ result, onEditRevenueSettings, hasSiteSettings }: SidebarProp
         <p className={`text-xs font-medium mb-3 ${gradeColor[grade] || "text-muted-foreground"}`}>
           {/^[A-Z][a-z]+ [A-Z]/.test(grade) ? sentenceCase(grade) : grade}
         </p>
-        {/* Score bar with markers */}
-        <div className="relative mb-2">
+        {/* Score bar */}
+        <div className="relative">
           <div className="h-2 bg-secondary rounded-full overflow-hidden">
             <motion.div
               initial={{ width: 0 }}
@@ -82,24 +82,6 @@ const Sidebar = ({ result, onEditRevenueSettings, hasSiteSettings }: SidebarProp
                 score >= 75 ? "bg-primary" : score >= 50 ? "bg-friction-med" : "bg-friction-high"
               }`}
             />
-          </div>
-          <div
-            className="absolute top-0 h-2 w-px bg-muted-foreground/60"
-            style={{ left: `${benchmark.industryAvg}%` }}
-          />
-          <div
-            className="absolute top-0 h-2 w-px bg-primary/60"
-            style={{ left: `${benchmark.topQuartile}%` }}
-          />
-        </div>
-        <div className="flex items-center justify-between text-[10px]">
-          <div className="flex items-center gap-1.5">
-            <span className="h-1.5 w-1.5 rounded-full bg-muted-foreground/60" />
-            <span className="text-muted-foreground">Avg: {benchmark.industryAvg}</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <span className="h-1.5 w-1.5 rounded-full bg-primary/60" />
-            <span className="text-muted-foreground">Top 25%: {benchmark.topQuartile}</span>
           </div>
         </div>
       </div>
@@ -164,11 +146,11 @@ const Sidebar = ({ result, onEditRevenueSettings, hasSiteSettings }: SidebarProp
           <div className="space-y-2.5">
             {catEntries.map(([cat, catScore]) => {
               if (!catScore) return null;
-              const { score: s, industryAvg: avg } = catScore;
-              const delta = s - avg;
+              // Only a measured cross-account average gives a comparison;
+              // older results may hold an invented industryAvg, which is ignored.
+              const { score: s, accountAvg: avg, passed, total } = catScore;
+              const delta = typeof avg === "number" ? s - avg : null;
               const label = categoryLabels[cat] || cat;
-              const passed = (catScore as any).passed;
-              const total = (catScore as any).total;
               return (
                 <div key={cat}>
                   <div className="flex items-center justify-between mb-1">
@@ -178,26 +160,31 @@ const Sidebar = ({ result, onEditRevenueSettings, hasSiteSettings }: SidebarProp
                         <span className="text-[9px] text-muted-foreground tabular-nums">{passed}/{total}</span>
                       )}
                       <span className="text-[10px] tabular-nums text-foreground">{s}</span>
-                      <span
-                        className={`text-[10px] tabular-nums ${
-                          delta < 0 ? "text-friction-high" : "text-primary"
-                        }`}
-                      >
-                        {delta > 0 ? "+" : ""}{delta}
-                      </span>
+                      {delta !== null && (
+                        <span
+                          className={`text-[10px] tabular-nums ${
+                            delta < 0 ? "text-friction-high" : "text-primary"
+                          }`}
+                          title="Compared with the average across GenuineCRO audits"
+                        >
+                          {delta > 0 ? "+" : ""}{delta}
+                        </span>
+                      )}
                     </div>
                   </div>
                   <div className="relative h-1 bg-secondary rounded-full overflow-hidden">
-                    <div
-                      className="absolute h-full rounded-full bg-foreground/15"
-                      style={{ width: `${avg}%` }}
-                    />
+                    {delta !== null && (
+                      <div
+                        className="absolute h-full rounded-full bg-foreground/15"
+                        style={{ width: `${avg}%` }}
+                      />
+                    )}
                     <motion.div
                       initial={{ width: 0 }}
                       animate={{ width: `${s}%` }}
                       transition={{ duration: 0.5, delay: 0.1 }}
                       className={`absolute h-full rounded-full ${
-                        delta < 0 ? "bg-friction-high/70" : "bg-primary/70"
+                        (delta ?? s - 50) < 0 ? "bg-friction-high/70" : "bg-primary/70"
                       }`}
                     />
                   </div>

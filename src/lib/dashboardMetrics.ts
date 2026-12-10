@@ -154,33 +154,19 @@ export function buildHeroScoreSummary(sites: SiteSummary[], analyses: AnalysisRe
   };
 }
 
-// Static, curated benchmark figures (not live cross-account aggregation — see
-// the evidence-based criteria library for the same approach applied elsewhere).
-export const CATEGORY_BENCHMARKS: Record<string, { accountAvg: number; topQuartile: number }> = {
-  "content-hierarchy": { accountAvg: 55, topQuartile: 80 },
-  navigation: { accountAvg: 58, topQuartile: 82 },
-  performance: { accountAvg: 52, topQuartile: 78 },
-  accessibility: { accountAvg: 50, topQuartile: 75 },
-  "visual-friction": { accountAvg: 60, topQuartile: 85 },
-  "ux-friction": { accountAvg: 54, topQuartile: 79 },
-  "trust-credibility": { accountAvg: 55, topQuartile: 80 },
-  "form-friction": { accountAvg: 53, topQuartile: 78 },
-  "cta-effectiveness": { accountAvg: 56, topQuartile: 81 },
-  "checkout-friction": { accountAvg: 50, topQuartile: 76 },
-};
-
 export interface CategoryScoreEntry {
   category: string;
   label: string;
   score: number;
-  deltaVsBenchmark: number;
+  /** Score minus the measured cross-account average; null when there isn't one yet. */
+  deltaVsBenchmark: number | null;
   siteCount: number;
   worstSite?: { url: string; score: number };
 }
 
-// Live cross-account figures replace the static table only once a category has
-// enough samples to mean something. Below this, a handful of (often internal)
-// audits would swing every customer's "vs benchmark" delta.
+// A cross-account average is shown only once a category has enough samples to
+// mean something. Below this, a handful of (often internal) audits would swing
+// every customer's "vs benchmark" delta, so there is no comparison at all.
 export const MIN_LIVE_BENCHMARK_SAMPLES = 100;
 
 export interface LiveBenchmarkStats {
@@ -210,21 +196,34 @@ export function buildCategoryScoreBreakdown(
   const entries: CategoryScoreEntry[] = [];
   for (const [category, points] of byCategory) {
     const avgScore = Math.round(points.reduce((sum, p) => sum + p.score, 0) / points.length);
-    const live = liveBenchmarks[category];
-    const benchmark = live && live.sampleCount >= MIN_LIVE_BENCHMARK_SAMPLES ? live : CATEGORY_BENCHMARKS[category];
+    const benchmark = measuredBenchmark(liveBenchmarks, category);
     const worstSite = points.reduce((min, p) => (p.score < min.score ? p : min), points[0]);
 
     entries.push({
       category,
       label: categoryLabels[category] ?? category,
       score: avgScore,
-      deltaVsBenchmark: benchmark ? avgScore - benchmark.accountAvg : 0,
+      deltaVsBenchmark: benchmark ? avgScore - benchmark.accountAvg : null,
       siteCount: new Set(points.map((p) => getDomain(p.url))).size,
       worstSite: { url: worstSite.url, score: worstSite.score },
     });
   }
 
-  return entries.sort((a, b) => a.deltaVsBenchmark - b.deltaVsBenchmark);
+  // Worst first: by delta when every category has a measured average, else by
+  // score (mixing the two would compare different scales).
+  const allMeasured = entries.every((e) => e.deltaVsBenchmark !== null);
+  return entries.sort((a, b) =>
+    allMeasured ? (a.deltaVsBenchmark as number) - (b.deltaVsBenchmark as number) : a.score - b.score
+  );
+}
+
+/** The measured cross-account figures for a category, or null below MIN_LIVE_BENCHMARK_SAMPLES. */
+export function measuredBenchmark(
+  liveBenchmarks: Record<string, LiveBenchmarkStats>,
+  category: string
+): LiveBenchmarkStats | null {
+  const live = liveBenchmarks[category];
+  return live && live.sampleCount >= MIN_LIVE_BENCHMARK_SAMPLES ? live : null;
 }
 
 export interface IssueMomentum {

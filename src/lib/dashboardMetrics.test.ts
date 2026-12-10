@@ -7,7 +7,6 @@ import {
   buildPageBreakdown,
   buildHeroScoreSummary,
   buildCategoryScoreBreakdown,
-  CATEGORY_BENCHMARKS,
   buildIssueMomentum,
   getNextAnalysisCreatedAt,
   filterActionItemsForScan,
@@ -312,7 +311,7 @@ describe("buildHeroScoreSummary", () => {
 });
 
 describe("buildCategoryScoreBreakdown", () => {
-  it("averages category scores across analyses and computes delta vs. the static benchmark", () => {
+  it("averages category scores across analyses, with no delta when nothing has been measured", () => {
     const analyses = [
       buildAnalysis({ url: "https://a.com", categoryScores: { "content-hierarchy": 40 } }),
       buildAnalysis({ url: "https://b.com", categoryScores: { "content-hierarchy": 60 } }),
@@ -323,7 +322,7 @@ describe("buildCategoryScoreBreakdown", () => {
     const entry = result.find((r) => r.category === "content-hierarchy")!;
     expect(entry.score).toBe(50);
     expect(entry.label).toBe("Content hierarchy");
-    expect(entry.deltaVsBenchmark).toBe(50 - CATEGORY_BENCHMARKS["content-hierarchy"].accountAvg);
+    expect(entry.deltaVsBenchmark).toBeNull();
   });
 
   it("counts distinct sites contributing to each category and identifies the worst site", () => {
@@ -339,7 +338,7 @@ describe("buildCategoryScoreBreakdown", () => {
     expect(entry.worstSite).toEqual({ url: "https://b.com", score: 30 });
   });
 
-  it("sorts categories worst delta first", () => {
+  it("sorts lowest score first when there are no measured benchmarks", () => {
     const analyses = [
       buildAnalysis({ url: "https://a.com", categoryScores: { "content-hierarchy": 90, navigation: 10 } }),
     ];
@@ -347,6 +346,22 @@ describe("buildCategoryScoreBreakdown", () => {
     const result = buildCategoryScoreBreakdown(analyses, null);
 
     expect(result[0].category).toBe("navigation");
+  });
+
+  it("sorts worst delta first when every category has a measured benchmark", () => {
+    const analyses = [
+      buildAnalysis({ url: "https://a.com", categoryScores: { "content-hierarchy": 40, navigation: 60 } }),
+    ];
+
+    const result = buildCategoryScoreBreakdown(analyses, null, {
+      "content-hierarchy": { accountAvg: 30, topQuartile: 50, sampleCount: 150 },
+      navigation: { accountAvg: 80, topQuartile: 90, sampleCount: 150 },
+    });
+
+    expect(result.map((r) => [r.category, r.deltaVsBenchmark])).toEqual([
+      ["navigation", -20],
+      ["content-hierarchy", 10],
+    ]);
   });
 
   it("ignores analyses with no categoryScores and excludes technical audits", () => {
@@ -379,26 +394,22 @@ describe("buildCategoryScoreBreakdown", () => {
     expect(result.find((r) => r.category === "navigation")!.deltaVsBenchmark).toBe(30);
   });
 
-  it("falls back to the static benchmark when live samples are too few", () => {
+  it("has no delta when live samples are too few", () => {
     const analyses = [buildAnalysis({ url: "https://a.com", categoryScores: { navigation: 70 } })];
 
     const result = buildCategoryScoreBreakdown(analyses, null, {
       navigation: { accountAvg: 10, topQuartile: 20, sampleCount: 99 },
     });
 
-    expect(result.find((r) => r.category === "navigation")!.deltaVsBenchmark).toBe(
-      70 - CATEGORY_BENCHMARKS.navigation.accountAvg
-    );
+    expect(result.find((r) => r.category === "navigation")!.deltaVsBenchmark).toBeNull();
   });
 
-  it("falls back to the static benchmark when no live benchmark exists for that category", () => {
+  it("has no delta when no live benchmark exists for that category", () => {
     const analyses = [buildAnalysis({ url: "https://a.com", categoryScores: { navigation: 70 } })];
 
     const result = buildCategoryScoreBreakdown(analyses, null, {});
 
-    expect(result.find((r) => r.category === "navigation")!.deltaVsBenchmark).toBe(
-      70 - CATEGORY_BENCHMARKS.navigation.accountAvg
-    );
+    expect(result.find((r) => r.category === "navigation")!.deltaVsBenchmark).toBeNull();
   });
 });
 

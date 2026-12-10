@@ -10,7 +10,7 @@ const baseResult: AnalysisResult = {
   analysisType: "homepage",
   conversionScore: 65,
   frictionPoints: [],
-  benchmark: { overallScore: 65, industryAvg: 55, topQuartile: 80, categoryScores: {} },
+  benchmark: { overallScore: 65, categoryScores: {} },
 };
 
 describe("Sidebar — revenue impact settings entry point", () => {
@@ -38,5 +38,33 @@ describe("Sidebar — page screenshot", () => {
     render(<Sidebar result={{ ...baseResult, screenshotUrl: "https://expired.example/shot.png" }} />);
     fireEvent.error(screen.getByAltText(/desktop screenshot of/i));
     expect(screen.queryByText(/Page screenshot/i)).not.toBeInTheDocument();
+  });
+});
+
+describe("Sidebar — benchmark comparisons", () => {
+  it("shows no average or top-quartile markers on the score", () => {
+    render(<Sidebar result={baseResult} />);
+    expect(screen.queryByText(/Avg:/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Top 25%/)).not.toBeInTheDocument();
+  });
+
+  it("ignores placeholder figures stored on older results", () => {
+    const legacy = {
+      ...baseResult,
+      benchmark: { overallScore: 65, industryAvg: 55, topQuartile: 78, categoryScores: { navigation: { score: 60, industryAvg: 55 } } },
+    } as unknown as AnalysisResult;
+    const { container } = render(<Sidebar result={legacy} />);
+    expect(screen.queryByText(/Avg:/)).not.toBeInTheDocument();
+    expect(screen.queryByText("+5")).not.toBeInTheDocument();
+    expect(container.textContent).not.toMatch(/-5\b/);
+  });
+
+  it("shows a category's delta only against a measured cross-account average", () => {
+    render(
+      <Sidebar
+        result={{ ...baseResult, benchmark: { overallScore: 65, categoryScores: { navigation: { score: 60, accountAvg: 52 } } } }}
+      />
+    );
+    expect(screen.getByText("+8")).toBeInTheDocument();
   });
 });

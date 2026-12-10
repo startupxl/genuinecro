@@ -97,7 +97,7 @@ export function generateHeuristicAnalysis(markdown, url, analysisType, device, s
     const failedCount = catPoints.length;
     const passed = maxRules - failedCount;
     const score = Math.max(10, Math.round((passed / maxRules) * 100));
-    categoryScores[cat] = { score, passed, total: maxRules, industryAvg: 55 };
+    categoryScores[cat] = { score, passed, total: maxRules };
     weightedTotal += score * SCORING_CATEGORIES[cat].weight;
   }
 
@@ -136,8 +136,6 @@ export function generateHeuristicAnalysis(markdown, url, analysisType, device, s
     frictionPoints: points.sort((a, b) => b.impactScore - a.impactScore),
     benchmark: {
       overallScore: cappedScore,
-      industryAvg: 55,
-      topQuartile: 78,
       categoryScores,
     },
   };

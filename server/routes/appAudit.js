@@ -61,8 +61,6 @@ router.post("/analyze", async (req, res) => {
       frictionPoints,
       benchmark: {
         overallScore: aiData.conversionScore ?? 50,
-        industryAvg: 55,
-        topQuartile: 78,
         categoryScores: {},
       },
     };

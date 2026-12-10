@@ -1,16 +1,24 @@
 import type { AnalysisRecord } from "./firebase/analyses";
 import type { ActionItem, EvidenceABTest } from "./firebase/actionItems";
 import type { LiveBenchmarkStats } from "./firebase/benchmarks";
-import { CATEGORY_BENCHMARKS, MIN_LIVE_BENCHMARK_SAMPLES } from "./dashboardMetrics";
+import { measuredBenchmark } from "./dashboardMetrics";
 import { buildSiteFrictionSummary } from "./siteAggregation";
 import type { AnalysisResult, AnalysisType, CategoryScore, FrictionCategory, FrictionPoint } from "./mockData";
 
 const DEFAULT_ABTEST: EvidenceABTest = { testName: "", hypothesis: "", control: "", variant: "", metric: "", duration: "" };
-const DEFAULT_INDUSTRY_AVG = 55;
-const DEFAULT_TOP_QUARTILE = 80;
-
 function average(values: number[], fallback: number): number {
   return values.length > 0 ? Math.round(values.reduce((sum, v) => sum + v, 0) / values.length) : fallback;
+}
+
+// A category's score, plus the cross-account average only when it was measured
+// from enough audits. There is no fallback figure.
+function withMeasuredAverage(
+  score: number,
+  liveBenchmarks: Record<string, LiveBenchmarkStats>,
+  category: string
+): CategoryScore {
+  const measured = measuredBenchmark(liveBenchmarks, category);
+  return measured ? { score, accountAvg: measured.accountAvg } : { score };
 }
 
 function toFrictionPoint(item: ActionItem): FrictionPoint {
@@ -40,20 +48,8 @@ export function buildAnalysisResultFromScan(
   liveBenchmarks: Record<string, LiveBenchmarkStats>
 ): AnalysisResult {
   const categoryScores: Partial<Record<string, CategoryScore>> = {};
-  const accountAvgs: number[] = [];
-  const topQuartiles: number[] = [];
-
   for (const [category, score] of Object.entries(scan.categoryScores ?? {})) {
-    const live = liveBenchmarks[category];
-    const benchmark = live && live.sampleCount >= MIN_LIVE_BENCHMARK_SAMPLES ? live : CATEGORY_BENCHMARKS[category];
-    categoryScores[category] = {
-      score,
-      industryAvg: benchmark?.accountAvg ?? DEFAULT_INDUSTRY_AVG,
-    };
-    if (benchmark) {
-      accountAvgs.push(benchmark.accountAvg);
-      topQuartiles.push(benchmark.topQuartile);
-    }
+    categoryScores[category] = withMeasuredAverage(score, liveBenchmarks, category);
   }
 
   return {
@@ -64,12 +60,7 @@ export function buildAnalysisResultFromScan(
     conversionScore: scan.conversionScore,
     frictionPoints: matchedItems.map(toFrictionPoint),
     conversionGoal: scan.conversionGoal,
-    benchmark: {
-      overallScore: scan.conversionScore,
-      industryAvg: average(accountAvgs, DEFAULT_INDUSTRY_AVG),
-      topQuartile: average(topQuartiles, DEFAULT_TOP_QUARTILE),
-      categoryScores,
-    },
+    benchmark: { overallScore: scan.conversionScore, categoryScores },
   };
 }
 
@@ -96,20 +87,8 @@ export function buildAnalysisResultFromSite(
   }
 
   const categoryScores: Partial<Record<string, CategoryScore>> = {};
-  const accountAvgs: number[] = [];
-  const topQuartiles: number[] = [];
-
   for (const [category, scores] of categoryScoreSamples) {
-    const live = liveBenchmarks[category];
-    const benchmark = live && live.sampleCount >= MIN_LIVE_BENCHMARK_SAMPLES ? live : CATEGORY_BENCHMARKS[category];
-    categoryScores[category] = {
-      score: average(scores, DEFAULT_INDUSTRY_AVG),
-      industryAvg: benchmark?.accountAvg ?? DEFAULT_INDUSTRY_AVG,
-    };
-    if (benchmark) {
-      accountAvgs.push(benchmark.accountAvg);
-      topQuartiles.push(benchmark.topQuartile);
-    }
+    categoryScores[category] = withMeasuredAverage(average(scores, 0), liveBenchmarks, category);
   }
 
   const latest = [...domainRecords].sort(
@@ -141,11 +120,6 @@ export function buildAnalysisResultFromSite(
     conversionScore: latest.conversionScore,
     frictionPoints,
     conversionGoal: latest.conversionGoal,
-    benchmark: {
-      overallScore: latest.conversionScore,
-      industryAvg: average(accountAvgs, DEFAULT_INDUSTRY_AVG),
-      topQuartile: average(topQuartiles, DEFAULT_TOP_QUARTILE),
-      categoryScores,
-    },
+    benchmark: { overallScore: latest.conversionScore, categoryScores },
   };
 }

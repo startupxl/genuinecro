@@ -39,7 +39,7 @@ describe("server scoring matches the browser", () => {
     for (const [t, c] of [[null, 70], [0, 100], [88, 41], [55, 55]]) {
       expect(server.combineScores(t, c)).toBe(clientMerged.combineScores(t, c));
     }
-    const benchmark = { overallScore: 60, industryAvg: 55, topQuartile: 78, categoryScores: { navigation: { score: 70 }, performance: null } };
+    const benchmark = { overallScore: 60, categoryScores: { navigation: { score: 70 }, performance: null } };
     expect(server.extractCategoryScores(benchmark)).toEqual(clientExtract(benchmark));
     expect(server.extractCategoryScores({})).toEqual({});
   });
@@ -75,7 +75,7 @@ describe("runMergedAudit", () => {
 
   const conversion = {
     conversionScore: 64,
-    benchmark: { overallScore: 64, industryAvg: 55, topQuartile: 78, categoryScores: { navigation: { score: 70 }, "trust-credibility": { score: 40 } } },
+    benchmark: { overallScore: 64, categoryScores: { navigation: { score: 70 }, "trust-credibility": { score: 40 } } },
     frictionPoints: [{ category: "trust-credibility", severity: "high", title: "No reviews", description: "", fix: "", impactScore: 80 }],
   };
 

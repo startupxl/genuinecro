@@ -57,7 +57,7 @@ const faqData: FaqCategory[] = [
       },
       {
         question: "How accurate is the AI analysis?",
-        answer: "GenuineCRO uses advanced AI models combined with industry-standard CRO benchmarks and heuristics. While no automated tool replaces human judgment entirely, our analysis surfaces issues that align with established UX and CRO best practices.",
+        answer: "GenuineCRO uses AI models together with established CRO and UX heuristics. While no automated tool replaces human judgment entirely, our analysis surfaces issues that align with established UX and CRO best practices.",
       },
     ],
   },
@@ -110,8 +110,8 @@ const faqData: FaqCategory[] = [
         answer: "Export functionality is available for Pro and Team plan users. You'll be able to download PDF reports of your analysis results.",
       },
       {
-        question: "What does the benchmark comparison show?",
-        answer: "Benchmark data compares your page's scores against industry averages for the same page type, helping you understand where you stand relative to competitors.",
+        question: "What does the comparison next to a category score show?",
+        answer: "It shows how your score compares with the average score for that category across audits run in GenuineCRO. It appears only once a category has been scored in at least 100 audits, so the average means something. Until then you see your score on its own. We don't show industry averages we haven't measured.",
       },
     ],
   },

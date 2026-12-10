@@ -120,28 +120,30 @@ describe("buildAnalysisResultFromScan", () => {
     expect(result.frictionPoints[0].userEvidence).toBeUndefined();
   });
 
-  it("builds per-category benchmark scores from the static category benchmarks", () => {
+  it("gives a category no comparison figure when nothing has been measured", () => {
     const result = buildAnalysisResultFromScan(baseScan, [], {});
-    expect(result.benchmark.categoryScores.navigation).toEqual({ score: 70, industryAvg: 58 });
+    expect(result.benchmark.categoryScores.navigation).toEqual({ score: 70 });
   });
 
-  it("prefers live benchmarks over static ones when there are enough samples", () => {
+  it("gives no comparison figure when the measured samples are too few", () => {
+    const result = buildAnalysisResultFromScan(baseScan, [], {
+      navigation: { accountAvg: 66, topQuartile: 90, sampleCount: 99 },
+    });
+    expect(result.benchmark.categoryScores.navigation).toEqual({ score: 70 });
+  });
+
+  it("uses the measured cross-account average once there are enough samples", () => {
     const result = buildAnalysisResultFromScan(baseScan, [], {
       navigation: { accountAvg: 66, topQuartile: 90, sampleCount: 120 },
     });
-    expect(result.benchmark.categoryScores.navigation?.industryAvg).toBe(66);
+    expect(result.benchmark.categoryScores.navigation).toEqual({ score: 70, accountAvg: 66 });
   });
 
-  it("computes an overall industryAvg/topQuartile from the category benchmarks", () => {
-    const result = buildAnalysisResultFromScan(baseScan, [], {});
-    expect(result.benchmark.industryAvg).toBe(58);
-    expect(result.benchmark.topQuartile).toBe(82);
-  });
-
-  it("uses a reasonable default overall benchmark when there are no category scores", () => {
-    const result = buildAnalysisResultFromScan({ ...baseScan, categoryScores: {} }, [], {});
-    expect(result.benchmark.industryAvg).toBeGreaterThan(0);
-    expect(result.benchmark.topQuartile).toBeGreaterThan(result.benchmark.industryAvg);
+  it("never adds an overall average or top-quartile figure", () => {
+    const result = buildAnalysisResultFromScan(baseScan, [], {
+      navigation: { accountAvg: 66, topQuartile: 90, sampleCount: 120 },
+    });
+    expect(result.benchmark).toEqual({ overallScore: 65, categoryScores: { navigation: { score: 70, accountAvg: 66 } } });
   });
 });
 

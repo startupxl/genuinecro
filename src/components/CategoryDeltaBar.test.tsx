@@ -51,4 +51,11 @@ describe("CategoryDeltaBar", () => {
     render(<CategoryDeltaBar data={[]} />);
     expect(screen.getByText(/no category scores yet/i)).toBeInTheDocument();
   });
+
+  it("shows the score without a delta when there is no measured benchmark", () => {
+    const { container } = render(<CategoryDeltaBar data={[buildEntry({ score: 45, deltaVsBenchmark: null })]} />);
+    expect(screen.getByText("45")).toBeInTheDocument();
+    expect(container.textContent).not.toMatch(/[+]/);
+    expect(container.textContent).not.toMatch(/null/);
+  });
 });

@@ -26,9 +26,14 @@ const CategoryDeltaBar = ({ data, onCategoryClick, selectedCategory }: CategoryD
             <span className="text-xs text-foreground">{entry.label}</span>
             <div className="flex items-center gap-1.5">
               <span className="text-xs tabular-nums font-medium text-foreground">{entry.score}</span>
-              <span className={`text-xs tabular-nums ${entry.deltaVsBenchmark >= 0 ? "text-primary" : "text-destructive"}`}>
-                {entry.deltaVsBenchmark >= 0 ? "+" : ""}{entry.deltaVsBenchmark}
-              </span>
+              {entry.deltaVsBenchmark !== null && (
+                <span
+                  className={`text-xs tabular-nums ${entry.deltaVsBenchmark >= 0 ? "text-primary" : "text-destructive"}`}
+                  title="Compared with the average across GenuineCRO audits"
+                >
+                  {entry.deltaVsBenchmark >= 0 ? "+" : ""}{entry.deltaVsBenchmark}
+                </span>
+              )}
             </div>
           </div>
           <div className="h-1.5 bg-secondary rounded-full overflow-hidden">

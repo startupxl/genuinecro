@@ -114,4 +114,9 @@ describe("buildAnalysisPrompt", () => {
     const prompt = buildAnalysisPrompt("homepage", "content", "https://example.com", "desktop");
     expect(prompt).not.toContain("BUSINESS TYPE");
   });
+
+  it("doesn't ask the AI for industry averages or top-quartile figures", () => {
+    const prompt = buildAnalysisPrompt("homepage", "content", "https://example.com", "desktop");
+    expect(prompt).not.toMatch(/industryAvg|topQuartile/);
+  });
 });

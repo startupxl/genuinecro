@@ -221,7 +221,7 @@ describe("Monitoring", () => {
       device: "desktop",
       conversionScore: 71,
       technicalScore: null,
-      benchmark: { overallScore: 71, industryAvg: 55, topQuartile: 78, categoryScores: {} },
+      benchmark: { overallScore: 71, categoryScores: {} },
       frictionPoints: [],
       conversionGoal: null,
     });
@@ -246,7 +246,7 @@ describe("Monitoring", () => {
       device: "desktop",
       conversionScore: 55,
       technicalScore: null,
-      benchmark: { overallScore: 55, industryAvg: 55, topQuartile: 78, categoryScores: {} },
+      benchmark: { overallScore: 55, categoryScores: {} },
       frictionPoints: [],
       conversionGoal: null,
     });
