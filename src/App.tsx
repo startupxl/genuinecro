@@ -16,6 +16,7 @@ import CancellationRefunds from "./pages/CancellationRefunds.tsx";
 import DeliveryPolicy from "./pages/DeliveryPolicy.tsx";
 import ContactUs from "./pages/ContactUs.tsx";
 import NotFound from "./pages/NotFound.tsx";
+import SignIn from "./pages/SignIn.tsx";
 import Dashboard from "./pages/Dashboard.tsx";
 import Audits from "./pages/Audits.tsx";
 import ScanDetail from "./pages/ScanDetail.tsx";
@@ -48,6 +49,8 @@ const App = () => (
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<Index />} />
+            <Route path="/signin" element={<SignIn />} />
+            <Route path="/signup" element={<SignIn mode="signup" />} />
             <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/subscription" element={<Subscription />} />
             <Route path="/account" element={<Account />} />
