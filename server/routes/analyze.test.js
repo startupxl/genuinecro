@@ -294,3 +294,51 @@ describe("POST /api/analyze/analyze-url", () => {
     expect(recordCategoryScoresMock).not.toHaveBeenCalled();
   });
 });
+
+describe("POST /api/analyze/analyze-url time budget", () => {
+  // Hostinger cuts a request off at 120s, so the AI call only gets what is
+  // left of PAGE_AUDIT_BUDGET_MS (110s) since the request arrived.
+  function appStartedAgo(elapsedMs) {
+    const app = express();
+    app.use((req, _res, next) => {
+      req.receivedAt = Date.now() - elapsedMs;
+      next();
+    });
+    app.use(express.json());
+    app.use("/api/analyze", analyzeRouter);
+    return app;
+  }
+  const aiResult = { conversionScore: 70, frictionPoints: [], categoryScores: {} };
+
+  beforeEach(() => {
+    callOpenAIMock.mockReset();
+    generateHeuristicAnalysisMock.mockReset();
+    fetchPageMock.mockReset();
+    fetchPageMock.mockResolvedValue({ markdown: "# Page", screenshotUrl: null, provider: "firecrawl" });
+  });
+
+  it("gives the AI only the time left of the 110s budget since the request arrived", async () => {
+    callOpenAIMock.mockResolvedValue(aiResult);
+    const res = await request(appStartedAgo(30_000)).post("/api/analyze/analyze-url").send({ url: "example.com" });
+    expect(res.status).toBe(200);
+    const { timeoutMs } = callOpenAIMock.mock.calls[0][1];
+    expect(timeoutMs).toBeLessThanOrEqual(80_000);
+    expect(timeoutMs).toBeGreaterThan(75_000);
+  });
+
+  it("returns the built-in analysis instead of waiting when the AI times out", async () => {
+    callOpenAIMock.mockRejectedValue(new Error("AI analysis timed out"));
+    generateHeuristicAnalysisMock.mockReturnValue({ conversionScore: 40, frictionPoints: [] });
+    const res = await request(appStartedAgo(0)).post("/api/analyze/analyze-url").send({ url: "example.com" });
+    expect(res.status).toBe(200);
+    expect(res.body.data.conversionScore).toBe(40);
+  });
+
+  it("skips the AI entirely when less than 5s of the budget is left", async () => {
+    generateHeuristicAnalysisMock.mockReturnValue({ conversionScore: 40, frictionPoints: [] });
+    const res = await request(appStartedAgo(107_000)).post("/api/analyze/analyze-url").send({ url: "example.com" });
+    expect(res.status).toBe(200);
+    expect(callOpenAIMock).not.toHaveBeenCalled();
+    expect(generateHeuristicAnalysisMock).toHaveBeenCalled();
+  });
+});

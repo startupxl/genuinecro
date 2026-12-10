@@ -140,3 +140,24 @@ describe("callOpenAIVision with a timeout", () => {
     expect(fetchMock.mock.calls[1][1].signal).toBeDefined();
   });
 });
+
+describe("callOpenAI with a timeout", () => {
+  beforeEach(() => {
+    fetchMock.mockReset();
+  });
+
+  it("passes an abort signal only when a timeout is given", async () => {
+    fetchMock.mockResolvedValue({ ok: true, json: async () => ({ choices: [{ message: { content: "{}" } }] }) });
+    await callOpenAI("p");
+    expect(fetchMock.mock.calls[0][1].signal).toBeUndefined();
+    await callOpenAI("p", { timeoutMs: 50_000 });
+    expect(fetchMock.mock.calls[1][1].signal).toBeDefined();
+  });
+
+  it("reports an aborted call as a timeout", async () => {
+    fetchMock.mockImplementation((_url, init) => new Promise((_, reject) => {
+      init.signal.addEventListener("abort", () => reject(Object.assign(new Error("aborted"), { name: "AbortError" })));
+    }));
+    await expect(callOpenAI("p", { timeoutMs: 10 })).rejects.toThrow("AI analysis timed out");
+  });
+});

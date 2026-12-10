@@ -77,10 +77,19 @@ export function auditQuota() {
       });
     }
 
+    // Refund a failed audit, and one whose visitor never got the answer (the
+    // host's proxy dropped the connection at its 120s limit).
+    let refunded = false;
+    const refund = () => {
+      if (refunded) return;
+      refunded = true;
+      refundSlot(reservation.ref).catch((err) => console.error("Quota refund failed:", err));
+    };
     res.on("finish", () => {
-      if (res.statusCode >= 400) {
-        refundSlot(reservation.ref).catch((err) => console.error("Quota refund failed:", err));
-      }
+      if (res.statusCode >= 400) refund();
+    });
+    res.on("close", () => {
+      if (!res.writableEnded) refund();
     });
     next();
   };

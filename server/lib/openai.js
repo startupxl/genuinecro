@@ -46,7 +46,7 @@ async function callOpenAIChat(messages, { timeoutMs } = {}) {
   }
 }
 
-export async function callOpenAI(prompt) {
+export async function callOpenAI(prompt, { timeoutMs } = {}) {
   return callOpenAIChat([
     {
       role: "system",
@@ -54,7 +54,7 @@ export async function callOpenAI(prompt) {
         "You are a senior CRO (Conversion Rate Optimization) expert. You analyze web pages for friction points and provide specific, actionable recommendations. Always return valid JSON only, no markdown formatting or code blocks.",
     },
     { role: "user", content: prompt },
-  ]);
+  ], { timeoutMs });
 }
 
 // Same contract as callOpenAI, but the user message also carries an image —

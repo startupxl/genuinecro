@@ -1,5 +1,5 @@
 import type { AnalysisResult } from "@/lib/mockData";
-import { apiFetch } from "./apiFetch";
+import { apiFetch, readJson } from "./apiFetch";
 
 export interface AppAuditInput {
   imageDataUrl: string;
@@ -21,16 +21,6 @@ export async function analyzeAppScreen(input: AppAuditInput): Promise<AnalysisRe
   }
 
   return data.data as AnalysisResult;
-}
-
-// The host answers a request that runs past its time limit with an HTML page,
-// not JSON; turn that into a message the user can act on.
-async function readJson(response: Response, timeoutMessage: string): Promise<{ success?: boolean; error?: string; data?: unknown } | null> {
-  try {
-    return await response.json();
-  } catch {
-    throw new Error(timeoutMessage);
-  }
 }
 
 export interface AppFlowInput {

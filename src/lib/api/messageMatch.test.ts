@@ -37,3 +37,19 @@ describe("checkMessageMatch", () => {
     await expect(checkMessageMatch("https://example.com", "")).rejects.toThrow("Source message is required");
   });
 });
+
+describe("checkMessageMatch when the host times out", () => {
+  it("turns the host's HTML timeout page into a message the user can act on", async () => {
+    fetchMock.mockReset();
+    fetchMock.mockResolvedValue({
+      ok: false,
+      status: 504,
+      json: async () => {
+        throw new SyntaxError("Unexpected token '<'");
+      },
+    });
+    await expect(checkMessageMatch("https://example.com", "Get 50% off")).rejects.toThrow(
+      "The check took too long to finish. Please try again in a minute."
+    );
+  });
+});

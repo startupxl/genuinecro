@@ -33,6 +33,13 @@ export function createApp({ distDir = path.join(__dirname, "..", "dist") } = {})
   const hops = Number(process.env.TRUST_PROXY_HOPS ?? 1);
   if (hops > 0) app.set("trust proxy", hops);
 
+  // Stamp arrival before anything else runs: audits size their AI timeouts
+  // from the time left under the host's 120s request limit (lib/timeBudget.js).
+  app.use((req, _res, next) => {
+    req.receivedAt = Date.now();
+    next();
+  });
+
   app.get("/api/health", (req, res) => {
     res.json({ status: "ok" });
   });
@@ -44,12 +51,6 @@ export function createApp({ distDir = path.join(__dirname, "..", "dist") } = {})
   // App audit uploads (one screenshot, or up to 8 flow frames: 24MB) are the one route that needs a big body.
   app.use(
     "/api/app-audit",
-    // Stamp arrival before anything reads the body: flow audits size their AI
-    // timeouts from the time left under the host's 120s request limit.
-    (req, _res, next) => {
-      req.receivedAt = Date.now();
-      next();
-    },
     requireAuth,
     requirePlan(["pro", "agency"], "App audits"),
     appAuditLimiter,

@@ -20,3 +20,15 @@ export async function apiFetch(path: string, init: RequestInit = {}): Promise<Re
     headers: { ...(init.headers as Record<string, string> | undefined), Authorization: `Bearer ${token}` },
   });
 }
+
+type ApiBody = { success?: boolean; error?: string; data?: unknown; [key: string]: unknown } | null;
+
+// The host answers a request that runs past its time limit with an HTML page,
+// not JSON; turn that into a message the user can act on.
+export async function readJson(response: Response, timeoutMessage: string): Promise<ApiBody> {
+  try {
+    return await response.json();
+  } catch {
+    throw new Error(timeoutMessage);
+  }
+}
