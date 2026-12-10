@@ -14,9 +14,12 @@ import appAuditRouter from "./routes/appAudit.js";
 import monitoringRouter from "./routes/monitoring.js";
 import accountRouter from "./routes/account.js";
 import contactRouter from "./routes/contact.js";
+import sitesRouter from "./routes/sites.js";
+import extraSitesRouter from "./routes/extraSites.js";
 import { UPLOADS_DIR } from "./lib/screenshotStorage.js";
 import { requireAuth, optionalAuth, requirePlan } from "./middleware/auth.js";
 import { auditQuota } from "./middleware/quota.js";
+import { siteLimit } from "./middleware/siteLimit.js";
 import { auditLimiter, aiLimiter, appAuditLimiter } from "./middleware/limiters.js";
 import { MAX_JSON_BODY, MAX_APP_AUDIT_BODY, LIMITS } from "./config/limits.js";
 import { createRateLimiter } from "./middleware/rateLimit.js";
@@ -60,8 +63,10 @@ export function createApp({ distDir = path.join(__dirname, "..", "dist") } = {})
   app.use(express.json({ limit: MAX_JSON_BODY }));
 
   // Open to anonymous visitors for the one free scan; capped per IP/globally.
-  app.use("/api/analyze", optionalAuth, auditLimiter, auditQuota());
-  app.use("/api/technical", optionalAuth, auditLimiter);
+  // Signed-in audits must be of a site the plan has room for (siteLimit runs
+  // before auditQuota, so a refused site doesn't use an audit).
+  app.use("/api/analyze", optionalAuth, auditLimiter, siteLimit(), auditQuota());
+  app.use("/api/technical", optionalAuth, auditLimiter, siteLimit());
 
   // Signed-in only.
   app.use("/api/message-match", requireAuth, aiLimiter);
@@ -83,6 +88,21 @@ export function createApp({ distDir = path.join(__dirname, "..", "dist") } = {})
     "/api/account",
     requireAuth,
     createRateLimiter({ windowMs: LIMITS.HOUR, max: 10, key: (req) => `uid:${req.user.uid}`, message: "Too many attempts. Try again later." }),
+  );
+
+  // The account's sites (Subscription page): list, and remove one.
+  app.use(
+    "/api/sites",
+    requireAuth,
+    createRateLimiter({ windowMs: LIMITS.HOUR, max: 120, key: (req) => `uid:${req.user.uid}`, message: "Too many requests. Try again later." }),
+    sitesRouter,
+  );
+  // The "Extra sites" add-on: buy, confirm, change quantity, cancel.
+  app.use(
+    "/api/paypal/extra-sites",
+    requireAuth,
+    createRateLimiter({ windowMs: LIMITS.HOUR, max: 30, key: (req) => `uid:${req.user.uid}`, message: "Too many requests. Try again later." }),
+    extraSitesRouter,
   );
 
   // paypal and ga4 authenticate inside their own handlers. The PayPal webhook

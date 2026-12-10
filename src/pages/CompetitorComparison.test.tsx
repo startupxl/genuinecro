@@ -106,6 +106,8 @@ describe("CompetitorComparison", () => {
     expect(screen.getByText("Where you're ahead")).toBeInTheDocument();
     expect(screen.getByText("Where they're ahead")).toBeInTheDocument();
     expect(runMergedAuditMock).toHaveBeenCalledWith("https://yoursite.com", "homepage", "desktop");
+    // The competitor's page doesn't take one of the user's site slots.
+    expect(runMergedAuditMock).toHaveBeenCalledWith("https://competitor.com", "homepage", "desktop", null, undefined, "competitor");
   });
 
   it("shows a friendly error toast-worthy message when a scan fails, without crashing", async () => {

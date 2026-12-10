@@ -5,6 +5,7 @@ import { forgetPlan } from "../middleware/auth.js";
 import { describeAccess, effectivePlan, paidThrough, laterOf } from "../lib/subscriptionAccess.js";
 import { sendMail } from "../lib/mailer.js";
 import { buildCancellationEmail } from "../lib/subscriptionEmail.js";
+import { findExtraSitesDoc, eventPatch as extraSitesEventPatch } from "../lib/extraSites.js";
 
 const router = express.Router();
 // Defaults to LIVE (real payments). Set PAYPAL_ENV=sandbox only for testing, and
@@ -36,7 +37,7 @@ function allowedReturnOrigins() {
   return origins;
 }
 
-function safeReturnUrl(candidate, fallback) {
+export function safeReturnUrl(candidate, fallback) {
   try {
     const url = new URL(candidate);
     if (allowedReturnOrigins().has(url.origin) && url.pathname.startsWith("/subscription")) return url.toString();
@@ -105,7 +106,7 @@ export async function getPayPalAccessToken() {
   return data.access_token;
 }
 
-async function fetchPayPalSubscription(subscriptionId, accessToken) {
+export async function fetchPayPalSubscription(subscriptionId, accessToken) {
   const res = await fetch(`${PAYPAL_BASE}/v1/billing/subscriptions/${encodeURIComponent(subscriptionId)}`, {
     headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
   });
@@ -116,7 +117,7 @@ async function fetchPayPalSubscription(subscriptionId, accessToken) {
   return res.json();
 }
 
-async function cancelPayPalSubscription(subscriptionId, accessToken, reason) {
+export async function cancelPayPalSubscription(subscriptionId, accessToken, reason) {
   const res = await fetch(`${PAYPAL_BASE}/v1/billing/subscriptions/${encodeURIComponent(subscriptionId)}/cancel`, {
     method: "POST",
     headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
@@ -413,6 +414,8 @@ const SUBSCRIPTION_EVENT_STATUS = {
   "BILLING.SUBSCRIPTION.SUSPENDED": "suspended",
   "BILLING.SUBSCRIPTION.EXPIRED": "expired",
   "BILLING.SUBSCRIPTION.PAYMENT.FAILED": "payment_failed",
+  // Sent after a quantity change (the Extra sites add-on); plans ignore it.
+  "BILLING.SUBSCRIPTION.UPDATED": "updated",
 };
 
 router.post("/webhook", async (req, res) => {
@@ -455,7 +458,17 @@ router.post("/webhook", async (req, res) => {
 
     await ensureServerSignedIn();
     const found = await findSubscriptionDoc(subscriptionId);
-    if (!found) return res.status(200).json({ received: true });
+    if (!found) {
+      // Not a plan: maybe the "Extra sites" add-on (routes/extraSites.js).
+      const addon = await findExtraSitesDoc(serverDb, subscriptionId);
+      if (addon) {
+        const patch = extraSitesEventPatch(addon.current, status, resource);
+        if (patch) await updateDoc(addon.ref, patch);
+      }
+      return res.status(200).json({ received: true });
+    }
+    // Quantity changes only matter for the add-on.
+    if (status === "updated") return res.status(200).json({ received: true });
     const { ref, uid, current, pending } = found;
 
     if (status === "active") {

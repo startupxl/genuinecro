@@ -45,7 +45,8 @@ const CompetitorComparison = () => {
     try {
       const [yourAudit, competitorAudit] = await Promise.all([
         runMergedAudit(yours, detectPageType(yours), device),
-        runMergedAudit(theirs, detectPageType(theirs), device),
+        // The competitor's page doesn't take one of your site slots.
+        runMergedAudit(theirs, detectPageType(theirs), device, null, undefined, "competitor"),
       ]);
       setYourResult(yourAudit);
       setCompetitorResult(competitorAudit);

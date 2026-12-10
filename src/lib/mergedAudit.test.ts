@@ -96,7 +96,17 @@ describe("runMergedAudit", () => {
 
     await runMergedAudit("https://example.com", "homepage", "desktop", null, "ecommerce");
 
-    expect(analyzeUrlMock).toHaveBeenCalledWith("https://example.com", "homepage", "desktop", "ecommerce");
+    expect(analyzeUrlMock).toHaveBeenCalledWith("https://example.com", "homepage", "desktop", "ecommerce", "own");
+  });
+
+  it("marks both calls as the competitor's when auditing the other side of a comparison", async () => {
+    analyzeUrlMock.mockResolvedValue(mockConversionResult);
+    runTechnicalAuditMock.mockResolvedValue(mockTechnicalResult);
+
+    await runMergedAudit("https://rival.example", "homepage", "desktop", null, undefined, "competitor");
+
+    expect(analyzeUrlMock).toHaveBeenCalledWith("https://rival.example", "homepage", "desktop", undefined, "competitor");
+    expect(runTechnicalAuditMock).toHaveBeenCalledWith("https://rival.example", "competitor");
   });
 
   it("runs both audits and combines the scores", async () => {

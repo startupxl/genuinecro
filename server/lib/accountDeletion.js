@@ -23,7 +23,9 @@ export const USER_ID_COLLECTIONS = [
 
 // Docs whose ID is the owner's uid. subscriptions goes last, so a run that
 // fails partway still has the PayPal link on the retry.
-export const UID_KEYED_COLLECTIONS = ["users", "usage", "ga4Connections", "subscriptions"];
+// extraSites (the "Extra sites" add-on) also holds a PayPal link, so it goes
+// just before subscriptions for the same reason.
+export const UID_KEYED_COLLECTIONS = ["users", "usage", "ga4Connections", "siteRegistry", "extraSites", "subscriptions"];
 
 // Subscription states (ours, from the PayPal webhook) where PayPal won't bill again.
 const ENDED_STATUSES = new Set(["cancelled", "expired"]);
@@ -89,6 +91,8 @@ export async function deleteAccountData(
 
   const subSnap = await getDoc(doc(db, "subscriptions", uid));
   const sub = subSnap.exists() ? subSnap.data() : null;
+  const addonSnap = await getDoc(doc(db, "extraSites", uid));
+  const addon = addonSnap.exists() ? addonSnap.data() : null;
 
   // 1. Find every doc, and the screenshot files they point at. Reading first
   // means a server that can't see the data (e.g. rules not deployed) fails here,
@@ -110,7 +114,7 @@ export async function deleteAccountData(
   const addresses = [...emails];
   for (const name of UID_KEYED_COLLECTIONS) {
     const ref = doc(db, name, uid);
-    const snap = name === "subscriptions" ? subSnap : await getDoc(ref);
+    const snap = name === "subscriptions" ? subSnap : name === "extraSites" ? addonSnap : await getDoc(ref);
     deleted[name] = snap.exists() ? 1 : 0;
     if (snap.exists()) refs.push(ref);
     if (name === "users" && snap.exists()) addresses.push(snap.data().email);
@@ -125,6 +129,10 @@ export async function deleteAccountData(
   }
   if (sub?.pending_subscription_id && sub.pending_subscription_id !== sub.paypal_subscription_id) {
     toCancel.push(sub.pending_subscription_id);
+  }
+  // The "Extra sites" add-on is a PayPal subscription of its own.
+  if (addon?.paypal_subscription_id && !ENDED_STATUSES.has(String(addon.status || "").toLowerCase())) {
+    toCancel.push(addon.paypal_subscription_id);
   }
   let subscriptionCancelled = false;
   for (const subscriptionId of toCancel) {

@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { analyzeUrl } from "./analyze";
+import { SiteLimitError, onSiteLimit } from "./sites";
 
 const fetchMock = vi.fn();
 global.fetch = fetchMock as unknown as typeof fetch;
@@ -41,6 +42,37 @@ describe("analyzeUrl", () => {
         body: JSON.stringify({ url: "https://example.com", analysisType: "homepage", device: "desktop", siteType: "ecommerce" }),
       })
     );
+  });
+
+  it("sends role only for the competitor side of a comparison", async () => {
+    fetchMock.mockResolvedValue({ ok: true, json: async () => ({ success: true, data: {} }) });
+    await analyzeUrl("https://rival.example", "homepage", "desktop", undefined, "competitor");
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({ role: "competitor" });
+  });
+
+  it("turns a site-limit refusal into a SiteLimitError and tells the site-limit prompt", async () => {
+    const details = {
+      success: false,
+      code: "site_limit_reached",
+      error: "new.example would be a new site, and your Pro plan's 3 sites are in use.",
+      domain: "new.example",
+      plan: "pro",
+      sites: { used: 3, limit: 3, included: 3, extraSites: 0, locked: 0 },
+      canBuyExtraSites: true,
+      canUpgrade: true,
+      extraSitePrice: 29,
+    };
+    fetchMock.mockResolvedValue({ ok: false, status: 403, json: async () => details });
+    const heard = vi.fn();
+    const stop = onSiteLimit(heard);
+
+    const err = await analyzeUrl("https://new.example", "homepage", "desktop").catch((e) => e);
+
+    stop();
+    expect(err).toBeInstanceOf(SiteLimitError);
+    expect(err.message).toMatch(/would be a new site/);
+    expect(err.details.domain).toBe("new.example");
+    expect(heard).toHaveBeenCalledWith(expect.objectContaining({ domain: "new.example", canBuyExtraSites: true }));
   });
 
   it("throws when the response is not ok", async () => {

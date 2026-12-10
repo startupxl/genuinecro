@@ -40,6 +40,18 @@ service cloud.firestore {
       allow read, write: if request.auth != null
                           && request.auth.token.email == "experiments@genuinecro.com";
     }
+    // Each account's sites and site slots (server/lib/siteRegistry.js): the
+    // sites holding a slot and recent removals still locking theirs. Only the
+    // server writes it, so an owner can't free slots or skip the site limit;
+    // the app reads it through GET /api/sites.
+    match /siteRegistry/{userId} {
+      allow read, write: if isServerUser();
+    }
+    // The "Extra sites" PayPal add-on (server/routes/extraSites.js). Like
+    // subscriptions, billing state only the server may touch.
+    match /extraSites/{userId} {
+      allow read, write: if isServerUser();
+    }
     // Aggregate, anonymized cross-account benchmark figures (no user/site
     // identifiers) — only the server service-user computes and writes these.
     match /benchmarks/{category} {
@@ -82,6 +94,9 @@ service cloud.firestore {
                     && request.resource.data.userId == resource.data.userId;
       // Scheduled monitoring lists the sites with monitoringEnabled == true.
       allow read: if isServerUser();
+      // Removing a site (server/lib/siteRegistry.js) switches its monitoring off.
+      allow update: if isServerUser()
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["monitoringEnabled"]);
       allow delete: if isServerUser(); // account deletion only
     }
     // Log of monitoring checks ("Check now" or scheduled) that found a score

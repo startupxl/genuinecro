@@ -20,6 +20,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useUsageTracking } from "@/hooks/useUsageTracking";
 import { useSubscription } from "@/hooks/useSubscription";
 import AppShell from "@/components/AppShell";
+import SitesCard from "@/components/SitesCard";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
@@ -58,6 +59,7 @@ const plans: PlanDef[] = [
     description: "Try the full audit on a few pages. No card needed.",
     audits: "3 page audits total",
     includes: [
+      { text: "1 site", included: true },
       { text: "Desktop page audits", included: true },
       { text: "Trust and clarity checks", included: true },
       { text: "Call-to-action scoring", included: true },
@@ -78,6 +80,7 @@ const plans: PlanDef[] = [
     description: "Everything, for one person working on their own sites",
     audits: "250 page audits / month",
     includes: [
+      { text: "3 sites included", included: true },
       { text: "Desktop, mobile and side-by-side audits", included: true },
       { text: "Multi-step funnel diagnostics", included: true },
       { text: "Fix recommendations and test ideas", included: true },
@@ -85,6 +88,7 @@ const plans: PlanDef[] = [
       { text: "Experiment workbench", included: true },
     ],
     extras: [
+      { text: "+$29/mo per extra site", included: true },
       { text: "Exportable reports", included: true },
     ],
     highlighted: true,
@@ -288,7 +292,8 @@ const Subscription = () => {
                       {access.state === "active" && formatDay(subscription?.current_period_end)
                         ? `PayPal won't charge you again. You keep ${paidPlanName} features until ${formatDay(subscription?.current_period_end)}, then your account moves to Free.`
                         : `PayPal won't charge you again, and your account moves to the Free plan at the end of the period you've paid for.`}{" "}
-                      Your audits and reports stay in your account.
+                      Your audits and reports stay in your account. Extra sites are a separate subscription: cancel them under Sites if you
+                      don't need them.
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
@@ -311,6 +316,8 @@ const Subscription = () => {
             )}
           </CardContent>
         </Card>
+
+        {user && <SitesCard />}
 
         {/* Pricing header */}
         <div className="text-center space-y-2">

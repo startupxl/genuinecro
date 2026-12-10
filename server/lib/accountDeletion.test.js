@@ -164,6 +164,29 @@ describe("deleteAccountData", () => {
     expect(cancelSubscription.mock.calls.map(([id]) => id)).toEqual(["I-NEW"]);
   });
 
+  it("cancels the Extra sites add-on and deletes the site registry", async () => {
+    docs.set(`subscriptions/${UID}`, { status: "active", paypal_subscription_id: "I-PLAN", plan_name: "pro" });
+    docs.set(`extraSites/${UID}`, { status: "active", paypal_subscription_id: "I-ADDON", quantity: 2 });
+    docs.set(`siteRegistry/${UID}`, { userId: UID, sites: [{ domain: "shop.example" }], removed: [] });
+    const cancelSubscription = vi.fn(async () => ({ cancelled: true, status: "ACTIVE" }));
+
+    const result = await deleteAccountData(UID, { db: {}, uploadsDir, signIn: async () => {}, cancelSubscription });
+
+    expect(cancelSubscription.mock.calls.map(([id]) => id)).toEqual(["I-PLAN", "I-ADDON"]);
+    expect(docs.has(`extraSites/${UID}`)).toBe(false);
+    expect(docs.has(`siteRegistry/${UID}`)).toBe(false);
+    expect(result.deleted).toMatchObject({ extraSites: 1, siteRegistry: 1 });
+    expect(commits.at(-1).at(-1)).toBe(`subscriptions/${UID}`);
+  });
+
+  it("doesn't call PayPal for an add-on that already ended", async () => {
+    docs.set(`extraSites/${UID}`, { status: "expired", paypal_subscription_id: "I-ADDON" });
+    const cancelSubscription = vi.fn();
+    await deleteAccountData(UID, { db: {}, uploadsDir, signIn: async () => {}, cancelSubscription });
+    expect(cancelSubscription).not.toHaveBeenCalled();
+    expect(docs.has(`extraSites/${UID}`)).toBe(false);
+  });
+
   it("doesn't call PayPal for a subscription that already ended", async () => {
     docs.set(`subscriptions/${UID}`, { status: "cancelled", paypal_subscription_id: "I-ABC" });
     const cancelSubscription = vi.fn();

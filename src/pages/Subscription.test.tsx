@@ -36,6 +36,9 @@ vi.mock("@/hooks/useSubscription", () => ({
   }),
 }));
 
+// The Sites section has its own tests (SitesCard.test.tsx).
+vi.mock("@/components/SitesCard", () => ({ default: () => <div data-testid="sites-card" /> }));
+
 const navigateMock = vi.fn();
 vi.mock("react-router-dom", async () => {
   const actual = await vi.importActual("react-router-dom");
@@ -100,6 +103,18 @@ describe("Subscription", () => {
     renderPage();
     expect(screen.getByText(/10 client sites included/i)).toBeInTheDocument();
     expect(screen.getByText(/\$29\/mo per additional site/i)).toBeInTheDocument();
+  });
+
+  it("shows each plan's sites: Free 1, Pro 3 plus paid extras", () => {
+    renderPage();
+    expect(screen.getByText("1 site")).toBeInTheDocument();
+    expect(screen.getByText("3 sites included")).toBeInTheDocument();
+    expect(screen.getByText("+$29/mo per extra site")).toBeInTheDocument();
+  });
+
+  it("shows the Sites section to a signed-in user", () => {
+    renderPage();
+    expect(screen.getByTestId("sites-card")).toBeInTheDocument();
   });
 
   it("shows Enterprise as Custom pricing with volume tiers and a Contact Sales CTA instead of instant checkout", () => {

@@ -142,6 +142,13 @@ describe("Monitoring", () => {
     await waitFor(() => expect(screen.getByText(/Automatic checks are paused/)).toBeInTheDocument());
   });
 
+  it("says when automatic checks are paused because the site has no site slot", async () => {
+    getSiteSettingsMock.mockResolvedValue({ monitoringEnabled: true });
+    getMonitoringSchedulesMock.mockResolvedValue({ "example.com": { domain: "example.com", lastStatus: "site_limit" } });
+    renderPage();
+    await waitFor(() => expect(screen.getByText(/doesn't have a site slot/)).toBeInTheDocument());
+  });
+
   it("keeps the page working if the schedule can't be read", async () => {
     getSiteSettingsMock.mockResolvedValue({ monitoringEnabled: true });
     getMonitoringSchedulesMock.mockRejectedValue(new Error("Missing or insufficient permissions."));
