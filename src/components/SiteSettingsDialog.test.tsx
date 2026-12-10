@@ -113,3 +113,75 @@ describe("SiteSettingsDialog", () => {
     expect(onSaved).toHaveBeenCalledWith({ siteType: "ecommerce" });
   });
 });
+
+describe("SiteSettingsDialog: what a conversion is worth", () => {
+  beforeEach(() => {
+    saveSiteSettingsMock.mockReset();
+    saveSiteSettingsMock.mockResolvedValue(undefined);
+  });
+
+  it("saves the optional margin, repeat-buying and CAC inputs", async () => {
+    const onSaved = vi.fn();
+    render(
+      <SiteSettingsDialog open={true} onOpenChange={() => {}} domain="example.com" initialSettings={null} onSaved={onSaved} />
+    );
+    fireEvent.change(screen.getByLabelText(/Contribution margin/i), { target: { value: "40" } });
+    fireEvent.change(screen.getByLabelText(/Share of orders from new customers/i), { target: { value: "60" } });
+    fireEvent.change(screen.getByLabelText(/Future orders per new customer/i), { target: { value: "0.8" } });
+    fireEvent.change(screen.getByLabelText(/CAC/i), { target: { value: "31" } });
+    fireEvent.click(screen.getByRole("button", { name: /Save/i }));
+
+    await waitFor(() => {
+      expect(saveSiteSettingsMock).toHaveBeenCalledWith("uid-1", "example.com", {
+        contributionMargin: 40,
+        newCustomerShare: 60,
+        futureOrdersPerNewCustomer: 0.8,
+        cac: 31,
+      });
+    });
+    expect(onSaved).toHaveBeenCalledWith({ contributionMargin: 40, newCustomerShare: 60, futureOrdersPerNewCustomer: 0.8, cac: 31 });
+  });
+
+  it("removes a cleared value and keeps the other settings", async () => {
+    const onSaved = vi.fn();
+    render(
+      <SiteSettingsDialog
+        open={true}
+        onOpenChange={() => {}}
+        domain="example.com"
+        initialSettings={{ monthlyTraffic: 50000, averageOrderValue: 80, baselineConversionRate: 2.5, contributionMargin: 40 }}
+        onSaved={onSaved}
+      />
+    );
+    expect(screen.getByLabelText(/Contribution margin/i)).toHaveValue(40);
+    fireEvent.change(screen.getByLabelText(/Contribution margin/i), { target: { value: "" } });
+    fireEvent.click(screen.getByRole("button", { name: /Save/i }));
+
+    await waitFor(() => {
+      expect(saveSiteSettingsMock).toHaveBeenCalledWith("uid-1", "example.com", {
+        monthlyTraffic: 50000,
+        averageOrderValue: 80,
+        baselineConversionRate: 2.5,
+        contributionMargin: null,
+      });
+    });
+    expect(onSaved).toHaveBeenCalledWith({ monthlyTraffic: 50000, averageOrderValue: 80, baselineConversionRate: 2.5 });
+  });
+
+  it("does not save a margin above 100%", async () => {
+    render(
+      <SiteSettingsDialog
+        open={true}
+        onOpenChange={() => {}}
+        domain="example.com"
+        initialSettings={{ siteType: "ecommerce" }}
+        onSaved={() => {}}
+      />
+    );
+    fireEvent.change(screen.getByLabelText(/Contribution margin/i), { target: { value: "140" } });
+    fireEvent.click(screen.getByRole("button", { name: /Save/i }));
+    await waitFor(() => {
+      expect(saveSiteSettingsMock).toHaveBeenCalledWith("uid-1", "example.com", { siteType: "ecommerce" });
+    });
+  });
+});

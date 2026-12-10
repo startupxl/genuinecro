@@ -87,6 +87,18 @@ export interface SignificanceTestResult {
   controlRate: number;
   variantRate: number;
   relativeLift: number;
+  /** Variant rate minus control rate, in percentage points. */
+  absoluteLift: number;
+  /**
+   * Unpooled standard error of the absolute lift, in percentage points:
+   * √(pA(1−pA)/nA + pB(1−pB)/nB). The z-test above uses the pooled one; the
+   * range uses this one because it does not assume the two rates are equal.
+   */
+  unpooledStandardError: number;
+  /** Range of the absolute lift at `confidenceLevel`, in percentage points. */
+  absoluteLiftInterval: { low: number; high: number };
+  /** The same range relative to the control rate, as a percentage (0 when the control rate is 0). */
+  relativeLiftInterval: { low: number; high: number };
   zScore: number;
   pValue: number;
   isSignificant: boolean;
@@ -105,13 +117,55 @@ export function runSignificanceTest(input: SignificanceTestInput): SignificanceT
   const pValue = 2 * (1 - normalCDF(Math.abs(zScore)));
   const alpha = 1 - confidenceLevel / 100;
 
+  const delta = p2 - p1;
+  const unpooledSE = Math.sqrt((p1 * (1 - p1)) / controlVisitors + (p2 * (1 - p2)) / variantVisitors);
+  const margin = inverseNormalCDF(1 - alpha / 2) * unpooledSE;
+  const low = delta - margin;
+  const high = delta + margin;
+
   return {
     controlRate: p1 * 100,
     variantRate: p2 * 100,
-    relativeLift: p1 === 0 ? 0 : ((p2 - p1) / p1) * 100,
+    relativeLift: p1 === 0 ? 0 : (delta / p1) * 100,
+    absoluteLift: delta * 100,
+    unpooledStandardError: unpooledSE * 100,
+    absoluteLiftInterval: { low: low * 100, high: high * 100 },
+    relativeLiftInterval: p1 === 0 ? { low: 0, high: 0 } : { low: (low / p1) * 100, high: (high / p1) * 100 },
     zScore,
     pValue,
     isSignificant: pValue < alpha,
     confidenceLevel,
   };
+}
+
+export interface SampleRatioCheckResult {
+  chiSquare: number;
+  pValue: number;
+  /** False when the split is further from the plan than chance allows (p < 0.001). */
+  passed: boolean;
+}
+
+/** Below this p-value the group sizes point to a broken split, not chance. */
+export const SAMPLE_RATIO_P_THRESHOLD = 0.001;
+
+/**
+ * Sample-ratio-mismatch check: a chi-square goodness-of-fit test (1 degree of
+ * freedom) of the group sizes against the planned split.
+ */
+export function checkSampleRatio(
+  controlVisitors: number,
+  variantVisitors: number,
+  expectedControlShare = 0.5
+): SampleRatioCheckResult {
+  const total = controlVisitors + variantVisitors;
+  if (!(total > 0) || !(expectedControlShare > 0 && expectedControlShare < 1)) {
+    return { chiSquare: 0, pValue: 1, passed: false };
+  }
+  const expectedControl = total * expectedControlShare;
+  const expectedVariant = total - expectedControl;
+  const chiSquare =
+    (controlVisitors - expectedControl) ** 2 / expectedControl + (variantVisitors - expectedVariant) ** 2 / expectedVariant;
+  // With 1 degree of freedom, P(χ² > x) = 2(1 − Φ(√x)).
+  const pValue = 2 * (1 - normalCDF(Math.sqrt(chiSquare)));
+  return { chiSquare, pValue, passed: pValue >= SAMPLE_RATIO_P_THRESHOLD };
 }
