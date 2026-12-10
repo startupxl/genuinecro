@@ -51,6 +51,7 @@ describe("generateHeuristicAnalysis", () => {
     expect(result.frictionPoints.length).toBeGreaterThan(0);
     for (const point of result.frictionPoints) {
       expect(point.abTest.durationRationale).toBeTruthy();
+      expect(point.abTest.durationRationale).not.toMatch(/\d+(\.\d+)?%/);
     }
   });
 

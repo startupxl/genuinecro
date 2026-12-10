@@ -1,10 +1,9 @@
-import { SCORING_CATEGORIES, DEVICE_BENCHMARKS } from "./analysisPrompt.js";
+import { SCORING_CATEGORIES } from "./analysisPrompt.js";
 
 export function generateHeuristicAnalysis(markdown, url, analysisType, device, screenshotUrl) {
   const points = [];
   const lower = markdown.toLowerCase();
-  const deviceBench = DEVICE_BENCHMARKS[device] || DEVICE_BENCHMARKS.desktop;
-  const durationRationale = `Assumes traffic sufficient to reach ~300-350 conversions per variant at the ~${deviceBench.conversionRate} baseline ${device} conversion rate over 2 weeks — extend the test if your traffic or conversion volume is lower.`;
+  const durationRationale = "Run for at least two full weeks to cover weekday and weekend behavior, and until each variant reaches the sample size the sample size calculator gives for your own conversion rate — longer if your traffic is low.";
   const wordCount = markdown.split(/\s+/).length;
   const isMobile = device === "mobile";
   const headingCount = (markdown.match(/^#{1,3}\s/gm) || []).length;

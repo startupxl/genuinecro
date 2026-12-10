@@ -99,13 +99,13 @@ describe("EvidencePanel", () => {
         point={buildPoint({
           abTest: {
             testName: "Test", hypothesis: "H", control: "C", variant: "V", metric: "M", duration: "2 weeks",
-            durationRationale: "Assumes ~1,000 weekly visitors and the ~2.7% baseline desktop conversion rate; extend the test if your traffic is lower.",
+            durationRationale: "Run for at least two full weeks, and until each variant reaches the sample size for your own conversion rate.",
           },
         })}
       />
     );
     expect(screen.getByText("Why this duration?")).toBeInTheDocument();
-    expect(screen.getByText(/Assumes ~1,000 weekly visitors/)).toBeInTheDocument();
+    expect(screen.getByText(/until each variant reaches the sample size/)).toBeInTheDocument();
   });
 
   it("hides the A/B test card when the finding has no test idea (e.g. an app audit of design frames)", () => {
