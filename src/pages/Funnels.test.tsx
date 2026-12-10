@@ -93,7 +93,7 @@ function auditResultFor(score: number) {
     device: "desktop",
     conversionScore: score,
     technicalScore: null,
-    benchmark: { overallScore: score, industryAvg: 55, topQuartile: 78, categoryScores: {} },
+    benchmark: { overallScore: score, categoryScores: {} },
     frictionPoints: [
       { category: "cta-effectiveness", severity: "high", title: "Weak CTA", description: "d", fix: "f", impactScore: 90 },
       { category: "performance", severity: "med", title: "Slow load", description: "d", fix: "f", impactScore: 60 },

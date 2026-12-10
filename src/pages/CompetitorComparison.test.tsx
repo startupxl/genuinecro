@@ -36,11 +36,9 @@ function buildAudit(overrides: Record<string, unknown> = {}) {
     frictionPoints: [],
     benchmark: {
       overallScore: 70,
-      industryAvg: 55,
-      topQuartile: 80,
       categoryScores: {
-        navigation: { score: 70, industryAvg: 55 },
-        "trust-credibility": { score: 60, industryAvg: 55 },
+        navigation: { score: 70 },
+        "trust-credibility": { score: 60 },
       },
     },
     ...overrides,
@@ -73,11 +71,9 @@ describe("CompetitorComparison", () => {
             conversionScore: 78,
             benchmark: {
               overallScore: 78,
-              industryAvg: 55,
-              topQuartile: 80,
               categoryScores: {
-                navigation: { score: 80, industryAvg: 55 },
-                "trust-credibility": { score: 55, industryAvg: 55 },
+                navigation: { score: 80 },
+                "trust-credibility": { score: 55 },
               },
             },
           })
@@ -89,11 +85,9 @@ describe("CompetitorComparison", () => {
           conversionScore: 65,
           benchmark: {
             overallScore: 65,
-            industryAvg: 55,
-            topQuartile: 80,
             categoryScores: {
-              navigation: { score: 60, industryAvg: 55 },
-              "trust-credibility": { score: 85, industryAvg: 55 },
+              navigation: { score: 60 },
+              "trust-credibility": { score: 85 },
             },
           },
         })

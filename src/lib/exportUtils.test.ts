@@ -29,7 +29,7 @@ const baseResult: AnalysisResult = {
   analysisType: "homepage",
   conversionScore: 65,
   frictionPoints: [],
-  benchmark: { overallScore: 65, industryAvg: 55, topQuartile: 80, categoryScores: {} },
+  benchmark: { overallScore: 65, categoryScores: {} },
 };
 
 function buildPoint(overrides: Partial<FrictionPoint> = {}): FrictionPoint {

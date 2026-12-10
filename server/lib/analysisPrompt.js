@@ -186,16 +186,16 @@ Return ONLY valid JSON:
     "speedGap": "Description of speed issues..."
   },
   "categoryScores": {
-    "content-hierarchy": { "score": 65, "passed": 6, "total": 10, "industryAvg": 55 },
-    "navigation": { "score": 60, "passed": 6, "total": 10, "industryAvg": 55 },
-    "performance": { "score": 70, "passed": 8, "total": 12, "industryAvg": 60 },
-    "accessibility": { "score": 55, "passed": 4, "total": 8, "industryAvg": 50 },
-    "visual-friction": { "score": 75, "passed": 6, "total": 8, "industryAvg": 60 },
-    "ux-friction": { "score": 58, "passed": 7, "total": 12, "industryAvg": 55 },
-    "trust-credibility": { "score": 45, "passed": 7, "total": 15, "industryAvg": 55 },
-    "form-friction": { "score": 52, "passed": 5, "total": 10, "industryAvg": 50 },
-    "cta-effectiveness": { "score": 66, "passed": 7, "total": 10, "industryAvg": 55 },
-    "checkout-friction": { "score": 50, "passed": 2, "total": 5, "industryAvg": 50 }
+    "content-hierarchy": { "score": 65, "passed": 6, "total": 10 },
+    "navigation": { "score": 60, "passed": 6, "total": 10 },
+    "performance": { "score": 70, "passed": 8, "total": 12 },
+    "accessibility": { "score": 55, "passed": 4, "total": 8 },
+    "visual-friction": { "score": 75, "passed": 6, "total": 8 },
+    "ux-friction": { "score": 58, "passed": 7, "total": 12 },
+    "trust-credibility": { "score": 45, "passed": 7, "total": 15 },
+    "form-friction": { "score": 52, "passed": 5, "total": 10 },
+    "cta-effectiveness": { "score": 66, "passed": 7, "total": 10 },
+    "checkout-friction": { "score": 50, "passed": 2, "total": 5 }
   },
   "frictionPoints": [
     {
@@ -215,8 +215,6 @@ Return ONLY valid JSON:
   ],
   "benchmark": {
     "overallScore": 62,
-    "industryAvg": 55,
-    "topQuartile": 78,
     "categoryScores": {}
   }
 }

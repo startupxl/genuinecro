@@ -133,12 +133,7 @@ export async function runFlowAudit({ flowName, context, steps, source, timeoutMs
     flowSteps,
     skippedSteps: flowSteps.filter((s, i) => !screens[i]).map((s) => s.step),
     journeyAnalyzed: !!journey,
-    benchmark: {
-      overallScore: overall,
-      // Same placeholder markers single-screen app audits use (see PR notes).
-      industryAvg: 55,
-      topQuartile: 78,
-      categoryScores: {},
-    },
+    // No comparison figures: nothing here is measured against other audits.
+    benchmark: { overallScore: overall, categoryScores: {} },
   };
 }

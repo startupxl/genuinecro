@@ -5,11 +5,9 @@ describe("extractCategoryScores", () => {
   it("flattens category scores down to plain numbers", () => {
     const benchmark: BenchmarkSummary = {
       overallScore: 62,
-      industryAvg: 55,
-      topQuartile: 78,
       categoryScores: {
-        "content-hierarchy": { score: 65, industryAvg: 55 },
-        navigation: { score: 60, industryAvg: 55 },
+        "content-hierarchy": { score: 65 },
+        navigation: { score: 60 },
       },
     };
 
@@ -22,8 +20,6 @@ describe("extractCategoryScores", () => {
   it("skips undefined category entries", () => {
     const benchmark: BenchmarkSummary = {
       overallScore: 62,
-      industryAvg: 55,
-      topQuartile: 78,
       categoryScores: { "content-hierarchy": undefined },
     };
 
@@ -33,8 +29,6 @@ describe("extractCategoryScores", () => {
   it("returns an empty object when there are no category scores", () => {
     const benchmark: BenchmarkSummary = {
       overallScore: 62,
-      industryAvg: 55,
-      topQuartile: 78,
       categoryScores: {},
     };
 

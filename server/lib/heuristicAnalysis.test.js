@@ -101,4 +101,13 @@ describe("generateHeuristicAnalysis", () => {
       expect(["low", "medium", "high"]).toContain(point.confidence);
     }
   });
+
+  it("carries no placeholder average or top-quartile figures", () => {
+    const result = generateHeuristicAnalysis("# Title\nSome text", "https://example.com", "homepage", "desktop", null);
+    expect(result.benchmark).not.toHaveProperty("industryAvg");
+    expect(result.benchmark).not.toHaveProperty("topQuartile");
+    for (const category of Object.values(result.benchmark.categoryScores)) {
+      expect(category).not.toHaveProperty("industryAvg");
+    }
+  });
 });

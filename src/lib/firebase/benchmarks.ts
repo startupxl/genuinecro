@@ -19,7 +19,7 @@ export async function getLiveBenchmarks(): Promise<Record<string, LiveBenchmarkS
   try {
     snapshot = await getDocs(collection(db, "benchmarks"));
   } catch (err) {
-    console.error("Failed to load live benchmarks, falling back to static figures:", err);
+    console.error("Failed to load live benchmarks, showing scores without comparisons:", err);
     return {};
   }
 
