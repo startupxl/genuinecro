@@ -35,7 +35,7 @@ const faqData: FaqCategory[] = [
       },
       {
         question: "Do I need an account to use GenuineCRO?",
-        answer: "You get 1 free scan before you need to sign up. A free account includes 3 total analyses. Upgrade to a paid plan for more.",
+        answer: "You can run 1 free audit without an account. A free account includes 3 audits every 30 days, and paid plans include more.",
       },
     ],
   },
@@ -67,7 +67,7 @@ const faqData: FaqCategory[] = [
     items: [
       {
         question: "How do I upgrade my plan?",
-        answer: "Visit the Subscription page from the navigation menu to view available plans and upgrade. Pro and Team plans are coming soon with unlimited analyses, export features, and more.",
+        answer: "Open Subscription from the navigation menu to compare plans and upgrade. Pro ($199/mo) includes 250 audits a month, plus mobile and side-by-side comparison audits, report exports and the experiment workbench. Agency ($399/mo) includes 800 audits a month.",
       },
       {
         question: "How do I update my profile?",
@@ -75,7 +75,7 @@ const faqData: FaqCategory[] = [
       },
       {
         question: "What happens when I reach my analysis limit?",
-        answer: "Anonymous users get 3 free analyses. Signed-in free users get 10. Once you've reached your limit, you'll be prompted to upgrade to a paid plan for unlimited access.",
+        answer: "Without an account you get 1 free audit. A free account includes 3 audits every 30 days, Pro 250 a month and Agency 800 a month. When you reach your limit, new audits are paused until your allowance renews; on the free plan you can upgrade to keep going.",
       },
     ],
   },

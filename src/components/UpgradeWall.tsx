@@ -10,7 +10,7 @@ interface UpgradeWallProps {
   onSignIn?: () => void;
 }
 
-// Plan facts must match Subscription.tsx and useUsageTracking's limits (free account: 3 audits; Pro: 250 a month).
+// Plan facts must match Subscription.tsx and useUsageTracking's limits (free account: 3 audits every 30 days; Pro: 250 a month).
 const upgradeReasons = {
   anon: {
     title: "That was your free audit",

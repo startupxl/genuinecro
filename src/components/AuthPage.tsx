@@ -86,7 +86,7 @@ const AuthPage = ({ onBack, message, initialMode = "login" }: AuthPageProps) => 
       ? "Enter your email and we’ll send you a link to choose a new one."
       : mode === "login"
         ? "Sign in to see your audits and fixes."
-        : "A free account includes 3 audits. No card needed.";
+        : "A free account includes 3 audits every 30 days. No card needed.";
 
   return (
     <div className="flex min-h-svh bg-background">
