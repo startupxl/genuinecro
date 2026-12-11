@@ -10,6 +10,7 @@ vi.mock("../lib/funnelInsightsPrompt.js", () => ({
 }));
 vi.mock("../lib/openai.js", () => ({
   callOpenAI: (...args) => callOpenAIMock(...args),
+  auditModelOptions: () => ({ model: "gpt-5.4-mini", reasoningEffort: "low" }),
 }));
 
 const { default: funnelInsightsRouter } = await import("./funnelInsights.js");

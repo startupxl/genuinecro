@@ -13,6 +13,7 @@ vi.mock("../lib/appAuditPrompt.js", () => ({
 vi.mock("../lib/openai.js", () => ({
   callOpenAIVision: (...args) => callOpenAIVisionMock(...args),
   callOpenAIVisionMulti: vi.fn(),
+  auditModelOptions: () => ({ model: "gpt-5.4-mini", reasoningEffort: "low" }),
 }));
 const parseImageDataUrlMock = vi.fn();
 class InvalidImageError extends Error {}

@@ -2,19 +2,21 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import express from "express";
 import request from "supertest";
 
-const buildAnalysisPromptMock = vi.fn(() => "built-prompt");
+const buildAnalysisPartPromptMock = vi.fn((part) => `prompt-${part.id}`);
 const generateHeuristicAnalysisMock = vi.fn();
 const callOpenAIMock = vi.fn();
 const recordCategoryScoresMock = vi.fn().mockResolvedValue(undefined);
 
-vi.mock("../lib/analysisPrompt.js", () => ({
-  buildAnalysisPrompt: (...args) => buildAnalysisPromptMock(...args),
-}));
+vi.mock("../lib/analysisPrompt.js", async (importOriginal) => {
+  const actual = await importOriginal();
+  return { ...actual, buildAnalysisPartPrompt: (...args) => buildAnalysisPartPromptMock(...args) };
+});
 vi.mock("../lib/heuristicAnalysis.js", () => ({
   generateHeuristicAnalysis: (...args) => generateHeuristicAnalysisMock(...args),
 }));
 vi.mock("../lib/openai.js", () => ({
   callOpenAI: (...args) => callOpenAIMock(...args),
+  auditModelOptions: () => ({ model: "gpt-5.4-mini", reasoningEffort: "low" }),
 }));
 vi.mock("../lib/benchmarks.js", () => ({
   recordCategoryScores: (...args) => recordCategoryScoresMock(...args),
@@ -43,7 +45,7 @@ function buildApp() {
 
 describe("POST /api/analyze/analyze-url", () => {
   beforeEach(() => {
-    buildAnalysisPromptMock.mockClear();
+    buildAnalysisPartPromptMock.mockClear();
     generateHeuristicAnalysisMock.mockReset();
     callOpenAIMock.mockReset();
     recordCategoryScoresMock.mockClear();
@@ -70,12 +72,9 @@ describe("POST /api/analyze/analyze-url", () => {
   it("returns AI-analyzed results on the happy path", async () => {
     fetchPageMock.mockResolvedValue({ markdown: "# Page content", screenshotUrl: "https://shot.example/a.png", provider: "firecrawl" });
     callOpenAIMock.mockResolvedValue({
-      conversionScore: 72,
-      grade: "Strong",
-      topIssues: ["Issue A"],
       insightSummary: {},
-      categoryScores: {},
-      frictionPoints: [{ category: "ux-clarity", severity: "high", title: "Test issue", impactScore: 80 }],
+      categoryScores: { navigation: { score: 72, passed: 7, total: 10 }, "trust-credibility": 72 },
+      frictionPoints: [{ category: "navigation", severity: "high", title: "Test issue", impactScore: 80 }],
     });
 
     const res = await request(buildApp())
@@ -85,6 +84,8 @@ describe("POST /api/analyze/analyze-url", () => {
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
     expect(res.body.data.conversionScore).toBe(72);
+    expect(res.body.data.grade).toBe("Needs Optimization");
+    expect(res.body.data.topIssues).toEqual(["Test issue"]);
     expect(res.body.data.screenshotUrl).toBe("/uploads/app-audits/stored.png");
     expect(res.body.data.frictionPoints[0].screenshotUrl).toBe("/uploads/app-audits/stored.png");
     expect(storePageScreenshotMock).toHaveBeenCalledWith("https://shot.example/a.png");
@@ -214,7 +215,7 @@ describe("POST /api/analyze/analyze-url", () => {
     expect(res.body.data.frictionPoints[0].sourceCitation).toBeNull();
   });
 
-  it("passes the siteType through to buildAnalysisPrompt when provided", async () => {
+  it("passes the siteType through to each part's prompt when provided", async () => {
     fetchPageMock.mockResolvedValue({ markdown: "# Page content", screenshotUrl: null, provider: "firecrawl" });
     callOpenAIMock.mockResolvedValue({
       conversionScore: 72, grade: "Strong", topIssues: [], insightSummary: {}, categoryScores: {}, frictionPoints: [],
@@ -224,7 +225,51 @@ describe("POST /api/analyze/analyze-url", () => {
       .post("/api/analyze/analyze-url")
       .send({ url: "example.com", analysisType: "homepage", device: "desktop", siteType: "ecommerce" });
 
-    expect(buildAnalysisPromptMock).toHaveBeenCalledWith("homepage", "# Page content", "https://example.com", "desktop", "ecommerce");
+    expect(buildAnalysisPartPromptMock).toHaveBeenCalledTimes(3);
+    for (const call of buildAnalysisPartPromptMock.mock.calls) {
+      expect(call.slice(1)).toEqual(["homepage", "# Page content", "https://example.com", "desktop", "ecommerce"]);
+    }
+  });
+
+  it("asks the three parts at once, on the audit model", async () => {
+    fetchPageMock.mockResolvedValue({ markdown: "# Page content", screenshotUrl: null, provider: "firecrawl" });
+    callOpenAIMock.mockResolvedValue({ categoryScores: {}, frictionPoints: [] });
+
+    await request(buildApp()).post("/api/analyze/analyze-url").send({ url: "example.com" });
+
+    expect(callOpenAIMock.mock.calls.map((c) => c[0])).toEqual(["prompt-messaging", "prompt-trust", "prompt-experience"]);
+    for (const [, options] of callOpenAIMock.mock.calls) {
+      expect(options).toMatchObject({ model: "gpt-5.4-mini", reasoningEffort: "low" });
+    }
+  });
+
+  it("fills a failed part's categories from the built-in analysis and keeps the AI's answer", async () => {
+    fetchPageMock.mockResolvedValue({ markdown: "# Page content", screenshotUrl: null, provider: "firecrawl" });
+    callOpenAIMock.mockImplementation(async (prompt) => {
+      if (prompt === "prompt-trust") throw new Error("AI analysis timed out");
+      return {
+        categoryScores: { navigation: 80, performance: 80 },
+        frictionPoints: [{ category: prompt === "prompt-messaging" ? "navigation" : "performance", title: prompt, impactScore: 70 }],
+      };
+    });
+    generateHeuristicAnalysisMock.mockReturnValue({
+      conversionScore: 40,
+      benchmark: { categoryScores: { navigation: { score: 10 }, "trust-credibility": { score: 40, passed: 6, total: 15 } } },
+      frictionPoints: [
+        { category: "trust-credibility", title: "No reviews", impactScore: 90 },
+        { category: "navigation", title: "Built-in nav note", impactScore: 95 },
+      ],
+    });
+
+    const res = await request(buildApp()).post("/api/analyze/analyze-url").send({ url: "example.com" });
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.frictionPoints.map((p) => p.title)).toEqual(["No reviews", "prompt-messaging", "prompt-experience"]);
+    expect(res.body.data.benchmark.categoryScores).toEqual({
+      navigation: 80,
+      performance: 80,
+      "trust-credibility": { score: 40, passed: 6, total: 15 },
+    });
   });
 
   it("passes through effort and confidence when the AI includes them", async () => {
@@ -296,8 +341,8 @@ describe("POST /api/analyze/analyze-url", () => {
 });
 
 describe("POST /api/analyze/analyze-url time budget", () => {
-  // Hostinger cuts a request off at 120s, so the AI call only gets what is
-  // left of PAGE_AUDIT_BUDGET_MS (110s) since the request arrived.
+  // Hostinger's CDN cuts a request off at 60s, so the AI calls only get what
+  // is left of REQUEST_BUDGET_MS (55s) since the request arrived.
   function appStartedAgo(elapsedMs) {
     const app = express();
     app.use((req, _res, next) => {
@@ -317,13 +362,15 @@ describe("POST /api/analyze/analyze-url time budget", () => {
     fetchPageMock.mockResolvedValue({ markdown: "# Page", screenshotUrl: null, provider: "firecrawl" });
   });
 
-  it("gives the AI only the time left of the 110s budget since the request arrived", async () => {
+  it("gives the AI only the time left of the 55s budget since the request arrived", async () => {
     callOpenAIMock.mockResolvedValue(aiResult);
     const res = await request(appStartedAgo(30_000)).post("/api/analyze/analyze-url").send({ url: "example.com" });
     expect(res.status).toBe(200);
-    const { timeoutMs } = callOpenAIMock.mock.calls[0][1];
-    expect(timeoutMs).toBeLessThanOrEqual(80_000);
-    expect(timeoutMs).toBeGreaterThan(75_000);
+    expect(callOpenAIMock).toHaveBeenCalledTimes(3);
+    for (const [, { timeoutMs }] of callOpenAIMock.mock.calls) {
+      expect(timeoutMs).toBeLessThanOrEqual(25_000);
+      expect(timeoutMs).toBeGreaterThan(20_000);
+    }
   });
 
   it("returns the built-in analysis instead of waiting when the AI times out", async () => {
@@ -336,7 +383,7 @@ describe("POST /api/analyze/analyze-url time budget", () => {
 
   it("skips the AI entirely when less than 5s of the budget is left", async () => {
     generateHeuristicAnalysisMock.mockReturnValue({ conversionScore: 40, frictionPoints: [] });
-    const res = await request(appStartedAgo(107_000)).post("/api/analyze/analyze-url").send({ url: "example.com" });
+    const res = await request(appStartedAgo(52_000)).post("/api/analyze/analyze-url").send({ url: "example.com" });
     expect(res.status).toBe(200);
     expect(callOpenAIMock).not.toHaveBeenCalled();
     expect(generateHeuristicAnalysisMock).toHaveBeenCalled();
@@ -354,7 +401,7 @@ describe("POST /api/analyze/analyze-url time budget", () => {
     const res = await request(buildApp()).post("/api/analyze/analyze-url").send({ url: "example.com" });
 
     expect(res.body.data.benchmark).toEqual({
-      overallScore: 72,
+      overallScore: 60,
       categoryScores: { navigation: { score: 60, passed: 6, total: 10 } },
     });
   });

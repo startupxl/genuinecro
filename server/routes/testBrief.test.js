@@ -10,6 +10,7 @@ vi.mock("../lib/testBriefPrompt.js", () => ({
 }));
 vi.mock("../lib/openai.js", () => ({
   callOpenAI: (...args) => callOpenAIMock(...args),
+  auditModelOptions: () => ({ model: "gpt-5.4-mini", reasoningEffort: "low" }),
 }));
 
 const { default: testBriefRouter } = await import("./testBrief.js");

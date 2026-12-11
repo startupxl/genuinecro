@@ -14,6 +14,7 @@ vi.mock("../lib/heuristicMessageMatch.js", () => ({
 }));
 vi.mock("../lib/openai.js", () => ({
   callOpenAI: (...args) => callOpenAIMock(...args),
+  auditModelOptions: () => ({ model: "gpt-5.4-mini", reasoningEffort: "low" }),
 }));
 
 const fetchPageMock = vi.fn();
@@ -130,17 +131,17 @@ describe("POST /api/message-match/check time budget", () => {
     fetchPageMock.mockResolvedValue({ markdown: "# Page", screenshotUrl: null, provider: "firecrawl" });
   });
 
-  it("gives the AI only the time left of the 110s budget since the request arrived", async () => {
+  it("gives the AI only the time left of the 55s budget since the request arrived", async () => {
     callOpenAIMock.mockResolvedValue({ matchScore: 80 });
     await request(appStartedAgo(30_000)).post("/api/message-match/check").send(body);
     const { timeoutMs } = callOpenAIMock.mock.calls[0][1];
-    expect(timeoutMs).toBeLessThanOrEqual(80_000);
-    expect(timeoutMs).toBeGreaterThan(75_000);
+    expect(timeoutMs).toBeLessThanOrEqual(25_000);
+    expect(timeoutMs).toBeGreaterThan(20_000);
   });
 
   it("skips the AI and uses the built-in checker when less than 5s is left", async () => {
     generateHeuristicMessageMatchMock.mockReturnValue({ matchScore: 30 });
-    const res = await request(appStartedAgo(107_000)).post("/api/message-match/check").send(body);
+    const res = await request(appStartedAgo(52_000)).post("/api/message-match/check").send(body);
     expect(res.status).toBe(200);
     expect(callOpenAIMock).not.toHaveBeenCalled();
     expect(res.body.data.matchScore).toBe(30);

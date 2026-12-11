@@ -18,7 +18,7 @@ const DeliveryPolicy = () => {
           <section className="space-y-2">
             <h2 className="text-base font-semibold text-foreground">2. Analysis Delivery Time</h2>
             <p className="text-sm text-muted-foreground leading-relaxed">
-              Standard analyses are typically completed within 30–90 seconds depending on page complexity and server load. In rare cases, analyses may take up to 5 minutes during peak usage periods.
+              Page audits typically finish within 15–60 seconds, depending on page complexity and server load. App flow audits with several screens can take longer.
             </p>
           </section>
 
