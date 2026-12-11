@@ -124,7 +124,7 @@ const plans: PlanDef[] = [
     audits: "Custom audit volume",
     includes: [
       { text: "Everything in Agency", included: true },
-      { text: "As many sites as you need", included: true },
+      { text: "Custom number of sites", included: true },
       { text: "Volume discounts at 10 / 100 / 1,000+ accounts", included: true },
       { text: "Dedicated onboarding and support", included: true },
     ],

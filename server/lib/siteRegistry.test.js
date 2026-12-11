@@ -75,7 +75,7 @@ describe("slot maths: included sites - locked removals", () => {
         { domain: "c.example", removedAt: iso(NOW - 31 * DAY) },
       ],
     };
-    const slots = summarizeSlots({ plan: "pro", registry });
+    const slots = summarizeSlots({ plan: "pro", registry, now: NOW });
     expect(slots).toMatchObject({ used: 2, available: 1 });
     expect(slots.locked).toEqual([{ domain: "b.example", removedAt: iso(NOW - 29 * DAY), unlocksAt: iso(NOW + DAY) }]);
   });
