@@ -88,6 +88,10 @@ const faqData: FaqCategory[] = [
         answer: "A site is a domain you audit, like shop.example, and it takes one of your plan's site slots at its first audit. Free includes 1 site, Pro 3 and Agency 10. On Pro and Agency you can add extra sites for $29/mo each under Sites on the Subscription page. Extra sites are a separate PayPal subscription: you choose how many, approve it in PayPal, and can change or cancel it any time. Free can't add extra sites; upgrade to Pro for more.",
       },
       {
+        question: "What uses an audit?",
+        answer: "One audit is one page or screen we read and analyse. A desktop or a mobile page audit uses 1, so desktop + mobile uses 2. A competitor comparison uses 3: 1 for your page and 2 for the competitor's, and the competitor's site takes one of your site slots too. An App audit uses 1 per screen, so a 5-screen flow uses 5. A message match check uses 1. Monitoring uses 1 for each check, scheduled or by hand. Copy variants, test ideas and test briefs don't use audits.",
+      },
+      {
         question: "Can I remove a site to make room for another?",
         answer: "Yes, under Sites on the Subscription page. A removed site's slot stays taken for 30 days, so slots can't be passed from one client to the next. Removing a site stops its scheduled monitoring; its audits and reports stay in your account. If you audit the same site again within 30 days, it takes its old slot back.",
       },

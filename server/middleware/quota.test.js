@@ -9,6 +9,7 @@ vi.mock("../firebaseServerAuth.js", () => ({ serverDb: {}, ensureServerSignedIn:
 vi.mock("firebase/firestore", () => ({
   doc: (_db, col, id) => ({ path: `${col}/${id}` }),
   increment: (n) => ({ __inc: n }),
+  getDoc: async (ref) => ({ exists: () => store.has(ref.path), data: () => store.get(ref.path) }),
   updateDoc: async (ref, patch) => {
     const cur = store.get(ref.path) ?? {};
     for (const [k, v] of Object.entries(patch)) cur[k] = v?.__inc !== undefined ? (cur[k] ?? 0) + v.__inc : v;
@@ -27,7 +28,7 @@ vi.mock("firebase/firestore", () => ({
   },
 }));
 
-const { auditQuota, reserveSlot, refundSlot } = await import("./quota.js");
+const { auditQuota, reserveSlot, refundSlot, readUsage } = await import("./quota.js");
 
 function buildApp({ plan = "free", user = { uid: "u1" }, handlerStatus = 200 } = {}) {
   const app = express();
@@ -107,13 +108,42 @@ describe("auditQuota", () => {
     expect(store.size).toBe(0);
   });
 
-  it("requires a paid plan for mobile analysis and doesn't count it", async () => {
+  it("requires a paid plan for mobile analysis, and counts it as an audit", async () => {
     const free = await post(buildApp({ plan: "free" }), { device: "mobile" });
     expect(free.status).toBe(403);
     expect(free.body.code).toBe("plan_required");
 
     expect((await post(buildApp({ plan: "pro" }), { device: "mobile" })).status).toBe(200);
-    expect(store.size).toBe(0);
+    expect(store.get("usage/u1").count).toBe(1);
+  });
+
+  it("counts desktop + mobile ('Compare') as two audits", async () => {
+    const app = buildApp({ plan: "pro" });
+    await post(app, { device: "desktop" });
+    await post(app, { device: "mobile" });
+    expect(store.get("usage/u1").count).toBe(2);
+  });
+
+  it("charges the competitor's side of a comparison 2 audits (3 for the comparison)", async () => {
+    const app = buildApp({ plan: "pro" });
+    await post(app, { url: "https://mine.example" });
+    await post(app, { url: "https://rival.example", role: "competitor" });
+    expect(store.get("usage/u1").count).toBe(3);
+  });
+
+  it("says how many audits a request needs when it costs more than one", async () => {
+    store.set("usage/u1", { windowStart: new Date().toISOString(), count: 2 });
+    const res = await post(buildApp({ plan: "free" }), { url: "https://rival.example", role: "competitor" });
+    expect(res.status).toBe(429);
+    expect(res.body).toMatchObject({ code: "quota_exceeded", cost: 2 });
+    expect(res.body.error).toMatch(/needs 2 audits/);
+  });
+
+  it("refunds the whole cost when an expensive request fails", async () => {
+    const app = buildApp({ plan: "pro", handlerStatus: 502 });
+    await post(app, { url: "https://rival.example", role: "competitor" });
+    await wait();
+    expect(store.get("usage/u1").count).toBe(0);
   });
 
   it("fails open (and logs) if the counter can't be read or written", async () => {
@@ -140,5 +170,39 @@ describe("reserveSlot with a cost", () => {
     expect(store.get("usage/u1").count).toBe(250);
     await refundSlot(out.ref, 2);
     expect(store.get("usage/u1").count).toBe(248);
+  });
+});
+
+describe("auditQuota with a custom cost", () => {
+  it("charges what cost(req) returns", async () => {
+    const app = express();
+    app.use(express.json());
+    app.use((req, _res, next) => {
+      req.user = { uid: "u1" };
+      req.plan = "pro";
+      next();
+    });
+    app.post("/screens", auditQuota({ cost: (req) => req.body.screens }), (_req, res) => res.json({ success: true }));
+    await request(app).post("/screens").send({ screens: 5 });
+    expect(store.get("usage/u1").count).toBe(5);
+  });
+});
+
+describe("readUsage", () => {
+  it("reports the current window's count and when it resets", async () => {
+    const start = Date.now() - 86_400_000;
+    store.set("usage/u1", { windowStart: new Date(start).toISOString(), count: 7 });
+    expect(await readUsage("u1", 250)).toEqual({
+      used: 7,
+      limit: 250,
+      windowStart: new Date(start).toISOString(),
+      resetsAt: new Date(start + 30 * 86_400_000).toISOString(),
+    });
+  });
+
+  it("reports 0 when there is no counter or its window has ended", async () => {
+    expect((await readUsage("u1", 3)).used).toBe(0);
+    store.set("usage/u1", { windowStart: new Date(Date.now() - 31 * 86_400_000).toISOString(), count: 3 });
+    expect(await readUsage("u1", 3)).toMatchObject({ used: 0, resetsAt: null });
   });
 });

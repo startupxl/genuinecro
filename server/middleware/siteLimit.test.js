@@ -96,16 +96,10 @@ describe("siteLimit", () => {
     expect(registry.claim).not.toHaveBeenCalled();
   });
 
-  it("doesn't take a slot for the competitor side of a comparison on a paid plan", async () => {
+  it("takes a slot for the competitor side of a comparison too", async () => {
     const { app } = buildApp({ registry, plan: "pro" });
     await request(app).post("/analyze").send({ url: "https://rival.example", role: "competitor" });
-    expect(registry.claim).not.toHaveBeenCalled();
-  });
-
-  it("still checks a 'competitor' audit on Free, which has no competitor feature", async () => {
-    const { app } = buildApp({ registry, plan: "free" });
-    await request(app).post("/analyze").send({ url: "https://rival.example", role: "competitor" });
-    expect(registry.claim).toHaveBeenCalled();
+    expect(registry.claim).toHaveBeenCalledWith("u1", "rival.example", "pro");
   });
 
   it("fails open when the registry can't be reached", async () => {

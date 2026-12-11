@@ -33,6 +33,7 @@ vi.mock("./routes/monitoring.js", stubRouter);
 vi.mock("./routes/account.js", stubRouter);
 vi.mock("./routes/contact.js", stubRouter);
 vi.mock("./routes/sites.js", stubRouter);
+vi.mock("./routes/usage.js", stubRouter);
 vi.mock("./routes/extraSites.js", stubRouter);
 
 const PLANS = { "pro-token": "Pro", "agency-token": "agency" };
@@ -250,6 +251,11 @@ describe("misc hardening", () => {
     expect((await post("/api/paypal/extra-sites/create", null)).status).toBe(401);
     expect((await as("free-token")(request(app).get("/api/sites"))).body).toMatchObject({ reached: true });
     expect((await post("/api/paypal/extra-sites/create", "pro-token")).body).toMatchObject({ reached: true });
+  });
+
+  it("the usage meter needs a signed-in user", async () => {
+    expect((await request(app).get("/api/usage")).status).toBe(401);
+    expect((await as("free-token")(request(app).get("/api/usage"))).body).toMatchObject({ reached: true });
   });
 
   it("leaves the contact form open to visitors but caps it per IP", async () => {

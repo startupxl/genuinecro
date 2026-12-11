@@ -1,4 +1,5 @@
 import { apiFetch, readJson } from "./apiFetch";
+import { isSiteLimitBody, reportSiteLimit } from "./sites";
 export interface MessageMatchResult {
   url: string;
   sourceMessage: string;
@@ -19,6 +20,7 @@ export async function checkMessageMatch(url: string, sourceMessage: string): Pro
 
   const data = await readJson(response, "The check took too long to finish. Please try again in a minute.");
 
+  if (isSiteLimitBody(data)) throw reportSiteLimit(data);
   if (!response.ok || !data?.success) {
     throw new Error(data?.error || "Message match check failed");
   }

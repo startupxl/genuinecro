@@ -48,3 +48,15 @@ export const EXTRA_SITE_PRICE_USD = 29;
 export const MAX_EXTRA_SITES = 100;
 // A removed site's slot stays taken this long, so slots can't be rotated between clients.
 export const SITE_REMOVAL_LOCK_MS = 30 * DAY;
+
+// What each request takes from the plan's audit allowance (PLAN_AUDIT_LIMITS).
+// One audit = one page or screen read and analysed by the AI. Keep in step
+// with src/lib/auditCosts.ts (what the app tells people; auditCosts.test.ts checks).
+export const AUDIT_COSTS = {
+  page: 1, // one page audit, desktop or mobile ("Compare" desktop + mobile = 2)
+  // The competitor's side of a Competitor comparison: a page read plus the
+  // comparison itself, so a comparison uses page + competitor = 3.
+  competitor: Number(process.env.COMPETITOR_AUDIT_COST) > 0 ? Math.floor(Number(process.env.COMPETITOR_AUDIT_COST)) : 2,
+  appScreen: 1, // per screen, single or in a flow
+  messageMatch: 1,
+};

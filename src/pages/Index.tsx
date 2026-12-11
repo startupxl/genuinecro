@@ -97,7 +97,8 @@ const Index = () => {
         const mobileData = applyGoalWeighting(mobileRaw, goal);
         setComparisonResults({ desktop: desktopData, mobile: mobileData });
         if (user) recordedResultRef.current = desktopData;
-        await trackAnalysis(formatted, type, "desktop", desktopData.conversionScore ?? desktopData.benchmark.overallScore, extractCategoryScores(desktopData.benchmark), undefined, goal);
+        // Desktop + mobile is two audits (the server charges each version).
+        await trackAnalysis(formatted, type, "desktop", desktopData.conversionScore ?? desktopData.benchmark.overallScore, extractCategoryScores(desktopData.benchmark), undefined, goal, 1);
         if (user) await createActionItems(user.uid, formatted, type, desktopData.frictionPoints);
         toast.success(`${desktopData.frictionPoints.length} issues on desktop, ${mobileData.frictionPoints.length} on mobile`);
       } else {

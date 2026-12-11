@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useAuth } from "./useAuth";
 import { useSubscription } from "./useSubscription";
 import { recordAnalysis, countAnalysesSince } from "@/lib/firebase/analyses";
+import { getServerUsage } from "@/lib/api/usage";
 import type { ConversionGoal } from "@/lib/conversionGoals";
 
 const ANON_STORAGE_KEY = "genuinecro_anon_usage";
@@ -74,6 +75,23 @@ export function useUsageTracking() {
 
   const fetchUsage = useCallback(async () => {
     if (user) {
+      // The server's own counter is what's enforced (desktop + mobile, a
+      // comparison and an App audit flow each use more than one audit), so
+      // show that; count the account's audit records only if it can't be read.
+      const server = await getServerUsage();
+      if (server) {
+        setUsage({
+          used: server.used,
+          limit: server.limit,
+          canAnalyze: server.used < server.limit,
+          requiresAuth: false,
+          requiresPaid: server.used >= server.limit,
+          periodStart: server.windowStart,
+          periodEnd: server.resetsAt,
+        });
+        return;
+      }
+
       const planKey = currentPlan.toLowerCase();
       const limit = PLAN_LIMITS[planKey] ?? PLAN_LIMITS.free;
 
