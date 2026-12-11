@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { buildAnalysisPrompt, SCORING_CATEGORIES } from "./analysisPrompt.js";
+import { buildAnalysisPrompt, buildAnalysisPartPrompt, ANALYSIS_PARTS, SCORING_CATEGORIES } from "./analysisPrompt.js";
 
 describe("buildAnalysisPrompt", () => {
   it("asks for a plain-language expected effect, not an uplift percentage", () => {
@@ -128,5 +128,49 @@ describe("buildAnalysisPrompt", () => {
   it("doesn't ask the AI for industry averages or top-quartile figures", () => {
     const prompt = buildAnalysisPrompt("homepage", "content", "https://example.com", "desktop");
     expect(prompt).not.toMatch(/industryAvg|topQuartile/);
+  });
+});
+
+describe("buildAnalysisPartPrompt", () => {
+  const prompt = (part, type = "homepage", device = "desktop") =>
+    buildAnalysisPartPrompt(part, type, "# Page", "https://example.com", device, "saas");
+  const byId = Object.fromEntries(ANALYSIS_PARTS.map((p) => [p.id, p]));
+
+  it("lists only the part's own rules and categories", () => {
+    const text = prompt(byId.trust);
+    expect(text).toContain("Trust & Credibility (15 rules)");
+    expect(text).toContain('"checkout-friction"');
+    expect(text).not.toContain("Navigation (10 rules)");
+    expect(text).not.toContain('"navigation"');
+  });
+
+  it("keeps the shared rules: no impact numbers, grounded test durations, effort and confidence", () => {
+    for (const part of ANALYSIS_PARTS) {
+      const text = prompt(part);
+      expect(text).toMatch(/Never put a number on the impact of a fix/);
+      expect(text).toContain("never give a bare guess");
+      expect(text).toContain('effort: "low" | "medium" | "high"');
+      expect(text).toContain('confidence: "low" | "medium" | "high"');
+      expect(text).toContain("BUSINESS TYPE");
+      expect(text).not.toMatch(/industryAvg|topQuartile|Global Averages/);
+    }
+  });
+
+  it("asks only the messaging part for the message consistency check", () => {
+    expect(prompt(byId.messaging)).toContain("MESSAGE CONSISTENCY");
+    expect(prompt(byId.trust)).not.toContain("MESSAGE CONSISTENCY");
+    expect(prompt(byId.experience)).not.toContain("MESSAGE CONSISTENCY");
+  });
+
+  it("gives each part only the named criteria in its categories", () => {
+    expect(prompt(byId.messaging)).toContain("homepage-001");
+    expect(prompt(byId.trust, "checkout")).toContain("checkout-001");
+    expect(prompt(byId.messaging, "checkout")).not.toContain("NAMED EVIDENCE-BASED CRITERIA");
+  });
+
+  it("truncates page content to 14000 characters", () => {
+    const text = buildAnalysisPartPrompt(byId.trust, "homepage", "x".repeat(20000), "https://example.com", "mobile");
+    expect(text.split("PAGE CONTENT:\n")[1]).toHaveLength(14000);
+    expect(text).toContain("MOBILE experience");
   });
 });

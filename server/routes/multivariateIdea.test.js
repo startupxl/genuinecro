@@ -10,6 +10,7 @@ vi.mock("../lib/multivariateIdeaPrompt.js", () => ({
 }));
 vi.mock("../lib/openai.js", () => ({
   callOpenAI: (...args) => callOpenAIMock(...args),
+  auditModelOptions: () => ({ model: "gpt-5.4-mini", reasoningEffort: "low" }),
 }));
 
 const { default: multivariateIdeaRouter } = await import("./multivariateIdea.js");

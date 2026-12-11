@@ -1,7 +1,7 @@
 import express from "express";
 import { buildMessageMatchPrompt } from "../lib/messageMatchPrompt.js";
 import { generateHeuristicMessageMatch } from "../lib/heuristicMessageMatch.js";
-import { callOpenAI } from "../lib/openai.js";
+import { callOpenAI, auditModelOptions } from "../lib/openai.js";
 import { deadlineFor, aiTimeLeft } from "../lib/timeBudget.js";
 import { validateTargetUrl, UnsafeUrlError } from "../lib/ssrf.js";
 import { fetchPage, PageFetchError } from "../lib/pageFetcher.js";
@@ -53,7 +53,7 @@ router.post("/check", async (req, res) => {
     try {
       const aiMs = aiTimeLeft(deadlineFor(req));
       if (!aiMs) throw new Error("no time left for the AI check");
-      const aiData = await callOpenAI(prompt, { timeoutMs: aiMs });
+      const aiData = await callOpenAI(prompt, { timeoutMs: aiMs, ...auditModelOptions() });
       result = {
         url: formattedUrl,
         sourceMessage: sourceMessage.trim(),

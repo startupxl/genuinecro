@@ -10,6 +10,7 @@ vi.mock("../lib/variantCopyPrompt.js", () => ({
 }));
 vi.mock("../lib/openai.js", () => ({
   callOpenAI: (...args) => callOpenAIMock(...args),
+  auditModelOptions: () => ({ model: "gpt-5.4-mini", reasoningEffort: "low" }),
 }));
 
 const { default: variantCopyRouter } = await import("./variantCopy.js");

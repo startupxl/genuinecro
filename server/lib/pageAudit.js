@@ -1,6 +1,7 @@
-import { buildAnalysisPrompt } from "./analysisPrompt.js";
+import { ANALYSIS_PARTS, buildAnalysisPartPrompt } from "./analysisPrompt.js";
+import { mergeAnalysisParts } from "./mergeAnalysis.js";
 import { generateHeuristicAnalysis } from "./heuristicAnalysis.js";
-import { callOpenAI } from "./openai.js";
+import { callOpenAI, auditModelOptions } from "./openai.js";
 import { recordCategoryScores } from "./benchmarks.js";
 import { sanitizeExpectedEffect } from "./expectedEffect.js";
 import { validateTargetUrl, UnsafeUrlError } from "./ssrf.js";
@@ -45,15 +46,13 @@ export async function analyzePage({ url, analysisType = "homepage", device = "de
   // link expires after a day, and this one is saved with the audit.
   const storedScreenshot = storePageScreenshot(page.screenshotUrl);
 
-  const prompt = buildAnalysisPrompt(analysisType, markdown, formattedUrl, device, siteType);
-
   const fetchedAt = Date.now();
   const aiMs = aiTimeLeft(mustFinishBy, fetchedAt);
   let aiData;
   try {
     if (!aiMs) throw new Error("no time left for the AI analysis");
-    aiData = await callOpenAI(prompt, { timeoutMs: aiMs });
-    logTimings(page.provider, startedAt, fetchedAt, "ok");
+    aiData = await analyzeInParts({ analysisType, markdown, url: formattedUrl, device, siteType, timeoutMs: aiMs });
+    logTimings(page.provider, startedAt, fetchedAt, aiData.failedParts.length ? `ok, ${aiData.failedParts.join("+")} failed` : "ok");
   } catch (err) {
     logTimings(page.provider, startedAt, fetchedAt, err.message);
     console.log("AI analysis unavailable, using heuristic analysis:", err.message);
@@ -103,6 +102,30 @@ export async function analyzePage({ url, analysisType = "homepage", device = "de
   }
 
   return result;
+}
+
+// Asks the AI the three parts of the audit at once and merges the answers.
+// Throws only when every part failed; a single failed part is filled in from
+// the built-in analysis so its categories still appear.
+export async function analyzeInParts({ analysisType, markdown, url, device, siteType, timeoutMs }) {
+  const options = { timeoutMs, ...auditModelOptions() };
+  const settled = await Promise.allSettled(
+    ANALYSIS_PARTS.map((part) => callOpenAI(buildAnalysisPartPrompt(part, analysisType, markdown, url, device, siteType), options)),
+  );
+  const failed = settled.filter((r) => r.status === "rejected");
+  if (failed.length === settled.length) throw failed[0].reason;
+
+  let heuristic;
+  const fallback = () => (heuristic ??= generateHeuristicAnalysis(markdown, url, analysisType, device, null));
+  const merged = mergeAnalysisParts(
+    ANALYSIS_PARTS.map((part, i) => ({ part, data: settled[i].status === "fulfilled" ? settled[i].value : null })),
+    { fallback },
+  );
+  const failedParts = ANALYSIS_PARTS.filter((_, i) => settled[i].status === "rejected").map((p) => p.id);
+  for (const [i, r] of settled.entries()) {
+    if (r.status === "rejected") console.log(`AI analysis part "${ANALYSIS_PARTS[i].id}" failed, using built-in for it:`, r.reason?.message);
+  }
+  return { ...merged, failedParts };
 }
 
 // One line per audit in the server log, so slow steps on the host can be told
