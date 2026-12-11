@@ -1,6 +1,7 @@
 import express from "express";
 import { buildVariantCopyPrompt } from "../lib/variantCopyPrompt.js";
 import { callOpenAI } from "../lib/openai.js";
+import { reportServerError } from "../lib/errorTracking.js";
 
 const router = express.Router();
 
@@ -18,6 +19,7 @@ router.post("/generate", async (req, res) => {
     res.json({ success: true, data: { variants: aiData.variants || [] } });
   } catch (error) {
     console.error("Variant copy generation error:", error);
+    reportServerError(error, req);
     res.status(500).json({ success: false, error: error instanceof Error ? error.message : "Variant copy generation failed" });
   }
 });

@@ -15,6 +15,7 @@ import {
 } from "../lib/ga4Connections.js";
 import { detectGA4Tag } from "../lib/ga4TagDetection.js";
 import { safeFetch, readTextCapped } from "../lib/ssrf.js";
+import { reportServerError } from "../lib/errorTracking.js";
 
 const router = express.Router();
 
@@ -53,6 +54,7 @@ router.post("/oauth/authorize-url", async (req, res) => {
   } catch (err) {
     if (handleAuthError(res, err)) return;
     console.error("GA4 authorize-url error:", err);
+    reportServerError(err, req);
     res.status(500).json({ error: err.message || "Unknown error" });
   }
 });
@@ -110,6 +112,7 @@ router.get("/status", async (req, res) => {
   } catch (err) {
     if (handleAuthError(res, err)) return;
     console.error("GA4 status error:", err);
+    reportServerError(err, req);
     res.status(500).json({ error: err.message || "Unknown error" });
   }
 });
@@ -127,6 +130,7 @@ router.get("/properties", async (req, res) => {
   } catch (err) {
     if (handleAuthError(res, err)) return;
     console.error("GA4 properties error:", err);
+    reportServerError(err, req);
     res.status(500).json({ error: err.message || "Unknown error" });
   }
 });
@@ -144,6 +148,7 @@ router.post("/add-property", async (req, res) => {
   } catch (err) {
     if (handleAuthError(res, err)) return;
     console.error("GA4 add-property error:", err);
+    reportServerError(err, req);
     res.status(500).json({ error: err.message || "Unknown error" });
   }
 });
@@ -161,6 +166,7 @@ router.post("/remove-property", async (req, res) => {
   } catch (err) {
     if (handleAuthError(res, err)) return;
     console.error("GA4 remove-property error:", err);
+    reportServerError(err, req);
     res.status(500).json({ error: err.message || "Unknown error" });
   }
 });
@@ -173,6 +179,7 @@ router.post("/disconnect", async (req, res) => {
   } catch (err) {
     if (handleAuthError(res, err)) return;
     console.error("GA4 disconnect error:", err);
+    reportServerError(err, req);
     res.status(500).json({ error: err.message || "Unknown error" });
   }
 });
@@ -228,6 +235,7 @@ router.post("/page-metrics", async (req, res) => {
   } catch (err) {
     if (handleAuthError(res, err)) return;
     console.error("GA4 page-metrics error:", err);
+    reportServerError(err, req);
     res.status(500).json({ error: err.message || "Unknown error" });
   }
 });

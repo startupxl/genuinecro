@@ -1,6 +1,7 @@
 import express from "express";
 import { buildFunnelInsightsPrompt } from "../lib/funnelInsightsPrompt.js";
 import { callOpenAI } from "../lib/openai.js";
+import { reportServerError } from "../lib/errorTracking.js";
 
 const router = express.Router();
 
@@ -26,6 +27,7 @@ router.post("/analyze", async (req, res) => {
     });
   } catch (error) {
     console.error("Funnel insights error:", error);
+    reportServerError(error, req);
     res.status(500).json({ success: false, error: error instanceof Error ? error.message : "Funnel analysis failed" });
   }
 });

@@ -6,6 +6,7 @@ import { sendMail, isMailConfigured } from "../lib/mailer.js";
 import { getPlanForUid } from "../middleware/auth.js";
 import { reserveSlot, refundSlot } from "../middleware/quota.js";
 import { createMonitoringStore } from "../lib/monitoringStore.js";
+import { reportServerError } from "../lib/errorTracking.js";
 import { siteRegistry } from "../lib/siteRegistry.js";
 
 // POST /api/monitoring/run — called by a Hostinger hPanel cron job, not by
@@ -63,6 +64,7 @@ export function createMonitoringRouter({ createStore = createMonitoringStore, de
       res.json({ success: true, ...summary });
     } catch (err) {
       console.error("Monitoring run failed:", err);
+      reportServerError(err, req);
       res.status(500).json({ success: false, error: "Monitoring run failed." });
     } finally {
       running = false;
