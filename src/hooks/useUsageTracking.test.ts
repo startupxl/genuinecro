@@ -9,6 +9,9 @@ vi.mock("@/lib/firebase/analyses", () => ({
   recordAnalysis: (...args: unknown[]) => recordAnalysisMock(...args),
 }));
 
+const getServerUsageMock = vi.fn();
+vi.mock("@/lib/api/usage", () => ({ getServerUsage: () => getServerUsageMock() }));
+
 const useAuthMock = vi.fn(() => ({ user: { uid: "uid-1" } }));
 vi.mock("./useAuth", () => ({
   useAuth: () => useAuthMock(),
@@ -25,9 +28,18 @@ describe("useUsageTracking", () => {
   beforeEach(() => {
     countAnalysesSinceMock.mockReset();
     recordAnalysisMock.mockReset();
+    getServerUsageMock.mockReset().mockResolvedValue(null); // fall back to counting records
     useAuthMock.mockReturnValue({ user: { uid: "uid-1" } });
     useSubscriptionMock.mockReturnValue({ currentPlan: "Pro", subscription: null });
     localStorage.clear();
+  });
+
+  it("shows the server's own count when it can be read", async () => {
+    getServerUsageMock.mockResolvedValue({ plan: "pro", used: 40, limit: 250, windowStart: "2026-12-01T00:00:00.000Z", resetsAt: "2026-12-31T00:00:00.000Z" });
+    const { result } = renderHook(() => useUsageTracking());
+    await waitFor(() => expect(result.current.usage.used).toBe(40));
+    expect(result.current.usage).toMatchObject({ limit: 250, periodStart: "2026-12-01T00:00:00.000Z", periodEnd: "2026-12-31T00:00:00.000Z" });
+    expect(countAnalysesSinceMock).not.toHaveBeenCalled();
   });
 
   it("reports usage against the signed-in user's plan limit", async () => {

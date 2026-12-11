@@ -7,8 +7,7 @@ import request from "supertest";
 
 const runFlowAuditMock = vi.fn();
 const fetchFigmaFlowMock = vi.fn();
-const reserveSlotMock = vi.fn();
-const refundSlotMock = vi.fn();
+const chargeAuditsMock = vi.fn();
 const parseImageDataUrlMock = vi.fn();
 class InvalidImageError extends Error {}
 
@@ -23,10 +22,8 @@ vi.mock("../lib/figma.js", async () => {
   }
   return { fetchFigmaFlow: (...a) => fetchFigmaFlowMock(...a), FigmaError };
 });
-vi.mock("../middleware/quota.js", () => ({
-  reserveSlot: (...a) => reserveSlotMock(...a),
-  refundSlot: (...a) => refundSlotMock(...a),
-}));
+// Charging, refunds and fail-open live in quota.js (quota.test.js covers them).
+vi.mock("../middleware/quota.js", () => ({ chargeAudits: (...a) => chargeAuditsMock(...a) }));
 vi.mock("../lib/screenshotStorage.js", () => ({
   saveScreenshot: vi.fn(),
   parseImageDataUrl: (...a) => parseImageDataUrlMock(...a),
@@ -54,14 +51,11 @@ function buildApp({ receivedAt } = {}) {
 
 const IMG = "data:image/jpeg;base64,abc";
 const steps = (n) => Array.from({ length: n }, (_, i) => ({ label: `Screen ${i + 1}`, imageDataUrl: IMG }));
-const wait = () => new Promise((r) => setTimeout(r, 20)); // let res.on("finish") refunds settle
-const QUOTA_REF = { path: "usage/u1" };
 
 beforeEach(() => {
   runFlowAuditMock.mockReset().mockResolvedValue({ analysisType: "app-flow", frictionPoints: [] });
   fetchFigmaFlowMock.mockReset();
-  reserveSlotMock.mockReset().mockResolvedValue({ ok: true, ref: QUOTA_REF });
-  refundSlotMock.mockReset().mockResolvedValue(undefined);
+  chargeAuditsMock.mockReset().mockResolvedValue(true);
   parseImageDataUrlMock.mockReset().mockReturnValue({ ext: "jpg", buffer: Buffer.alloc(10) });
 });
 
@@ -72,7 +66,7 @@ describe("POST /api/app-audit/flow", () => {
     const res = await post({ flowName: "Onboarding", steps: steps(1) });
     expect(res.status).toBe(400);
     expect(res.body.error).toMatch(/2.*8/);
-    expect(reserveSlotMock).not.toHaveBeenCalled();
+    expect(chargeAuditsMock).not.toHaveBeenCalled();
   });
 
   it("rejects more than 8 screens", async () => {
@@ -100,11 +94,11 @@ describe("POST /api/app-audit/flow", () => {
     expect(res.body.error).toMatch(/20 MB/);
   });
 
-  it("reserves 2 audits, runs the flow and returns the result", async () => {
+  it("charges one audit per screen, runs the flow and returns the result", async () => {
     const res = await post({ flowName: " Onboarding ", context: "Create a project", steps: steps(3) });
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ success: true, data: { analysisType: "app-flow", frictionPoints: [] } });
-    expect(reserveSlotMock).toHaveBeenCalledWith("u1", 250, expect.any(Number), 2);
+    expect(chargeAuditsMock).toHaveBeenCalledWith(expect.anything(), expect.anything(), 3, { what: "A 3-screen flow audit" });
     expect(runFlowAuditMock).toHaveBeenCalledWith({
       flowName: "Onboarding",
       context: "Create a project",
@@ -112,8 +106,11 @@ describe("POST /api/app-audit/flow", () => {
       source: "live",
       timeoutMs: expect.any(Number),
     });
-    await wait();
-    expect(refundSlotMock).not.toHaveBeenCalled();
+  });
+
+  it("charges an 8-screen flow 8 audits", async () => {
+    await post({ flowName: "F", steps: steps(8) });
+    expect(chargeAuditsMock.mock.calls[0][2]).toBe(8);
   });
 
   it("passes a design source through, and treats anything else as live", async () => {
@@ -135,39 +132,14 @@ describe("POST /api/app-audit/flow", () => {
     expect(runFlowAuditMock.mock.calls[0][0].timeoutMs).toBeGreaterThan(105_000);
   });
 
-  it("gives both audits back when the connection drops before the result is sent", async () => {
-    let finish;
-    runFlowAuditMock.mockImplementation(() => new Promise((resolve) => { finish = resolve; }));
-    await request(buildApp()).post("/api/app-audit/flow").send({ flowName: "F", steps: steps(2) }).timeout(100).catch(() => {});
-    await wait();
-    finish({ analysisType: "app-flow", frictionPoints: [] });
-    await wait();
-    expect(refundSlotMock).toHaveBeenCalledTimes(1);
-    expect(refundSlotMock).toHaveBeenCalledWith(QUOTA_REF, 2);
-  });
-
-  it("refuses with quota_exceeded when fewer than 2 audits are left", async () => {
-    reserveSlotMock.mockResolvedValue({ ok: false, resetsAt: "2027-01-01T00:00:00.000Z", ref: QUOTA_REF });
+  it("doesn't run the flow when the plan can't cover it", async () => {
+    chargeAuditsMock.mockImplementation(async (_req, res) => {
+      res.status(429).json({ success: false, code: "quota_exceeded" });
+      return false;
+    });
     const res = await post({ flowName: "F", steps: steps(2) });
     expect(res.status).toBe(429);
-    expect(res.body).toMatchObject({ code: "quota_exceeded", resetsAt: "2027-01-01T00:00:00.000Z" });
-    expect(res.body.error).toMatch(/2 audits/);
     expect(runFlowAuditMock).not.toHaveBeenCalled();
-  });
-
-  it("gives both audits back when the flow audit fails", async () => {
-    runFlowAuditMock.mockRejectedValue(new Error("AI unavailable"));
-    const res = await post({ flowName: "F", steps: steps(2) });
-    expect(res.status).toBe(500);
-    expect(res.body).toEqual({ success: false, error: "AI unavailable" });
-    await wait();
-    expect(refundSlotMock).toHaveBeenCalledWith(QUOTA_REF, 2);
-  });
-
-  it("still runs (fails open) when the quota counter can't be reached", async () => {
-    reserveSlotMock.mockRejectedValue(new Error("PERMISSION_DENIED"));
-    const res = await post({ flowName: "F", steps: steps(2) });
-    expect(res.status).toBe(200);
   });
 });
 

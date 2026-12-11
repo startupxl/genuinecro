@@ -34,6 +34,9 @@ const TermsConditions = () => {
             <p className="text-sm text-muted-foreground leading-relaxed">
               Free accounts are limited to a set number of analyses per month. Paid plans include more usage. We reserve the right to modify plan features and pricing with reasonable notice.
             </p>
+            <p className="text-sm text-muted-foreground leading-relaxed">
+              Each plan also covers a number of sites (domains): Free includes 1 site, Pro 3 and Agency 10. A site counts from its first audit. To audit more sites, you may upgrade to a plan that includes more; site allowances beyond Agency are agreed individually. A site you remove keeps its slot for 30 days before the slot can be used for another site. Each page or screen analysed uses one audit from your plan's allowance; a competitor comparison uses 3 audits and takes a site slot for the competitor's site.
+            </p>
           </section>
 
           <section className="space-y-2">

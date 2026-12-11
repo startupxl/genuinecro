@@ -227,9 +227,9 @@ describe("AppAudit flow mode", () => {
     toastErrorMock.mockReset();
   });
 
-  it("switches to the flow form, which says a flow costs 2 audits", async () => {
+  it("switches to the flow form, which says a flow costs one audit per screen", async () => {
     await openFlowTab();
-    expect(screen.getByText(/Costs 2 audits/i)).toBeInTheDocument();
+    expect(screen.getByText(/Costs 2 audits, one per screen/i)).toBeInTheDocument();
     expect(screen.queryByLabelText("Upload screenshot")).not.toBeInTheDocument();
   });
 
@@ -243,13 +243,13 @@ describe("AppAudit flow mode", () => {
     expect(run).not.toBeDisabled();
   });
 
-  it("can't run with fewer than 2 audits left", async () => {
-    mockUsage = { ...mockUsage, used: 249, limit: 250 };
+  it("can't run when the plan has fewer audits left than the flow has screens", async () => {
+    mockUsage = { ...mockUsage, used: 248, limit: 250 };
     await openFlowTab();
-    await uploadFlowFiles(["one.png", "two.png"]);
+    await uploadFlowFiles(["one.png", "two.png", "three.png"]);
     fireEvent.change(screen.getByPlaceholderText(/New user onboarding/i), { target: { value: "Onboarding" } });
     expect(screen.getByRole("button", { name: /Run flow audit/i })).toBeDisabled();
-    expect(screen.getByText(/need 2 audits left/i)).toBeInTheDocument();
+    expect(screen.getByText(/Costs 3 audits, one per screen, and you have 2 audits left/i)).toBeInTheDocument();
   });
 
   it("keeps at most 8 screens", async () => {

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Search, ChevronDown, ChevronRight, HelpCircle, CreditCard, Zap, Shield, Monitor, BarChart3 } from "lucide-react";
+import { Search, ChevronDown, ChevronRight, HelpCircle, CreditCard, Zap, Shield, Monitor, BarChart3, Globe } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import AppShell from "@/components/AppShell";
@@ -76,6 +76,28 @@ const faqData: FaqCategory[] = [
       {
         question: "What happens when I reach my analysis limit?",
         answer: "Without an account you get 1 free audit. A free account includes 3 audits every 30 days, Pro 250 a month and Agency 800 a month. When you reach your limit, new audits are paused until your allowance renews; on the free plan you can upgrade to keep going.",
+      },
+    ],
+  },
+  {
+    label: "Sites",
+    icon: Globe,
+    items: [
+      {
+        question: "How many sites can I audit?",
+        answer: "A site is a domain you audit, like shop.example, and it takes one of your plan's site slots at its first audit. Free includes 1 site, Pro 3 and Agency 10. For more sites, upgrade: Free to Pro for 3 sites, Pro to Agency for 10. If you need more than 10, contact us about an Enterprise plan.",
+      },
+      {
+        question: "What uses an audit?",
+        answer: "One audit is one page or screen we read and analyse. A desktop or a mobile page audit uses 1, so desktop + mobile uses 2. A competitor comparison uses 3: 1 for your page and 2 for the competitor's, and the competitor's site takes one of your site slots too. An App audit uses 1 per screen, so a 5-screen flow uses 5. A message match check uses 1. Monitoring uses 1 for each check, scheduled or by hand. Copy variants, test ideas and test briefs don't use audits.",
+      },
+      {
+        question: "Can I remove a site to make room for another?",
+        answer: "Yes, under Sites on the Subscription page. A removed site's slot stays taken for 30 days, so slots can't be passed from one client to the next. Removing a site stops its scheduled monitoring; its audits and reports stay in your account. If you audit the same site again within 30 days, it takes its old slot back.",
+      },
+      {
+        question: "What if I have more sites than my plan includes?",
+        answer: "Sites you've already audited stay, including after a downgrade. You just can't add a new site until you're under your limit, or until you upgrade to a plan with more sites.",
       },
     ],
   },

@@ -1,4 +1,4 @@
-import { analyzeUrl } from "./api/analyze";
+import { analyzeUrl, type AuditRole } from "./api/analyze";
 import { runTechnicalAudit } from "./api/technical";
 import { extractCategoryScores, type AnalysisType, type AnalysisResult } from "./mockData";
 import type { FrictionPointInput } from "./firebase/actionItems";
@@ -47,9 +47,10 @@ export async function runMergedAudit(
   type: AnalysisType,
   device: "desktop" | "mobile",
   goal: ConversionGoal | null = null,
-  siteType?: SiteType
+  siteType?: SiteType,
+  role: AuditRole = "own"
 ): Promise<MergedAuditResult> {
-  const conversionResult = await analyzeUrl(url, type, device, siteType);
+  const conversionResult = await analyzeUrl(url, type, device, siteType, role);
 
   const categoryScores = extractCategoryScores(conversionResult.benchmark);
   const rawConversionScore = conversionResult.conversionScore ?? conversionResult.benchmark.overallScore;
@@ -60,7 +61,7 @@ export async function runMergedAudit(
   let technicalScore: number | null = null;
   let technicalIssues: FrictionPointInput[] = [];
   try {
-    const technicalResult = await runTechnicalAudit(url);
+    const technicalResult = await runTechnicalAudit(url, role);
     technicalScore = technicalResult.technicalScore;
     technicalIssues = technicalResult.issues;
   } catch (err) {

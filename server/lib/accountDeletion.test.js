@@ -164,6 +164,13 @@ describe("deleteAccountData", () => {
     expect(cancelSubscription.mock.calls.map(([id]) => id)).toEqual(["I-NEW"]);
   });
 
+  it("deletes the site registry", async () => {
+    docs.set(`siteRegistry/${UID}`, { userId: UID, sites: [{ domain: "shop.example" }], removed: [] });
+    const result = await deleteAccountData(UID, { db: {}, uploadsDir, signIn: async () => {}, cancelSubscription: vi.fn() });
+    expect(docs.has(`siteRegistry/${UID}`)).toBe(false);
+    expect(result.deleted).toMatchObject({ siteRegistry: 1 });
+  });
+
   it("doesn't call PayPal for a subscription that already ended", async () => {
     docs.set(`subscriptions/${UID}`, { status: "cancelled", paypal_subscription_id: "I-ABC" });
     const cancelSubscription = vi.fn();

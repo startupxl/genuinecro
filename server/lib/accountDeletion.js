@@ -23,7 +23,7 @@ export const USER_ID_COLLECTIONS = [
 
 // Docs whose ID is the owner's uid. subscriptions goes last, so a run that
 // fails partway still has the PayPal link on the retry.
-export const UID_KEYED_COLLECTIONS = ["users", "usage", "ga4Connections", "subscriptions"];
+export const UID_KEYED_COLLECTIONS = ["users", "usage", "ga4Connections", "siteRegistry", "subscriptions"];
 
 // Subscription states (ours, from the PayPal webhook) where PayPal won't bill again.
 const ENDED_STATUSES = new Set(["cancelled", "expired"]);

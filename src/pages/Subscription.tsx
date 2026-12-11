@@ -20,6 +20,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useUsageTracking } from "@/hooks/useUsageTracking";
 import { useSubscription } from "@/hooks/useSubscription";
 import AppShell from "@/components/AppShell";
+import SitesCard from "@/components/SitesCard";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
@@ -58,6 +59,7 @@ const plans: PlanDef[] = [
     description: "Try the full audit on a few pages. No card needed.",
     audits: "3 page audits every 30 days",
     includes: [
+      { text: "1 site", included: true },
       { text: "Desktop page audits", included: true },
       { text: "Trust and clarity checks", included: true },
       { text: "Call-to-action scoring", included: true },
@@ -78,6 +80,7 @@ const plans: PlanDef[] = [
     description: "Everything, for one person working on their own sites",
     audits: "250 page audits / month",
     includes: [
+      { text: "3 sites included", included: true },
       { text: "Desktop, mobile and side-by-side audits", included: true },
       { text: "Multi-step funnel diagnostics", included: true },
       { text: "Fix recommendations and test ideas", included: true },
@@ -105,7 +108,7 @@ const plans: PlanDef[] = [
       { text: "Shared 800-audit pool across all your sites", included: true },
     ],
     extras: [
-      { text: "$29/mo per additional site beyond 10", included: true },
+      { text: "More than 10 sites? Contact us", included: true },
     ],
     highlighted: false,
     badge: null,
@@ -121,6 +124,7 @@ const plans: PlanDef[] = [
     audits: "Custom audit volume",
     includes: [
       { text: "Everything in Agency", included: true },
+      { text: "Custom number of sites", included: true },
       { text: "Volume discounts at 10 / 100 / 1,000+ accounts", included: true },
       { text: "Dedicated onboarding and support", included: true },
     ],
@@ -312,6 +316,8 @@ const Subscription = () => {
           </CardContent>
         </Card>
 
+        {user && <SitesCard />}
+
         {/* Pricing header */}
         <div className="text-center space-y-2">
           <h2 className="text-3xl font-medium text-foreground font-display">
@@ -323,7 +329,7 @@ const Subscription = () => {
         </div>
 
         {/* Plans grid */}
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+        <div id="plans" className="grid gap-6 md:grid-cols-2 lg:grid-cols-4 scroll-mt-6">
           {plans.map((plan) => (
             <Card
               key={plan.key}

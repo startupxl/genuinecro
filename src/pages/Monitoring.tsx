@@ -25,6 +25,10 @@ function automaticCheckNote(schedule: MonitoringSchedule | undefined): string {
     return "Automatic checks are paused: you've used this period's audits. They resume when your allowance resets.";
   }
   if (schedule.lastStatus === "plan_required") return "Automatic checks need the Pro or Agency plan.";
+  if (schedule.lastStatus === "site_removed") return "Automatic checks stopped: you removed this site under Sites.";
+  if (schedule.lastStatus === "site_limit") {
+    return "Automatic checks are paused: this site doesn't have a site slot. Add one under Sites on the Subscription page.";
+  }
   const next = schedule.nextRunAt ? new Date(schedule.nextRunAt) : null;
   if (!next || Number.isNaN(next.getTime()) || next.getTime() <= Date.now()) return "Next automatic check: soon.";
   return `Next automatic check: ${format(next, "MMM d")}.`;

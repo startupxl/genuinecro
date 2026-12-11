@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { checkMessageMatch } from "./messageMatch";
+import { SiteLimitError } from "./sites";
 
 const fetchMock = vi.fn();
 global.fetch = fetchMock as unknown as typeof fetch;
@@ -51,5 +52,21 @@ describe("checkMessageMatch when the host times out", () => {
     await expect(checkMessageMatch("https://example.com", "Get 50% off")).rejects.toThrow(
       "The check took too long to finish. Please try again in a minute."
     );
+  });
+  it("turns a site-limit refusal into a SiteLimitError", async () => {
+    fetchMock.mockResolvedValue({
+      ok: false,
+      status: 403,
+      json: async () => ({
+        success: false,
+        code: "site_limit_reached",
+        error: "new.example would be a new site.",
+        domain: "new.example",
+        plan: "free",
+        sites: { used: 1, limit: 1, locked: 0 },
+        upgrade: { action: "upgrade", plan: "agency", sites: 10 },
+      }),
+    });
+    await expect(checkMessageMatch("https://new.example", "Ad copy")).rejects.toBeInstanceOf(SiteLimitError);
   });
 });
