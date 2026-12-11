@@ -83,11 +83,21 @@ describe("buildAnalysisPrompt", () => {
     expect(prompt).not.toContain('"funnel-health"');
   });
 
-  it("requires a durationRationale grounded in the device's baseline conversion rate, not a bare guess", () => {
+  it("requires a durationRationale grounded in the site's own traffic, not a bare guess", () => {
     const prompt = buildAnalysisPrompt("homepage", "content", "https://example.com", "desktop");
     expect(prompt).toContain("durationRationale");
     expect(prompt).toContain("never give a bare guess");
-    expect(prompt).toContain("conversions per variant");
+    expect(prompt).toContain("sample size calculator");
+  });
+
+  it("gives the AI no unsourced conversion-rate or abandonment figures to repeat", () => {
+    for (const device of ["desktop", "mobile", "tablet"]) {
+      const prompt = buildAnalysisPrompt("homepage", "content", "https://example.com", device);
+      expect(prompt).not.toMatch(/\d+(\.\d+)?\s*%\s*baseline|baseline[^.\n]*\d+(\.\d+)?%/i);
+      expect(prompt).not.toMatch(/Global Averages|Cart Abandonment:|Conversion Rate: /);
+      expect(prompt).not.toMatch(/conversions per variant at/);
+      expect(prompt).not.toMatch(/rate vs benchmark/);
+    }
   });
 
   it("requires an effort and confidence rating on every friction point", () => {
@@ -113,5 +123,10 @@ describe("buildAnalysisPrompt", () => {
   it("omits the business type context when siteType is not provided", () => {
     const prompt = buildAnalysisPrompt("homepage", "content", "https://example.com", "desktop");
     expect(prompt).not.toContain("BUSINESS TYPE");
+  });
+
+  it("doesn't ask the AI for industry averages or top-quartile figures", () => {
+    const prompt = buildAnalysisPrompt("homepage", "content", "https://example.com", "desktop");
+    expect(prompt).not.toMatch(/industryAvg|topQuartile/);
   });
 });

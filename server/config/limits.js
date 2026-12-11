@@ -30,3 +30,29 @@ export const MAX_JSON_BODY = "100kb";
 // Fits an App audit flow: up to 8 downscaled frames as base64 (server caps decoded bytes at 20 MB).
 export const MAX_APP_AUDIT_BODY = "24mb";
 export const MAX_AUDIT_LINKS = 100;
+
+// Sites (distinct domains) each plan may audit. A site takes a slot at its
+// first audit (server/lib/siteRegistry.js). There is no paid add-on: more
+// sites means the next plan up. Enterprise is a custom deal: set
+// SITE_LIMIT_ENTERPRISE for it (defaults to Agency's 10). Keep the copy in
+// src/pages/Subscription.tsx in step (src/lib/siteLimitCopy.test.ts checks it).
+export const PLAN_SITE_LIMITS = {
+  free: 1,
+  pro: 3,
+  agency: 10,
+  enterprise: Number(process.env.SITE_LIMIT_ENTERPRISE) > 0 ? Math.floor(Number(process.env.SITE_LIMIT_ENTERPRISE)) : 10,
+};
+// A removed site's slot stays taken this long, so slots can't be rotated between clients.
+export const SITE_REMOVAL_LOCK_MS = 30 * DAY;
+
+// What each request takes from the plan's audit allowance (PLAN_AUDIT_LIMITS).
+// One audit = one page or screen read and analysed by the AI. Keep in step
+// with src/lib/auditCosts.ts (what the app tells people; auditCosts.test.ts checks).
+export const AUDIT_COSTS = {
+  page: 1, // one page audit, desktop or mobile ("Compare" desktop + mobile = 2)
+  // The competitor's side of a Competitor comparison: a page read plus the
+  // comparison itself, so a comparison uses page + competitor = 3.
+  competitor: Number(process.env.COMPETITOR_AUDIT_COST) > 0 ? Math.floor(Number(process.env.COMPETITOR_AUDIT_COST)) : 2,
+  appScreen: 1, // per screen, single or in a flow
+  messageMatch: 1,
+};

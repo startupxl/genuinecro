@@ -85,13 +85,29 @@ export function selectDueSites(sites, schedules, now, leaseMs) {
 
 // Scan one site. Returns the patch for its monitoringSchedule doc.
 export async function checkSite(site, deps, config, now) {
-  const { store, getPlan, reserveQuota, refundQuota, runAudit, sendMail, isMailConfigured } = deps;
+  const { store, getPlan, claimSite, reserveQuota, refundQuota, runAudit, sendMail, isMailConfigured } = deps;
   const retryAt = now + config.retryMs;
   const base = { userId: site.userId, domain: site.domain, lastAttemptAt: now };
 
   const plan = await getPlan(site.userId);
   if (!MONITORING_PLANS.has(plan)) {
     return { ...base, lastStatus: "plan_required", nextRunAt: retryAt };
+  }
+
+  // The site must still hold a slot (server/lib/siteRegistry.js). A monitored
+  // site was audited, so it normally does; one the owner removed in the app is
+  // never re-added by a scheduled scan. Fails open like the quota check.
+  if (claimSite) {
+    let claim = null;
+    try {
+      claim = await claimSite(site.userId, site.domain, plan, { allowRemoved: false });
+    } catch (err) {
+      console.error(`Monitoring: site check failed for ${site.domain} (scanning anyway):`, err);
+    }
+    if (claim && !claim.ok) {
+      if (claim.reason === "removed") return { ...base, lastStatus: "site_removed", nextRunAt: now + config.intervalMs };
+      return { ...base, lastStatus: "site_limit", nextRunAt: retryAt };
+    }
   }
 
   // The latest audit of this site is the baseline we compare against, and

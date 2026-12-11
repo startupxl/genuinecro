@@ -63,7 +63,7 @@ const mockConversionResult = {
   analysisType: "homepage",
   device: "desktop",
   conversionScore: 60,
-  benchmark: { overallScore: 60, industryAvg: 55, topQuartile: 78, categoryScores: {} },
+  benchmark: { overallScore: 60, categoryScores: {} },
   frictionPoints: [
     { id: "fp-1", category: "navigation", severity: "high", title: "Nav issue", description: "d", selector: "nav", fix: "f", impactScore: 80, abTest: { testName: "", hypothesis: "", control: "", variant: "", metric: "", duration: "" } },
   ],
@@ -96,7 +96,17 @@ describe("runMergedAudit", () => {
 
     await runMergedAudit("https://example.com", "homepage", "desktop", null, "ecommerce");
 
-    expect(analyzeUrlMock).toHaveBeenCalledWith("https://example.com", "homepage", "desktop", "ecommerce");
+    expect(analyzeUrlMock).toHaveBeenCalledWith("https://example.com", "homepage", "desktop", "ecommerce", "own");
+  });
+
+  it("marks both calls as the competitor's when auditing the other side of a comparison", async () => {
+    analyzeUrlMock.mockResolvedValue(mockConversionResult);
+    runTechnicalAuditMock.mockResolvedValue(mockTechnicalResult);
+
+    await runMergedAudit("https://rival.example", "homepage", "desktop", null, undefined, "competitor");
+
+    expect(analyzeUrlMock).toHaveBeenCalledWith("https://rival.example", "homepage", "desktop", undefined, "competitor");
+    expect(runTechnicalAuditMock).toHaveBeenCalledWith("https://rival.example", "competitor");
   });
 
   it("runs both audits and combines the scores", async () => {
@@ -155,19 +165,17 @@ describe("runMergedAudit", () => {
       ...mockConversionResult,
       benchmark: {
         overallScore: 60,
-        industryAvg: 55,
-        topQuartile: 78,
         categoryScores: {
-          "content-hierarchy": { score: 50, industryAvg: 50 },
-          navigation: { score: 50, industryAvg: 50 },
-          performance: { score: 50, industryAvg: 50 },
-          accessibility: { score: 50, industryAvg: 50 },
-          "visual-friction": { score: 50, industryAvg: 50 },
-          "ux-friction": { score: 50, industryAvg: 50 },
-          "trust-credibility": { score: 90, industryAvg: 50 },
-          "form-friction": { score: 90, industryAvg: 50 },
-          "cta-effectiveness": { score: 50, industryAvg: 50 },
-          "checkout-friction": { score: 50, industryAvg: 50 },
+          "content-hierarchy": { score: 50 },
+          navigation: { score: 50 },
+          performance: { score: 50 },
+          accessibility: { score: 50 },
+          "visual-friction": { score: 50 },
+          "ux-friction": { score: 50 },
+          "trust-credibility": { score: 90 },
+          "form-friction": { score: 90 },
+          "cta-effectiveness": { score: 50 },
+          "checkout-friction": { score: 50 },
         },
       },
     };

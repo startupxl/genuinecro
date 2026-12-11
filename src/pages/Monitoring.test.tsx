@@ -142,6 +142,13 @@ describe("Monitoring", () => {
     await waitFor(() => expect(screen.getByText(/Automatic checks are paused/)).toBeInTheDocument());
   });
 
+  it("says when automatic checks are paused because the site has no site slot", async () => {
+    getSiteSettingsMock.mockResolvedValue({ monitoringEnabled: true });
+    getMonitoringSchedulesMock.mockResolvedValue({ "example.com": { domain: "example.com", lastStatus: "site_limit" } });
+    renderPage();
+    await waitFor(() => expect(screen.getByText(/doesn't have a site slot/)).toBeInTheDocument());
+  });
+
   it("keeps the page working if the schedule can't be read", async () => {
     getSiteSettingsMock.mockResolvedValue({ monitoringEnabled: true });
     getMonitoringSchedulesMock.mockRejectedValue(new Error("Missing or insufficient permissions."));
@@ -221,7 +228,7 @@ describe("Monitoring", () => {
       device: "desktop",
       conversionScore: 71,
       technicalScore: null,
-      benchmark: { overallScore: 71, industryAvg: 55, topQuartile: 78, categoryScores: {} },
+      benchmark: { overallScore: 71, categoryScores: {} },
       frictionPoints: [],
       conversionGoal: null,
     });
@@ -246,7 +253,7 @@ describe("Monitoring", () => {
       device: "desktop",
       conversionScore: 55,
       technicalScore: null,
-      benchmark: { overallScore: 55, industryAvg: 55, topQuartile: 78, categoryScores: {} },
+      benchmark: { overallScore: 55, categoryScores: {} },
       frictionPoints: [],
       conversionGoal: null,
     });

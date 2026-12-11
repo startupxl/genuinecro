@@ -36,11 +36,9 @@ function buildAudit(overrides: Record<string, unknown> = {}) {
     frictionPoints: [],
     benchmark: {
       overallScore: 70,
-      industryAvg: 55,
-      topQuartile: 80,
       categoryScores: {
-        navigation: { score: 70, industryAvg: 55 },
-        "trust-credibility": { score: 60, industryAvg: 55 },
+        navigation: { score: 70 },
+        "trust-credibility": { score: 60 },
       },
     },
     ...overrides,
@@ -73,11 +71,9 @@ describe("CompetitorComparison", () => {
             conversionScore: 78,
             benchmark: {
               overallScore: 78,
-              industryAvg: 55,
-              topQuartile: 80,
               categoryScores: {
-                navigation: { score: 80, industryAvg: 55 },
-                "trust-credibility": { score: 55, industryAvg: 55 },
+                navigation: { score: 80 },
+                "trust-credibility": { score: 55 },
               },
             },
           })
@@ -89,11 +85,9 @@ describe("CompetitorComparison", () => {
           conversionScore: 65,
           benchmark: {
             overallScore: 65,
-            industryAvg: 55,
-            topQuartile: 80,
             categoryScores: {
-              navigation: { score: 60, industryAvg: 55 },
-              "trust-credibility": { score: 85, industryAvg: 55 },
+              navigation: { score: 60 },
+              "trust-credibility": { score: 85 },
             },
           },
         })
@@ -112,6 +106,15 @@ describe("CompetitorComparison", () => {
     expect(screen.getByText("Where you're ahead")).toBeInTheDocument();
     expect(screen.getByText("Where they're ahead")).toBeInTheDocument();
     expect(runMergedAuditMock).toHaveBeenCalledWith("https://yoursite.com", "homepage", "desktop");
+    // Marked as the competitor's side, which the server charges 2 audits.
+    expect(runMergedAuditMock).toHaveBeenCalledWith("https://competitor.com", "homepage", "desktop", null, undefined, "competitor");
+  });
+
+  it("says a comparison uses 3 audits and that the competitor's site takes a slot", () => {
+    renderPage();
+    expect(screen.getByTestId("comparison-cost")).toHaveTextContent(
+      "A comparison uses 3 audits: 1 audit for your page and 2 audits for the competitor's. Each site, the competitor's included, takes one of your site slots.",
+    );
   });
 
   it("shows a friendly error toast-worthy message when a scan fails, without crashing", async () => {

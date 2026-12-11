@@ -64,6 +64,9 @@ const MessageMatchChecker = () => {
         <p className="text-sm text-muted-foreground mb-6">
           Compare the ad, email, or social message that drove traffic against what the landing page actually says.
         </p>
+        <p className="text-xs text-muted-foreground -mt-4 mb-6" data-testid="message-match-cost">
+          Each check uses 1 audit, and the page's site takes one of your site slots like any audited site.
+        </p>
 
         <div className="space-y-3 mb-6">
           <div>

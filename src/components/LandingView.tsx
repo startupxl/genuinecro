@@ -334,6 +334,11 @@ const LandingView = ({ onAnalyze, usage, user, onSignIn, initialUrl }: LandingVi
               })}
             </div>
           </div>
+          {device === "both" && (
+            <p className="text-center text-[11px] text-muted-foreground" data-testid="compare-cost">
+              Desktop + mobile uses 2 audits, one per version.
+            </p>
+          )}
         </motion.form>
 
         <motion.p

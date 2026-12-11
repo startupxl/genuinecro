@@ -1,10 +1,9 @@
-import { SCORING_CATEGORIES, DEVICE_BENCHMARKS } from "./analysisPrompt.js";
+import { SCORING_CATEGORIES } from "./analysisPrompt.js";
 
 export function generateHeuristicAnalysis(markdown, url, analysisType, device, screenshotUrl) {
   const points = [];
   const lower = markdown.toLowerCase();
-  const deviceBench = DEVICE_BENCHMARKS[device] || DEVICE_BENCHMARKS.desktop;
-  const durationRationale = `Assumes traffic sufficient to reach ~300-350 conversions per variant at the ~${deviceBench.conversionRate} baseline ${device} conversion rate over 2 weeks — extend the test if your traffic or conversion volume is lower.`;
+  const durationRationale = "Run for at least two full weeks to cover weekday and weekend behavior, and until each variant reaches the sample size the sample size calculator gives for your own conversion rate — longer if your traffic is low.";
   const wordCount = markdown.split(/\s+/).length;
   const isMobile = device === "mobile";
   const headingCount = (markdown.match(/^#{1,3}\s/gm) || []).length;
@@ -97,7 +96,7 @@ export function generateHeuristicAnalysis(markdown, url, analysisType, device, s
     const failedCount = catPoints.length;
     const passed = maxRules - failedCount;
     const score = Math.max(10, Math.round((passed / maxRules) * 100));
-    categoryScores[cat] = { score, passed, total: maxRules, industryAvg: 55 };
+    categoryScores[cat] = { score, passed, total: maxRules };
     weightedTotal += score * SCORING_CATEGORIES[cat].weight;
   }
 
@@ -136,8 +135,6 @@ export function generateHeuristicAnalysis(markdown, url, analysisType, device, s
     frictionPoints: points.sort((a, b) => b.impactScore - a.impactScore),
     benchmark: {
       overallScore: cappedScore,
-      industryAvg: 55,
-      topQuartile: 78,
       categoryScores,
     },
   };

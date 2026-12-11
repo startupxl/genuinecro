@@ -5,8 +5,8 @@ import { sanitizeExpectedEffect } from "../lib/expectedEffect.js";
 import { saveScreenshot, parseImageDataUrl, InvalidImageError } from "../lib/screenshotStorage.js";
 import { runFlowAudit } from "../lib/flowAudit.js";
 import { fetchFigmaFlow, FigmaError } from "../lib/figma.js";
-import { reserveSlot, refundSlot } from "../middleware/quota.js";
-import { PLAN_AUDIT_LIMITS } from "../config/limits.js";
+import { chargeAudits } from "../middleware/quota.js";
+import { AUDIT_COSTS } from "../config/limits.js";
 import { reportServerError } from "../lib/errorTracking.js";
 
 const router = express.Router();
@@ -28,6 +28,9 @@ router.post("/analyze", async (req, res) => {
       }
       throw err;
     }
+
+    // One screen = one audit (AUDIT_COSTS.appScreen), charged once the image is known to be valid.
+    if (!(await chargeAudits(req, res, AUDIT_COSTS.appScreen, { what: "This screen" }))) return;
 
     const prompt = buildAppAuditPrompt(String(screenLabel || "").slice(0, 200), String(context || "").slice(0, 2000));
     const aiData = await callOpenAIVision(prompt, imageDataUrl);
@@ -62,8 +65,6 @@ router.post("/analyze", async (req, res) => {
       frictionPoints,
       benchmark: {
         overallScore: aiData.conversionScore ?? 50,
-        industryAvg: 55,
-        topQuartile: 78,
         categoryScores: {},
       },
     };
@@ -81,8 +82,11 @@ router.post("/analyze", async (req, res) => {
 const MIN_FLOW_STEPS = 2;
 const MAX_FLOW_STEPS = 8;
 const MAX_FLOW_BYTES = 20 * 1024 * 1024;
-// A flow makes up to 9 AI calls, so it costs 2 of the plan's monthly audits.
-export const FLOW_AUDIT_COST = 2;
+// A flow costs one audit per screen (AUDIT_COSTS.appScreen), like auditing
+// each screen on its own; its whole-journey AI call comes with it.
+export function flowAuditCost(stepCount) {
+  return stepCount * AUDIT_COSTS.appScreen;
+}
 // Hostinger ends a request at 120s, counting the upload. The AI calls get
 // whatever is left of this budget once the body has arrived (req.receivedAt is
 // stamped in server/app.js before the body is read), and never less than 5s.
@@ -122,37 +126,8 @@ router.post("/flow", async (req, res) => {
     if (input.error) return res.status(400).json({ success: false, error: input.error });
 
     // Same counter and fail-open choice as /api/analyze (server/middleware/quota.js).
-    const limit = PLAN_AUDIT_LIMITS[req.plan] ?? PLAN_AUDIT_LIMITS.free;
-    let reservation = null;
-    try {
-      reservation = await reserveSlot(req.user.uid, limit, Date.now(), FLOW_AUDIT_COST);
-    } catch (err) {
-      console.error("Flow audit quota check failed (allowing request):", err);
-    }
-    if (reservation && !reservation.ok) {
-      return res.status(429).json({
-        success: false,
-        code: "quota_exceeded",
-        error: `A flow audit needs ${FLOW_AUDIT_COST} audits, and your plan doesn't have that many left this period.`,
-        resetsAt: reservation.resetsAt,
-      });
-    }
-    if (reservation) {
-      let refunded = false;
-      const refund = () => {
-        if (refunded) return;
-        refunded = true;
-        refundSlot(reservation.ref, FLOW_AUDIT_COST).catch((err) => console.error("Quota refund failed:", err));
-      };
-      res.on("finish", () => {
-        if (res.statusCode >= 400) refund();
-      });
-      // The connection closed before a response was sent (the host's cutoff,
-      // or the user left): they never got a result, so they keep their audits.
-      res.on("close", () => {
-        if (!res.writableEnded) refund();
-      });
-    }
+    const cost = flowAuditCost(input.steps.length);
+    if (!(await chargeAudits(req, res, cost, { what: `A ${input.steps.length}-screen flow audit` }))) return;
 
     const elapsed = Date.now() - (req.receivedAt ?? Date.now());
     const timeoutMs = Math.max(MIN_AI_TIMEOUT_MS, FLOW_TIME_BUDGET_MS - elapsed);

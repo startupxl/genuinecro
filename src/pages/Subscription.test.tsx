@@ -36,6 +36,9 @@ vi.mock("@/hooks/useSubscription", () => ({
   }),
 }));
 
+// The Sites section has its own tests (SitesCard.test.tsx).
+vi.mock("@/components/SitesCard", () => ({ default: () => <div data-testid="sites-card" /> }));
+
 const navigateMock = vi.fn();
 vi.mock("react-router-dom", async () => {
   const actual = await vi.importActual("react-router-dom");
@@ -92,14 +95,22 @@ describe("Subscription", () => {
   it("shows Free at $0/mo with a 3 audit allowance and no subscribe button", () => {
     renderPage();
     expect(screen.getByText("$0")).toBeInTheDocument();
-    expect(screen.getByText(/3 page audits total/i)).toBeInTheDocument();
+    expect(screen.getByText(/3 page audits every 30 days/i)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Get Free/i })).not.toBeInTheDocument();
   });
 
-  it("shows Agency's per-site add-on pricing beyond the included 10 sites", () => {
+  it("shows each plan's sites, with no paid extra sites: Free 1, Pro 3, Agency 10, then contact us", () => {
     renderPage();
-    expect(screen.getByText(/10 client sites included/i)).toBeInTheDocument();
-    expect(screen.getByText(/\$29\/mo per additional site/i)).toBeInTheDocument();
+    expect(screen.getByText("1 site")).toBeInTheDocument();
+    expect(screen.getByText("3 sites included")).toBeInTheDocument();
+    expect(screen.getByText("10 client sites included")).toBeInTheDocument();
+    expect(screen.getByText("More than 10 sites? Contact us")).toBeInTheDocument();
+    expect(screen.queryByText(/extra site|\$29\/mo|per additional site/i)).not.toBeInTheDocument();
+  });
+
+  it("shows the Sites section to a signed-in user", () => {
+    renderPage();
+    expect(screen.getByTestId("sites-card")).toBeInTheDocument();
   });
 
   it("shows Enterprise as Custom pricing with volume tiers and a Contact Sales CTA instead of instant checkout", () => {

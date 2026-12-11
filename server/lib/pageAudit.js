@@ -92,9 +92,7 @@ export async function analyzePage({ url, analysisType = "homepage", device = "de
     frictionPoints,
     benchmark: {
       overallScore: aiData.conversionScore || aiData.benchmark?.overallScore || 50,
-      industryAvg: aiData.benchmark?.industryAvg || 55,
-      topQuartile: aiData.benchmark?.topQuartile || 78,
-      categoryScores: aiData.categoryScores || aiData.benchmark?.categoryScores || {},
+      categoryScores: ownCategoryScores(aiData.categoryScores || aiData.benchmark?.categoryScores),
     },
   };
 
@@ -114,4 +112,21 @@ function logTimings(provider, startedAt, fetchedAt, aiOutcome) {
   console.log(
     `Page audit timings: read page ${secs(fetchedAt - startedAt)}s via ${provider || "unknown"}, AI ${secs(Date.now() - fetchedAt)}s (${aiOutcome})`
   );
+}
+
+// Keeps only what the audit itself measured for each category. Any "industry
+// average" the AI adds is invented, so it never reaches the report.
+function ownCategoryScores(raw) {
+  const out = {};
+  for (const [category, value] of Object.entries(raw || {})) {
+    if (typeof value === "number") {
+      out[category] = value; // bare scores pass through as they always have
+      continue;
+    }
+    if (typeof value?.score !== "number") continue;
+    out[category] = { score: value.score };
+    if (typeof value.passed === "number") out[category].passed = value.passed;
+    if (typeof value.total === "number") out[category].total = value.total;
+  }
+  return out;
 }

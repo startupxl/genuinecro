@@ -9,6 +9,7 @@ import { buildCategoryComparison, summarizeGaps } from "@/lib/competitorComparis
 import AppShell from "@/components/AppShell";
 import AuthPage from "@/components/AuthPage";
 import { toast } from "sonner";
+import { AUDIT_COSTS, COMPARISON_AUDIT_COST, audits } from "@/lib/auditCosts";
 
 function formatUrl(raw: string): string {
   let formatted = raw.trim();
@@ -45,7 +46,8 @@ const CompetitorComparison = () => {
     try {
       const [yourAudit, competitorAudit] = await Promise.all([
         runMergedAudit(yours, detectPageType(yours), device),
-        runMergedAudit(theirs, detectPageType(theirs), device),
+        // The competitor's side costs more audits (AUDIT_COSTS.competitor) and takes a site slot too.
+        runMergedAudit(theirs, detectPageType(theirs), device, null, undefined, "competitor"),
       ]);
       setYourResult(yourAudit);
       setCompetitorResult(competitorAudit);
@@ -74,6 +76,10 @@ const CompetitorComparison = () => {
         <h1 className="text-[1.75rem] leading-tight font-medium text-foreground font-display mb-1">Competitor comparison</h1>
         <p className="text-sm text-muted-foreground mb-6">
           See how your page's conversion score stacks up against a competitor's, category by category.
+        </p>
+        <p className="text-xs text-muted-foreground -mt-4 mb-6" data-testid="comparison-cost">
+          A comparison uses {audits(COMPARISON_AUDIT_COST)}: {audits(AUDIT_COSTS.page)} for your page and {audits(AUDIT_COSTS.competitor)} for the
+          competitor's. Each site, the competitor's included, takes one of your site slots.
         </p>
 
         <div className="space-y-3 mb-6">

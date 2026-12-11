@@ -22,8 +22,9 @@ vi.mock("../lib/screenshotStorage.js", () => ({
   InvalidImageError,
 }));
 
-// The flow route reserves quota through Firestore; single-screen tests don't touch it.
-vi.mock("../middleware/quota.js", () => ({ reserveSlot: vi.fn(), refundSlot: vi.fn() }));
+// Charging is quota.js's job (quota.test.js); here it always lets the screen through.
+const chargeAuditsMock = vi.hoisted(() => vi.fn(async () => true));
+vi.mock("../middleware/quota.js", () => ({ chargeAudits: (...a) => chargeAuditsMock(...a) }));
 
 const { default: appAuditRouter } = await import("./appAudit.js");
 
@@ -119,6 +120,24 @@ describe("POST /api/app-audit/analyze", () => {
     expect(fp.impactScore).toBe(85);
     expect(fp.screenshotUrl).toBe("/uploads/app-audits/fixed-uuid.png");
     expect(fp).not.toHaveProperty("benchmark");
+    // No placeholder "industry average" or "top quartile" figures.
+    expect(data.benchmark).toEqual({ overallScore: 62, categoryScores: {} });
+  });
+
+  it("charges one audit for the screen, after the image is validated", async () => {
+    chargeAuditsMock.mockClear();
+    await request(buildApp()).post("/api/app-audit/analyze").send({ imageDataUrl: "not-an-image" });
+    expect(chargeAuditsMock).not.toHaveBeenCalled();
+  });
+
+  it("doesn't call the AI when the plan has no audits left", async () => {
+    chargeAuditsMock.mockImplementationOnce(async (_req, res) => {
+      res.status(429).json({ success: false, code: "quota_exceeded" });
+      return false;
+    });
+    const res = await request(buildApp()).post("/api/app-audit/analyze").send({ imageDataUrl: IMAGE_DATA_URL });
+    expect(res.status).toBe(429);
+    expect(callOpenAIVisionMock).not.toHaveBeenCalled();
   });
 
   it("falls back to a placeholder label when none is given", async () => {

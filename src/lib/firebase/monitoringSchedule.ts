@@ -6,7 +6,7 @@ export interface MonitoringSchedule {
   domain: string;
   nextRunAt?: string;
   lastRunAt?: string;
-  lastStatus?: "no_change" | "alert" | "plan_required" | "no_baseline" | "recently_audited" | "quota_exceeded" | "error";
+  lastStatus?: "no_change" | "alert" | "plan_required" | "no_baseline" | "recently_audited" | "quota_exceeded" | "site_removed" | "site_limit" | "error";
 }
 
 /** The user's automatic-check schedule, keyed by domain. */

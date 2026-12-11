@@ -341,4 +341,21 @@ describe("POST /api/analyze/analyze-url time budget", () => {
     expect(callOpenAIMock).not.toHaveBeenCalled();
     expect(generateHeuristicAnalysisMock).toHaveBeenCalled();
   });
+
+  it("drops industry averages and top-quartile figures the AI invents", async () => {
+    fetchPageMock.mockResolvedValue({ markdown: "# Page content", screenshotUrl: null, provider: "firecrawl" });
+    callOpenAIMock.mockResolvedValue({
+      conversionScore: 72,
+      categoryScores: { navigation: { score: 60, passed: 6, total: 10, industryAvg: 55 } },
+      benchmark: { overallScore: 72, industryAvg: 55, topQuartile: 78 },
+      frictionPoints: [],
+    });
+
+    const res = await request(buildApp()).post("/api/analyze/analyze-url").send({ url: "example.com" });
+
+    expect(res.body.data.benchmark).toEqual({
+      overallScore: 72,
+      categoryScores: { navigation: { score: 60, passed: 6, total: 10 } },
+    });
+  });
 });

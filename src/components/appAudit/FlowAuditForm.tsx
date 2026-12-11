@@ -1,4 +1,5 @@
 import { useRef, useState, type DragEvent } from "react";
+import { AUDIT_COSTS, audits } from "@/lib/auditCosts";
 import { Upload, RefreshCw, ArrowUp, ArrowDown, X, Figma, ExternalLink } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
@@ -10,8 +11,8 @@ import { extractCategoryScores, type AnalysisResult } from "@/lib/mockData";
 
 export const MAX_FLOW_STEPS = 8;
 const MIN_FLOW_STEPS = 2;
-// Keep in sync with FLOW_AUDIT_COST in server/routes/appAudit.js.
-export const FLOW_AUDIT_COST = 2;
+// A flow costs one audit per screen (server/routes/appAudit.js flowAuditCost).
+export const flowAuditCost = (screens: number) => screens * AUDIT_COSTS.appScreen;
 
 interface DraftStep {
   key: string;
@@ -71,7 +72,8 @@ const FlowAuditForm = ({ auditsLeft, trackAnalysis, onComplete }: FlowAuditFormP
   const [importing, setImporting] = useState(false);
   const [importNote, setImportNote] = useState<string | null>(null);
 
-  const enoughAudits = auditsLeft >= FLOW_AUDIT_COST;
+  const cost = flowAuditCost(Math.max(steps.length, MIN_FLOW_STEPS));
+  const enoughAudits = auditsLeft >= cost;
   const canRun = steps.length >= MIN_FLOW_STEPS && flowName.trim().length > 0 && enoughAudits && !running && !importing;
 
   const addSteps = (incoming: DraftStep[]) => {
@@ -172,7 +174,7 @@ const FlowAuditForm = ({ auditsLeft, trackAnalysis, onComplete }: FlowAuditFormP
         extractCategoryScores(result.benchmark),
         undefined,
         undefined,
-        FLOW_AUDIT_COST - 1,
+        flowAuditCost(steps.length) - 1,
       );
       // Each finding's screenshotUrl is its frame's saved-file path, not image data.
       await createActionItems(user.uid, name, "app-flow", result.frictionPoints);
@@ -380,8 +382,8 @@ const FlowAuditForm = ({ auditsLeft, trackAnalysis, onComplete }: FlowAuditFormP
         </button>
         <span className="text-xs text-muted-foreground">
           {enoughAudits
-            ? `Costs ${FLOW_AUDIT_COST} audits. Takes up to 2 minutes.`
-            : `Costs ${FLOW_AUDIT_COST} audits. You need 2 audits left to run a flow.`}
+            ? `Costs ${audits(cost)}, one per screen. Takes up to 2 minutes.`
+            : `Costs ${audits(cost)}, one per screen, and you have ${audits(Math.max(auditsLeft, 0))} left.`}
         </span>
       </div>
     </div>

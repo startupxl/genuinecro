@@ -1,4 +1,6 @@
 import { apiFetch } from "./apiFetch";
+import { isSiteLimitBody, reportSiteLimit } from "./sites";
+import type { AuditRole } from "./analyze";
 export interface TechnicalIssue {
   category: string;
   severity: "high" | "med" | "low";
@@ -21,15 +23,16 @@ export interface TechnicalAuditResult {
   issues: TechnicalIssue[];
 }
 
-export async function runTechnicalAudit(url: string): Promise<TechnicalAuditResult> {
+export async function runTechnicalAudit(url: string, role: AuditRole = "own"): Promise<TechnicalAuditResult> {
   const response = await apiFetch("/api/technical/audit", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ url }),
+    body: JSON.stringify({ url, ...(role === "competitor" ? { role } : {}) }),
   });
 
   const data = await response.json();
 
+  if (isSiteLimitBody(data)) throw reportSiteLimit(data);
   if (!response.ok || !data?.success) {
     throw new Error(data?.error || "Technical audit failed");
   }

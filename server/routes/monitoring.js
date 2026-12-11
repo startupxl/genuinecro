@@ -7,6 +7,7 @@ import { getPlanForUid } from "../middleware/auth.js";
 import { reserveSlot, refundSlot } from "../middleware/quota.js";
 import { createMonitoringStore } from "../lib/monitoringStore.js";
 import { reportServerError } from "../lib/errorTracking.js";
+import { siteRegistry } from "../lib/siteRegistry.js";
 
 // POST /api/monitoring/run — called by a Hostinger hPanel cron job, not by
 // users. Authenticated by MONITORING_CRON_SECRET, sent as
@@ -50,6 +51,7 @@ export function createMonitoringRouter({ createStore = createMonitoringStore, de
         {
           store,
           getPlan: getPlanForUid,
+          claimSite: (uid, domain, plan, options) => siteRegistry.claim(uid, domain, plan, options),
           reserveQuota: reserveSlot,
           refundQuota: refundSlot,
           runAudit: runMergedAudit,

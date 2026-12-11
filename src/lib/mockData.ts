@@ -157,7 +157,13 @@ export interface CategoryScore {
   score: number;
   passed?: number;
   total?: number;
-  industryAvg: number;
+  /**
+   * Average score for this category across GenuineCRO audits. Set only when it
+   * was measured from enough audits (MIN_LIVE_BENCHMARK_SAMPLES); never a
+   * placeholder. Older saved results may still hold an invented `industryAvg`,
+   * which nothing reads.
+   */
+  accountAvg?: number;
 }
 
 export interface InsightSummary {
@@ -170,8 +176,6 @@ export interface InsightSummary {
 
 export interface BenchmarkSummary {
   overallScore: number;
-  industryAvg: number;
-  topQuartile: number;
   categoryScores: Partial<Record<string, CategoryScore>>;
 }
 

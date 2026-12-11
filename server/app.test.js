@@ -32,6 +32,8 @@ vi.mock("./routes/appAudit.js", stubRouter);
 vi.mock("./routes/monitoring.js", stubRouter);
 vi.mock("./routes/account.js", stubRouter);
 vi.mock("./routes/contact.js", stubRouter);
+vi.mock("./routes/sites.js", stubRouter);
+vi.mock("./routes/usage.js", stubRouter);
 
 const PLANS = { "pro-token": "Pro", "agency-token": "agency" };
 const USERS = { "free-token": "free-user", "pro-token": "pro-user", "agency-token": "agency-user" };
@@ -241,6 +243,16 @@ describe("misc hardening", () => {
     for (let i = 0; i < 10; i++) expect((await del("free-token")).body.reached).toBe(true);
     expect((await del("free-token")).status).toBe(429);
     expect((await del("pro-token")).body.reached).toBe(true);
+  });
+
+  it("the sites list needs a signed-in user", async () => {
+    expect((await request(app).get("/api/sites")).status).toBe(401);
+    expect((await as("free-token")(request(app).get("/api/sites"))).body).toMatchObject({ reached: true });
+  });
+
+  it("the usage meter needs a signed-in user", async () => {
+    expect((await request(app).get("/api/usage")).status).toBe(401);
+    expect((await as("free-token")(request(app).get("/api/usage"))).body).toMatchObject({ reached: true });
   });
 
   it("leaves the contact form open to visitors but caps it per IP", async () => {

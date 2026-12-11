@@ -14,11 +14,14 @@ import appAuditRouter from "./routes/appAudit.js";
 import monitoringRouter from "./routes/monitoring.js";
 import accountRouter from "./routes/account.js";
 import contactRouter from "./routes/contact.js";
+import sitesRouter from "./routes/sites.js";
+import usageRouter from "./routes/usage.js";
 import { UPLOADS_DIR } from "./lib/screenshotStorage.js";
 import { requireAuth, optionalAuth, requirePlan } from "./middleware/auth.js";
 import { auditQuota } from "./middleware/quota.js";
+import { siteLimit } from "./middleware/siteLimit.js";
 import { auditLimiter, aiLimiter, appAuditLimiter } from "./middleware/limiters.js";
-import { MAX_JSON_BODY, MAX_APP_AUDIT_BODY, LIMITS } from "./config/limits.js";
+import { MAX_JSON_BODY, MAX_APP_AUDIT_BODY, LIMITS, AUDIT_COSTS } from "./config/limits.js";
 import { createRateLimiter } from "./middleware/rateLimit.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 
@@ -61,11 +64,20 @@ export function createApp({ distDir = path.join(__dirname, "..", "dist") } = {})
   app.use(express.json({ limit: MAX_JSON_BODY }));
 
   // Open to anonymous visitors for the one free scan; capped per IP/globally.
-  app.use("/api/analyze", optionalAuth, auditLimiter, auditQuota());
-  app.use("/api/technical", optionalAuth, auditLimiter);
+  // Signed-in audits must be of a site the plan has room for (siteLimit runs
+  // before auditQuota, so a refused site doesn't use an audit).
+  app.use("/api/analyze", optionalAuth, auditLimiter, siteLimit(), auditQuota());
+  app.use("/api/technical", optionalAuth, auditLimiter, siteLimit());
 
-  // Signed-in only.
-  app.use("/api/message-match", requireAuth, aiLimiter);
+  // Signed-in only. A message match reads the landing page like an audit, so
+  // the page's site needs a slot and the check uses an audit.
+  app.use(
+    "/api/message-match",
+    requireAuth,
+    aiLimiter,
+    siteLimit(),
+    auditQuota({ cost: () => AUDIT_COSTS.messageMatch, what: "A message match" }),
+  );
 
   // Pro/Agency only — the same gates the UI applies.
   app.use("/api/variant-copy", requireAuth, requirePlan(["pro", "agency"], "Variant copy"), aiLimiter);
@@ -84,6 +96,21 @@ export function createApp({ distDir = path.join(__dirname, "..", "dist") } = {})
     "/api/account",
     requireAuth,
     createRateLimiter({ windowMs: LIMITS.HOUR, max: 10, key: (req) => `uid:${req.user.uid}`, message: "Too many attempts. Try again later." }),
+  );
+
+  // The account's sites (Subscription page): list, and remove one.
+  app.use(
+    "/api/sites",
+    requireAuth,
+    createRateLimiter({ windowMs: LIMITS.HOUR, max: 120, key: (req) => `uid:${req.user.uid}`, message: "Too many requests. Try again later." }),
+    sitesRouter,
+  );
+  // The audit allowance as the server counts it (the app's usage meter).
+  app.use(
+    "/api/usage",
+    requireAuth,
+    createRateLimiter({ windowMs: LIMITS.HOUR, max: 600, key: (req) => `uid:${req.user.uid}`, message: "Too many requests. Try again later." }),
+    usageRouter,
   );
 
   // paypal and ga4 authenticate inside their own handlers. The PayPal webhook

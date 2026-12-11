@@ -159,6 +159,33 @@ describe("checkSite", () => {
     expect(deps.runAudit).not.toHaveBeenCalled();
   });
 
+  it("re-scans a site that holds a slot, checking it before the quota", async () => {
+    const claimSite = vi.fn(async () => ({ ok: true, added: false }));
+    const deps = makeDeps({ claimSite });
+    await checkSite(site, deps, config, NOW);
+    expect(claimSite).toHaveBeenCalledWith("u1", "shop.example", "pro", { allowRemoved: false });
+    expect(deps.runAudit).toHaveBeenCalled();
+  });
+
+  it("stops scanning a site the owner removed, without using an audit", async () => {
+    const deps = makeDeps({ claimSite: vi.fn(async () => ({ ok: false, reason: "removed" })) });
+    expect(await checkSite(site, deps, config, NOW)).toMatchObject({ lastStatus: "site_removed", nextRunAt: NOW + 7 * DAY });
+    expect(deps.reserveQuota).not.toHaveBeenCalled();
+    expect(deps.runAudit).not.toHaveBeenCalled();
+  });
+
+  it("skips a site with no slot and tries again tomorrow", async () => {
+    const deps = makeDeps({ claimSite: vi.fn(async () => ({ ok: false, reason: "limit" })) });
+    expect(await checkSite(site, deps, config, NOW)).toMatchObject({ lastStatus: "site_limit", nextRunAt: NOW + DAY });
+    expect(deps.reserveQuota).not.toHaveBeenCalled();
+  });
+
+  it("scans anyway when the site registry can't be reached", async () => {
+    const deps = makeDeps({ claimSite: vi.fn(async () => Promise.reject(new Error("offline"))) });
+    await checkSite(site, deps, config, NOW);
+    expect(deps.runAudit).toHaveBeenCalled();
+  });
+
   it("counts against the plan's audit quota", async () => {
     const deps = makeDeps({ getPlan: vi.fn(async () => "agency") });
     await checkSite(site, deps, config, NOW);

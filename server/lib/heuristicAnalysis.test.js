@@ -51,6 +51,7 @@ describe("generateHeuristicAnalysis", () => {
     expect(result.frictionPoints.length).toBeGreaterThan(0);
     for (const point of result.frictionPoints) {
       expect(point.abTest.durationRationale).toBeTruthy();
+      expect(point.abTest.durationRationale).not.toMatch(/\d+(\.\d+)?%/);
     }
   });
 
@@ -99,6 +100,15 @@ describe("generateHeuristicAnalysis", () => {
     for (const point of result.frictionPoints) {
       expect(["low", "medium", "high"]).toContain(point.effort);
       expect(["low", "medium", "high"]).toContain(point.confidence);
+    }
+  });
+
+  it("carries no placeholder average or top-quartile figures", () => {
+    const result = generateHeuristicAnalysis("# Title\nSome text", "https://example.com", "homepage", "desktop", null);
+    expect(result.benchmark).not.toHaveProperty("industryAvg");
+    expect(result.benchmark).not.toHaveProperty("topQuartile");
+    for (const category of Object.values(result.benchmark.categoryScores)) {
+      expect(category).not.toHaveProperty("industryAvg");
     }
   });
 });

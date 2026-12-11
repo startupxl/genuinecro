@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Search, ChevronDown, ChevronRight, HelpCircle, CreditCard, Zap, Shield, Monitor, BarChart3 } from "lucide-react";
+import { Search, ChevronDown, ChevronRight, HelpCircle, CreditCard, Zap, Shield, Monitor, BarChart3, Globe } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import AppShell from "@/components/AppShell";
@@ -35,7 +35,7 @@ const faqData: FaqCategory[] = [
       },
       {
         question: "Do I need an account to use GenuineCRO?",
-        answer: "You get 1 free scan before you need to sign up. A free account includes 3 total analyses. Upgrade to a paid plan for more.",
+        answer: "You can run 1 free audit without an account. A free account includes 3 audits every 30 days, and paid plans include more.",
       },
     ],
   },
@@ -57,7 +57,7 @@ const faqData: FaqCategory[] = [
       },
       {
         question: "How accurate is the AI analysis?",
-        answer: "GenuineCRO uses advanced AI models combined with industry-standard CRO benchmarks and heuristics. While no automated tool replaces human judgment entirely, our analysis surfaces issues that align with established UX and CRO best practices.",
+        answer: "GenuineCRO uses AI models together with established CRO and UX heuristics. While no automated tool replaces human judgment entirely, our analysis surfaces issues that align with established UX and CRO best practices.",
       },
     ],
   },
@@ -67,7 +67,7 @@ const faqData: FaqCategory[] = [
     items: [
       {
         question: "How do I upgrade my plan?",
-        answer: "Visit the Subscription page from the navigation menu to view available plans and upgrade. Pro and Team plans are coming soon with unlimited analyses, export features, and more.",
+        answer: "Open Subscription from the navigation menu to compare plans and upgrade. Pro ($199/mo) includes 250 audits a month, plus mobile and side-by-side comparison audits, report exports and the experiment workbench. Agency ($399/mo) includes 800 audits a month.",
       },
       {
         question: "How do I update my profile?",
@@ -75,7 +75,29 @@ const faqData: FaqCategory[] = [
       },
       {
         question: "What happens when I reach my analysis limit?",
-        answer: "Anonymous users get 3 free analyses. Signed-in free users get 10. Once you've reached your limit, you'll be prompted to upgrade to a paid plan for unlimited access.",
+        answer: "Without an account you get 1 free audit. A free account includes 3 audits every 30 days, Pro 250 a month and Agency 800 a month. When you reach your limit, new audits are paused until your allowance renews; on the free plan you can upgrade to keep going.",
+      },
+    ],
+  },
+  {
+    label: "Sites",
+    icon: Globe,
+    items: [
+      {
+        question: "How many sites can I audit?",
+        answer: "A site is a domain you audit, like shop.example, and it takes one of your plan's site slots at its first audit. Free includes 1 site, Pro 3 and Agency 10. For more sites, upgrade: Free to Pro for 3 sites, Pro to Agency for 10. If you need more than 10, contact us about an Enterprise plan.",
+      },
+      {
+        question: "What uses an audit?",
+        answer: "One audit is one page or screen we read and analyse. A desktop or a mobile page audit uses 1, so desktop + mobile uses 2. A competitor comparison uses 3: 1 for your page and 2 for the competitor's, and the competitor's site takes one of your site slots too. An App audit uses 1 per screen, so a 5-screen flow uses 5. A message match check uses 1. Monitoring uses 1 for each check, scheduled or by hand. Copy variants, test ideas and test briefs don't use audits.",
+      },
+      {
+        question: "Can I remove a site to make room for another?",
+        answer: "Yes, under Sites on the Subscription page. A removed site's slot stays taken for 30 days, so slots can't be passed from one client to the next. Removing a site stops its scheduled monitoring; its audits and reports stay in your account. If you audit the same site again within 30 days, it takes its old slot back.",
+      },
+      {
+        question: "What if I have more sites than my plan includes?",
+        answer: "Sites you've already audited stay, including after a downgrade. You just can't add a new site until you're under your limit, or until you upgrade to a plan with more sites.",
       },
     ],
   },
@@ -110,8 +132,8 @@ const faqData: FaqCategory[] = [
         answer: "Export functionality is available for Pro and Team plan users. You'll be able to download PDF reports of your analysis results.",
       },
       {
-        question: "What does the benchmark comparison show?",
-        answer: "Benchmark data compares your page's scores against industry averages for the same page type, helping you understand where you stand relative to competitors.",
+        question: "What does the comparison next to a category score show?",
+        answer: "It shows how your score compares with the average score for that category across audits run in GenuineCRO. It appears only once a category has been scored in at least 100 audits, so the average means something. Until then you see your score on its own. We don't show industry averages we haven't measured.",
       },
     ],
   },

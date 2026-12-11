@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterAll } from "vitest";
 import { initializeApp, deleteApp } from "firebase/app";
-import { getFirestore, connectFirestoreEmulator, doc, setDoc, getDoc, getDocs, deleteDoc, collection, query, where, terminate } from "firebase/firestore";
+import { getFirestore, connectFirestoreEmulator, doc, setDoc, getDoc, getDocs, deleteDoc, updateDoc, collection, query, where, terminate } from "firebase/firestore";
 
 // Runs firestore.rules in the Firestore emulator, with deleteAccountData
 // signed in as the server user. Skipped unless the emulator is running:
@@ -96,5 +96,40 @@ describe.skipIf(!HOST)("firestore.rules (emulator): account deletion", () => {
   it("doesn't let another user list the owner's shared reports or scan jobs", async () => {
     expect(await allowed(getDocs(query(collection(stranger, "sharedReports"), where("userId", "==", OWNER))))).toBe(false);
     expect(await allowed(getDocs(query(collection(stranger, "scanJobs"), where("userId", "==", OWNER))))).toBe(false);
+  });
+});
+
+describe.skipIf(!HOST)("firestore.rules (emulator): site limits", () => {
+  let server, owner, stranger;
+
+  beforeEach(async () => {
+    await fetch(`http://${HOST}/emulator/v1/projects/${PROJECT}/databases/(default)/documents`, { method: "DELETE" });
+    server ??= dbAs({ sub: "server-uid", email: SERVER_EMAIL });
+    owner ??= dbAs({ sub: OWNER, email: "owner@example.com" });
+    stranger ??= dbAs({ sub: STRANGER, email: "stranger@example.com" });
+    await setDoc(doc(server, "siteRegistry", OWNER), { userId: OWNER, sites: [{ domain: "shop.example" }], removed: [] });
+    await setDoc(doc(owner, "siteSettings", `${OWNER}_shop.example`), { userId: OWNER, domain: "shop.example", monitoringEnabled: true });
+  });
+
+  it("lets the server user read and write the registry", async () => {
+    expect(await allowed(getDoc(doc(server, "siteRegistry", OWNER)))).toBe(true);
+    expect(await allowed(setDoc(doc(server, "siteRegistry", OWNER), { userId: OWNER, sites: [], removed: [] }))).toBe(true);
+  });
+
+  it.each(["siteRegistry"])("doesn't let the owner read, write or delete %s", async (name) => {
+    expect(await allowed(getDoc(doc(owner, name, OWNER)))).toBe(false);
+    expect(await allowed(setDoc(doc(owner, name, OWNER), { userId: OWNER, sites: [] }))).toBe(false);
+    expect(await allowed(deleteDoc(doc(owner, name, OWNER)))).toBe(false);
+  });
+
+  it.each(["siteRegistry"])("doesn't let another user read %s", async (name) => {
+    expect(await allowed(getDoc(doc(stranger, name, OWNER)))).toBe(false);
+  });
+
+  it("lets the server user switch a removed site's monitoring off, and nothing else", async () => {
+    const ref = (db) => doc(db, "siteSettings", `${OWNER}_shop.example`);
+    expect(await allowed(updateDoc(ref(server), { monitoringEnabled: false }))).toBe(true);
+    expect(await allowed(updateDoc(ref(server), { monthlyTraffic: 1 }))).toBe(false);
+    expect(await allowed(updateDoc(ref(server), { userId: STRANGER }))).toBe(false);
   });
 });
