@@ -32,7 +32,8 @@ export const MAX_APP_AUDIT_BODY = "24mb";
 export const MAX_AUDIT_LINKS = 100;
 
 // Sites (distinct domains) each plan may audit. A site takes a slot at its
-// first audit (server/lib/siteRegistry.js). Enterprise is a custom deal: set
+// first audit (server/lib/siteRegistry.js). There is no paid add-on: more
+// sites means the next plan up. Enterprise is a custom deal: set
 // SITE_LIMIT_ENTERPRISE for it (defaults to Agency's 10). Keep the copy in
 // src/pages/Subscription.tsx in step (src/lib/siteLimitCopy.test.ts checks it).
 export const PLAN_SITE_LIMITS = {
@@ -41,11 +42,6 @@ export const PLAN_SITE_LIMITS = {
   agency: 10,
   enterprise: Number(process.env.SITE_LIMIT_ENTERPRISE) > 0 ? Math.floor(Number(process.env.SITE_LIMIT_ENTERPRISE)) : 10,
 };
-// Plans that can buy, and use, the "Extra sites" add-on.
-export const EXTRA_SITE_PLANS = ["pro", "agency", "enterprise"];
-export const EXTRA_SITE_PRICE_USD = 29;
-// Most extra sites one add-on subscription can carry (the PayPal quantity).
-export const MAX_EXTRA_SITES = 100;
 // A removed site's slot stays taken this long, so slots can't be rotated between clients.
 export const SITE_REMOVAL_LOCK_MS = 30 * DAY;
 

@@ -88,7 +88,6 @@ const plans: PlanDef[] = [
       { text: "Experiment workbench", included: true },
     ],
     extras: [
-      { text: "+$29/mo per extra site", included: true },
       { text: "Exportable reports", included: true },
     ],
     highlighted: true,
@@ -109,7 +108,7 @@ const plans: PlanDef[] = [
       { text: "Shared 800-audit pool across all your sites", included: true },
     ],
     extras: [
-      { text: "$29/mo per additional site beyond 10", included: true },
+      { text: "More than 10 sites? Contact us", included: true },
     ],
     highlighted: false,
     badge: null,
@@ -125,6 +124,7 @@ const plans: PlanDef[] = [
     audits: "Custom audit volume",
     includes: [
       { text: "Everything in Agency", included: true },
+      { text: "As many sites as you need", included: true },
       { text: "Volume discounts at 10 / 100 / 1,000+ accounts", included: true },
       { text: "Dedicated onboarding and support", included: true },
     ],
@@ -292,8 +292,7 @@ const Subscription = () => {
                       {access.state === "active" && formatDay(subscription?.current_period_end)
                         ? `PayPal won't charge you again. You keep ${paidPlanName} features until ${formatDay(subscription?.current_period_end)}, then your account moves to Free.`
                         : `PayPal won't charge you again, and your account moves to the Free plan at the end of the period you've paid for.`}{" "}
-                      Your audits and reports stay in your account. Extra sites are a separate subscription: cancel them under Sites if you
-                      don't need them.
+                      Your audits and reports stay in your account.
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
@@ -330,7 +329,7 @@ const Subscription = () => {
         </div>
 
         {/* Plans grid */}
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+        <div id="plans" className="grid gap-6 md:grid-cols-2 lg:grid-cols-4 scroll-mt-6">
           {plans.map((plan) => (
             <Card
               key={plan.key}

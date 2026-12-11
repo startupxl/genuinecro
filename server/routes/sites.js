@@ -1,8 +1,7 @@
 import express from "express";
 import { getPlanForUid } from "../middleware/auth.js";
 import { siteRegistry as defaultRegistry, siteDomain } from "../lib/siteRegistry.js";
-import { EXTRA_SITE_PRICE_USD, MAX_EXTRA_SITES, SITE_REMOVAL_LOCK_MS } from "../config/limits.js";
-import { extraSitePlanId } from "../lib/extraSites.js";
+import { SITE_REMOVAL_LOCK_MS } from "../config/limits.js";
 
 // The account's sites: GET lists them with the slot maths, DELETE /:domain
 // removes one. Mounted behind requireAuth (server/app.js).
@@ -16,10 +15,7 @@ export function createSitesRouter({ registry = defaultRegistry, getPlan = getPla
       res.json({
         success: true,
         ...summary,
-        extraSitePrice: EXTRA_SITE_PRICE_USD,
-        maxExtraSites: MAX_EXTRA_SITES,
         lockDays: Math.round(SITE_REMOVAL_LOCK_MS / 86_400_000),
-        extraSitesAvailable: Boolean(extraSitePlanId()),
       });
     } catch (err) {
       console.error("Sites lookup failed:", err);

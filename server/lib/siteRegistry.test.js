@@ -35,6 +35,7 @@ const {
   planRemoval,
   domainsFromAnalyses,
   siteLimitError,
+  siteUpgrade,
   createSiteRegistry,
 } = await import("./siteRegistry.js");
 
@@ -42,7 +43,6 @@ const DAY = 86_400_000;
 const NOW = Date.parse("2026-12-10T12:00:00Z");
 const iso = (ms) => new Date(ms).toISOString();
 const sites = (...domains) => domains.map((domain) => ({ domain, addedAt: iso(NOW - 40 * DAY) }));
-const activeAddon = (quantity) => ({ paypal_subscription_id: "I-X", status: "active", quantity });
 
 describe("siteDomain", () => {
   it.each([
@@ -57,35 +57,14 @@ describe("siteDomain", () => {
   });
 });
 
-describe("slot maths: included + extra sites - locked removals", () => {
+describe("slot maths: included sites - locked removals", () => {
   it.each([
     ["free", 1],
     ["pro", 3],
     ["agency", 10],
     ["enterprise", 10],
   ])("%s includes %i sites", (plan, included) => {
-    expect(summarizeSlots({ plan, registry: null, addon: null, now: NOW })).toMatchObject({ included, limit: included, used: 0, available: included });
-  });
-
-  it("adds active extra sites on Pro and Agency", () => {
-    const slots = summarizeSlots({ plan: "pro", registry: { sites: sites("a.example") }, addon: activeAddon(2), now: NOW });
-    expect(slots).toMatchObject({ included: 3, extraSites: 2, limit: 5, used: 1, available: 4 });
-  });
-
-  it("ignores extra sites below Pro (kept, but useless on Free)", () => {
-    const slots = summarizeSlots({ plan: "free", registry: null, addon: activeAddon(4), now: NOW });
-    expect(slots).toMatchObject({ limit: 1, extraSites: 0, extraSitesPurchased: 4 });
-  });
-
-  it("counts extra sites only while the add-on gives access", () => {
-    const at = (addon) => summarizeSlots({ plan: "pro", registry: null, addon, now: NOW }).extraSites;
-    expect(at({ ...activeAddon(2), status: "approval_pending" })).toBe(0);
-    expect(at({ ...activeAddon(2), status: "suspended" })).toBe(0);
-    expect(at({ ...activeAddon(2), status: "expired" })).toBe(0);
-    expect(at({ ...activeAddon(2), status: "cancelled", current_period_end: iso(NOW + 5 * DAY) })).toBe(2);
-    expect(at({ ...activeAddon(2), status: "cancelled", current_period_end: iso(NOW - DAY) })).toBe(0);
-    expect(at({ ...activeAddon(2), status: "payment_failed", payment_failed_at: iso(NOW - 2 * DAY) })).toBe(2);
-    expect(at({ ...activeAddon(2), status: "payment_failed", payment_failed_at: iso(NOW - 20 * DAY) })).toBe(0);
+    expect(summarizeSlots({ plan, registry: null })).toMatchObject({ included, limit: included, used: 0, available: included });
   });
 
   it("keeps a removed site's slot locked for 30 days", () => {
@@ -96,21 +75,21 @@ describe("slot maths: included + extra sites - locked removals", () => {
         { domain: "c.example", removedAt: iso(NOW - 31 * DAY) },
       ],
     };
-    const slots = summarizeSlots({ plan: "pro", registry, addon: null, now: NOW });
+    const slots = summarizeSlots({ plan: "pro", registry });
     expect(slots).toMatchObject({ used: 2, available: 1 });
     expect(slots.locked).toEqual([{ domain: "b.example", removedAt: iso(NOW - 29 * DAY), unlocksAt: iso(NOW + DAY) }]);
   });
 
   it("reports an account already over its limit without dropping sites", () => {
-    const slots = summarizeSlots({ plan: "free", registry: { sites: sites("a.example", "b.example", "c.example") }, addon: null, now: NOW });
+    const slots = summarizeSlots({ plan: "free", registry: { sites: sites("a.example", "b.example", "c.example") } });
     expect(slots).toMatchObject({ used: 3, limit: 1, available: 0, overLimit: true });
     expect(slots.sites).toHaveLength(3);
   });
 });
 
 describe("planClaim", () => {
-  const claim = (plan, registry, domain, addon = null, options) =>
-    planClaim(registry, domain, summarizeSlots({ plan, registry, addon, now: NOW }), { now: NOW, ...options });
+  const claim = (plan, registry, domain, options) =>
+    planClaim(registry, domain, summarizeSlots({ plan, registry, now: NOW }), { now: NOW, ...options });
 
   it("passes a site that already holds a slot, even over the limit", () => {
     expect(claim("free", { sites: sites("a.example", "b.example") }, "b.example")).toEqual({ action: "already" });
@@ -124,10 +103,6 @@ describe("planClaim", () => {
 
   it("refuses a new site when every slot is used", () => {
     expect(claim("free", { sites: sites("a.example") }, "b.example")).toEqual({ action: "refuse", reason: "limit" });
-  });
-
-  it("lets an extra site make room", () => {
-    expect(claim("pro", { sites: sites("a.example", "b.example", "c.example") }, "d.example", activeAddon(1)).action).toBe("add");
   });
 
   it("refuses a new site while a removal still locks the last slot", () => {
@@ -144,7 +119,7 @@ describe("planClaim", () => {
 
   it("won't re-add a removed site when allowRemoved is off (scheduled monitoring)", () => {
     const registry = { sites: [], removed: [{ domain: "c.example", removedAt: iso(NOW - DAY) }] };
-    expect(claim("pro", registry, "c.example", null, { allowRemoved: false })).toEqual({ action: "refuse", reason: "removed" });
+    expect(claim("pro", registry, "c.example", { allowRemoved: false })).toEqual({ action: "refuse", reason: "removed" });
   });
 });
 
@@ -181,16 +156,18 @@ describe("domainsFromAnalyses", () => {
 });
 
 describe("siteLimitError", () => {
-  it("offers Free an upgrade, not extra sites", () => {
-    const body = siteLimitError("b.example", summarizeSlots({ plan: "free", registry: { sites: sites("a.example") }, addon: null, now: NOW }));
-    expect(body).toMatchObject({ code: "site_limit_reached", domain: "b.example", plan: "free", canBuyExtraSites: false, canUpgrade: true });
-    expect(body.error).toMatch(/Upgrade to Pro/);
-  });
-
-  it("offers Agency an extra site", () => {
-    const body = siteLimitError("k.example", summarizeSlots({ plan: "agency", registry: null, addon: null, now: NOW }));
-    expect(body).toMatchObject({ canBuyExtraSites: true, canUpgrade: false, extraSitePrice: 29 });
-    expect(body.error).toMatch(/\$29\/mo/);
+  it.each([
+    ["free", "Upgrade to Pro for 3 sites", { action: "upgrade", plan: "pro", sites: 3 }],
+    ["pro", "Upgrade to Agency for 10 sites", { action: "upgrade", plan: "agency", sites: 10 }],
+    ["agency", "Contact us about a plan with more sites", { action: "contact", plan: null, sites: null }],
+    ["enterprise", "Contact us about a plan with more sites", { action: "contact", plan: null, sites: null }],
+  ])("sends %s to: %s", (plan, text, upgrade) => {
+    const full = { sites: sites(...Array.from({ length: 10 }, (_, i) => `s${i}.example`)) };
+    const body = siteLimitError("new.example", summarizeSlots({ plan, registry: full, now: NOW }));
+    expect(body).toMatchObject({ code: "site_limit_reached", domain: "new.example", plan, upgrade });
+    expect(body.error).toContain(text);
+    expect(body.error).not.toMatch(/extra site|add-on|\$/i);
+    expect(siteUpgrade(plan)).toEqual(upgrade);
   });
 });
 
@@ -227,14 +204,12 @@ describe("createSiteRegistry (Firestore)", () => {
     expect(refused.slots).toMatchObject({ used: 2, limit: 1 });
   });
 
-  it("registers a new site at its first audit, and counts extra sites from extraSites/{uid}", async () => {
-    docs.set("siteRegistry/u1", { userId: "u1", sites: sites("a.example", "b.example", "c.example"), removed: [] });
-    expect(await registry.claim("u1", "d.example", "pro")).toMatchObject({ ok: false, reason: "limit" });
-
-    docs.set("extraSites/u1", activeAddon(1));
+  it("registers a new site at its first audit, and refuses one past the plan's sites", async () => {
+    docs.set("siteRegistry/u1", { userId: "u1", sites: sites("a.example", "b.example"), removed: [] });
     const ok = await registry.claim("u1", "d.example", "pro");
     expect(ok).toMatchObject({ ok: true, added: true, addedAt: iso(NOW) });
     expect(docs.get("siteRegistry/u1").sites.map((s) => s.domain)).toContain("d.example");
+    expect(await registry.claim("u1", "e.example", "pro")).toMatchObject({ ok: false, reason: "limit" });
   });
 
   it("release undoes only the claim it was given", async () => {
@@ -260,11 +235,10 @@ describe("createSiteRegistry (Firestore)", () => {
     expect(await registry.claim("u1", "new.example", "pro")).toMatchObject({ ok: true, added: true });
   });
 
-  it("summary combines the registry, slots and add-on", async () => {
+  it("summary gives the slots and where to go for more sites", async () => {
     docs.set("siteRegistry/u1", { userId: "u1", sites: sites("a.example"), removed: [] });
-    docs.set("extraSites/u1", { ...activeAddon(2), current_period_end: iso(NOW + 10 * DAY) });
-    const summary = await registry.summary("u1", "agency");
-    expect(summary).toMatchObject({ limit: 12, used: 1, available: 11, extraSites: 2 });
-    expect(summary.addon).toMatchObject({ status: "active", quantity: 2, active_quantity: 2 });
+    const summary = await registry.summary("u1", "pro");
+    expect(summary).toMatchObject({ limit: 3, used: 1, available: 2, upgrade: { action: "upgrade", plan: "agency", sites: 10 } });
+    expect(summary).not.toHaveProperty("addon");
   });
 });

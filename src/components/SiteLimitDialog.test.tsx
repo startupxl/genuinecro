@@ -16,10 +16,8 @@ const details = (over: Partial<SiteLimitDetails> = {}): SiteLimitDetails => ({
   error: "new.example would be a new site.",
   domain: "new.example",
   plan: "pro",
-  sites: { used: 3, limit: 3, included: 3, extraSites: 0, locked: 0 },
-  canBuyExtraSites: true,
-  canUpgrade: true,
-  extraSitePrice: 29,
+  sites: { used: 3, limit: 3, locked: 0 },
+  upgrade: { action: "upgrade", plan: "agency", sites: 10 },
   ...over,
 });
 
@@ -39,33 +37,40 @@ describe("SiteLimitDialog", () => {
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
   });
 
-  it("offers Pro an extra site, an upgrade, or removing a site", async () => {
+  it("offers Pro an upgrade to Agency's 10 sites, or removing a site", async () => {
     renderDialog();
     act(() => void reportSiteLimit(details()));
     expect(await screen.findByText("All 3 sites on your Pro plan are in use")).toBeInTheDocument();
     expect(screen.getByText("new.example")).toBeInTheDocument();
-    expect(screen.getByText(/Add an extra site for \$29\/mo, upgrade to Agency/)).toBeInTheDocument();
+    expect(screen.getByText("Upgrade to Agency for 10 sites, or remove a site you no longer audit.")).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "Add an extra site" }));
-    expect(navigateMock).toHaveBeenCalledWith("/subscription#sites");
+    fireEvent.click(screen.getByRole("button", { name: "Upgrade to Agency" }));
+    expect(navigateMock).toHaveBeenCalledWith("/subscription#plans");
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
   });
 
-  it("offers Free an upgrade, not extra sites", async () => {
+  it("offers Free an upgrade to Pro's 3 sites", async () => {
     renderDialog();
-    act(() => void reportSiteLimit(details({ plan: "free", sites: { used: 1, limit: 1, included: 1, extraSites: 0, locked: 0 }, canBuyExtraSites: false })));
+    act(() => void reportSiteLimit(details({ plan: "free", sites: { used: 1, limit: 1, locked: 0 }, upgrade: { action: "upgrade", plan: "pro", sites: 3 } })));
     expect(await screen.findByText("Your Free plan includes 1 site")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Add an extra site" })).not.toBeInTheDocument();
+    expect(screen.getByText(/Upgrade to Pro for 3 sites/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Upgrade to Pro" }));
-    expect(navigateMock).toHaveBeenCalledWith("/subscription");
+    expect(navigateMock).toHaveBeenCalledWith("/subscription#plans");
   });
 
-  it("offers Agency an extra site or removing one, with no upgrade", async () => {
+  it("asks Agency to contact us for more than 10 sites", async () => {
     renderDialog();
-    act(() => void reportSiteLimit(details({ plan: "agency", canUpgrade: false, sites: { used: 10, limit: 10, included: 10, extraSites: 0, locked: 2 } })));
+    act(() => void reportSiteLimit(details({ plan: "agency", sites: { used: 10, limit: 10, locked: 2 }, upgrade: { action: "contact", plan: null, sites: null } })));
     expect(await screen.findByText(/2 held by recently removed sites/)).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /See plans|Upgrade/ })).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Remove a site" }));
-    expect(navigateMock).toHaveBeenCalledWith("/subscription#sites");
+    expect(screen.queryByRole("button", { name: /Upgrade/ })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Contact us" }));
+    expect(navigateMock).toHaveBeenCalledWith("/contact");
+  });
+
+  it("never mentions buying extra sites", async () => {
+    renderDialog();
+    act(() => void reportSiteLimit(details()));
+    await screen.findByRole("alertdialog");
+    expect(screen.getByRole("alertdialog").textContent).not.toMatch(/extra site|add-on|\$\d/i);
   });
 });

@@ -34,7 +34,6 @@ vi.mock("./routes/account.js", stubRouter);
 vi.mock("./routes/contact.js", stubRouter);
 vi.mock("./routes/sites.js", stubRouter);
 vi.mock("./routes/usage.js", stubRouter);
-vi.mock("./routes/extraSites.js", stubRouter);
 
 const PLANS = { "pro-token": "Pro", "agency-token": "agency" };
 const USERS = { "free-token": "free-user", "pro-token": "pro-user", "agency-token": "agency-user" };
@@ -246,11 +245,9 @@ describe("misc hardening", () => {
     expect((await del("pro-token")).body.reached).toBe(true);
   });
 
-  it("the sites list and the Extra sites add-on need a signed-in user", async () => {
+  it("the sites list needs a signed-in user", async () => {
     expect((await request(app).get("/api/sites")).status).toBe(401);
-    expect((await post("/api/paypal/extra-sites/create", null)).status).toBe(401);
     expect((await as("free-token")(request(app).get("/api/sites"))).body).toMatchObject({ reached: true });
-    expect((await post("/api/paypal/extra-sites/create", "pro-token")).body).toMatchObject({ reached: true });
   });
 
   it("the usage meter needs a signed-in user", async () => {

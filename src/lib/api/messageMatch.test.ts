@@ -63,10 +63,8 @@ describe("checkMessageMatch when the host times out", () => {
         error: "new.example would be a new site.",
         domain: "new.example",
         plan: "free",
-        sites: { used: 1, limit: 1, included: 1, extraSites: 0, locked: 0 },
-        canBuyExtraSites: false,
-        canUpgrade: true,
-        extraSitePrice: 29,
+        sites: { used: 1, limit: 1, locked: 0 },
+        upgrade: { action: "upgrade", plan: "agency", sites: 10 },
       }),
     });
     await expect(checkMessageMatch("https://new.example", "Ad copy")).rejects.toBeInstanceOf(SiteLimitError);

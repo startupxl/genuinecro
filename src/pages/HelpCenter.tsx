@@ -85,7 +85,7 @@ const faqData: FaqCategory[] = [
     items: [
       {
         question: "How many sites can I audit?",
-        answer: "A site is a domain you audit, like shop.example, and it takes one of your plan's site slots at its first audit. Free includes 1 site, Pro 3 and Agency 10. On Pro and Agency you can add extra sites for $29/mo each under Sites on the Subscription page. Extra sites are a separate PayPal subscription: you choose how many, approve it in PayPal, and can change or cancel it any time. Free can't add extra sites; upgrade to Pro for more.",
+        answer: "A site is a domain you audit, like shop.example, and it takes one of your plan's site slots at its first audit. Free includes 1 site, Pro 3 and Agency 10. For more sites, upgrade: Free to Pro for 3 sites, Pro to Agency for 10. If you need more than 10, contact us about an Enterprise plan.",
       },
       {
         question: "What uses an audit?",
@@ -97,7 +97,7 @@ const faqData: FaqCategory[] = [
       },
       {
         question: "What if I have more sites than my plan includes?",
-        answer: "Sites you've already audited stay, including after a downgrade or after you reduce or cancel extra sites. You just can't add a new site until you're under your limit. Extra sites only count on Pro and Agency, so if you move to Free, cancel them under Sites to stop paying for them.",
+        answer: "Sites you've already audited stay, including after a downgrade. You just can't add a new site until you're under your limit, or until you upgrade to a plan with more sites.",
       },
     ],
   },

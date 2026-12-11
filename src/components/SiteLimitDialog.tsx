@@ -16,9 +16,9 @@ const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /**
  * Shown, wherever the audit was started, when the server refuses an audit
- * because the site would need a slot the plan doesn't have. Offers what the
- * plan allows: buy an extra site (Pro, Agency), upgrade (Free, Pro), or remove
- * a site.
+ * because the site would need a slot the plan doesn't have. Free and Pro are
+ * offered the next plan up (Pro: 3 sites, Agency: 10); Agency and Enterprise
+ * are asked to contact us. Every plan can remove a site instead.
  */
 const SiteLimitDialog = () => {
   const navigate = useNavigate();
@@ -32,8 +32,9 @@ const SiteLimitDialog = () => {
   };
 
   if (!details) return null;
-  const { domain, plan, sites, canBuyExtraSites, canUpgrade, extraSitePrice } = details;
+  const { domain, plan, sites, upgrade } = details;
   const planName = capitalize(plan);
+  const nextPlan = upgrade?.action === "upgrade" && upgrade.plan ? capitalize(upgrade.plan) : null;
 
   return (
     <AlertDialog open onOpenChange={(open) => !open && setDetails(null)}>
@@ -50,9 +51,9 @@ const SiteLimitDialog = () => {
                 {sites.locked > 0 ? ` (${sites.locked} held by recently removed ${sites.locked === 1 ? "site" : "sites"})` : ""}.
               </p>
               <p>
-                {canBuyExtraSites
-                  ? `Add an extra site for $${extraSitePrice}/mo${canUpgrade ? ", upgrade to Agency for 10 sites" : ""}, or remove a site you no longer audit.`
-                  : "Upgrade to Pro for 3 sites, or remove the site you have to audit this one instead."}
+                {nextPlan
+                  ? `Upgrade to ${nextPlan} for ${upgrade.sites} sites, or remove a site you no longer audit.`
+                  : "Need more sites? Contact us about a plan that fits, or remove a site you no longer audit."}
               </p>
             </div>
           </AlertDialogDescription>
@@ -62,13 +63,10 @@ const SiteLimitDialog = () => {
           <Button variant="outline" onClick={() => go("/subscription#sites")}>
             Remove a site
           </Button>
-          {canUpgrade && (
-            <Button variant={canBuyExtraSites ? "outline" : "default"} onClick={() => go("/subscription")}>
-              {plan === "free" ? "Upgrade to Pro" : "See plans"}
-            </Button>
-          )}
-          {canBuyExtraSites && (
-            <Button onClick={() => go("/subscription#sites")}>Add an extra site</Button>
+          {nextPlan ? (
+            <Button onClick={() => go("/subscription#plans")}>Upgrade to {nextPlan}</Button>
+          ) : (
+            <Button onClick={() => go("/contact")}>Contact us</Button>
           )}
         </AlertDialogFooter>
       </AlertDialogContent>

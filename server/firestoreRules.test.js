@@ -53,11 +53,15 @@ describe("firestore.rules and account deletion", () => {
 });
 
 describe("firestore.rules: site limits", () => {
-  // The site registry and the Extra sites add-on decide how many sites an
-  // account may audit; an owner who could write them could skip the limit.
-  it.each(["siteRegistry", "extraSites"])("only the server user may read or write %s", (name) => {
+  // The site registry decides how many sites an account may audit; an owner
+  // who could write it could skip the limit.
+  it.each(["siteRegistry"])("only the server user may read or write %s", (name) => {
     expect(blocks[name], `no match block for ${name}`).toBeDefined();
     for (const a of blocks[name]) expect(a.condition).toMatch(/^isServerUser\(\)$/);
+  });
+
+  it("has no rules left for the removed Extra sites add-on", () => {
+    expect(blocks.extraSites).toBeUndefined();
   });
 
   it("the server user may only switch a site's monitoring off in siteSettings, not rewrite it", () => {

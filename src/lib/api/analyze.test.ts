@@ -57,10 +57,8 @@ describe("analyzeUrl", () => {
       error: "new.example would be a new site, and your Pro plan's 3 sites are in use.",
       domain: "new.example",
       plan: "pro",
-      sites: { used: 3, limit: 3, included: 3, extraSites: 0, locked: 0 },
-      canBuyExtraSites: true,
-      canUpgrade: true,
-      extraSitePrice: 29,
+      sites: { used: 3, limit: 3, locked: 0 },
+        upgrade: { action: "upgrade", plan: "agency", sites: 10 },
     };
     fetchMock.mockResolvedValue({ ok: false, status: 403, json: async () => details });
     const heard = vi.fn();
@@ -72,7 +70,7 @@ describe("analyzeUrl", () => {
     expect(err).toBeInstanceOf(SiteLimitError);
     expect(err.message).toMatch(/would be a new site/);
     expect(err.details.domain).toBe("new.example");
-    expect(heard).toHaveBeenCalledWith(expect.objectContaining({ domain: "new.example", canBuyExtraSites: true }));
+    expect(heard).toHaveBeenCalledWith(expect.objectContaining({ domain: "new.example", upgrade: expect.objectContaining({ plan: "agency" }) }));
   });
 
   it("throws when the response is not ok", async () => {

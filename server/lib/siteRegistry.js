@@ -1,7 +1,6 @@
 import { collection, doc, getDoc, getDocs, query, where, runTransaction, updateDoc } from "firebase/firestore";
 import { serverDb, ensureServerSignedIn } from "../firebaseServerAuth.js";
-import { PLAN_SITE_LIMITS, EXTRA_SITE_PLANS, EXTRA_SITE_PRICE_USD, SITE_REMOVAL_LOCK_MS } from "../config/limits.js";
-import { EXTRA_SITES_COLLECTION, activeExtraSites, describeExtraSites } from "./extraSites.js";
+import { PLAN_SITE_LIMITS, SITE_REMOVAL_LOCK_MS } from "../config/limits.js";
 
 // Which sites (domains) an account audits, and how many it may.
 //
@@ -13,8 +12,8 @@ import { EXTRA_SITES_COLLECTION, activeExtraSites, describeExtraSites } from "./
 //   seededAt  when the doc was built from the account's past audits
 //   updatedAt
 //
-// Slots = the plan's included sites + active extra sites (Pro and up only).
-// A site takes a slot at its first audit and keeps it; removing it frees the
+// Slots = the plan's included sites (there is no add-on: more sites means the
+// next plan up, and past Agency, a custom plan). A site takes a slot at its first audit and keeps it; removing it frees the
 // slot only after the lock, so slots can't be rotated between clients. Re-adding
 // a site removed within the lock takes back its own locked slot.
 //
@@ -51,8 +50,13 @@ export function includedSites(plan) {
   return PLAN_SITE_LIMITS[plan] ?? PLAN_SITE_LIMITS.free;
 }
 
-export function canUseExtraSites(plan) {
-  return EXTRA_SITE_PLANS.includes(plan);
+// Where an account at its site limit goes next: the next plan up, or (Agency
+// and Enterprise) a conversation about a custom plan.
+const NEXT_PLAN = { free: "pro", pro: "agency" };
+export function siteUpgrade(plan) {
+  const next = NEXT_PLAN[plan];
+  if (!next) return { action: "contact", plan: null, sites: null };
+  return { action: "upgrade", plan: next, sites: includedSites(next) };
 }
 
 // Removals still inside their lock, newest first.
@@ -67,20 +71,16 @@ export function lockedRemovals(registry, now = Date.now()) {
     .sort((a, b) => toMs(b.removedAt) - toMs(a.removedAt));
 }
 
-// The slot maths. `addon` is extraSites/{uid} (or null).
-export function summarizeSlots({ plan, registry, addon, now = Date.now() }) {
+// The slot maths.
+export function summarizeSlots({ plan, registry, now = Date.now() }) {
   const included = includedSites(plan);
-  const purchased = activeExtraSites(addon, now);
-  const extraSites = canUseExtraSites(plan) ? purchased : 0;
   const sites = [...(registry?.sites ?? [])].sort((a, b) => toMs(a.addedAt) - toMs(b.addedAt));
   const locked = lockedRemovals(registry, now);
-  const limit = included + extraSites;
+  const limit = included;
   const used = sites.length + locked.length;
   return {
     plan,
     included,
-    extraSites,
-    extraSitesPurchased: purchased,
     limit,
     used,
     available: Math.max(0, limit - used),
@@ -148,28 +148,30 @@ export function domainsFromAnalyses(analyses) {
 
 // The registry error the API returns when an audit would need another site.
 export function siteLimitError(domain, slots) {
-  const extrasAllowed = canUseExtraSites(slots.plan);
-  const planLabel = slots.plan.charAt(0).toUpperCase() + slots.plan.slice(1);
+  const planLabel = label(slots.plan);
   const count = `${slots.limit} ${slots.limit === 1 ? "site" : "sites"}`;
-  const next = extrasAllowed
-    ? `Add an extra site for $${EXTRA_SITE_PRICE_USD}/mo, or remove a site you no longer audit.`
-    : "Upgrade to Pro to audit more sites, or remove the site you have.";
+  const upgrade = siteUpgrade(slots.plan);
+  const next =
+    upgrade.action === "upgrade"
+      ? `Upgrade to ${label(upgrade.plan)} for ${upgrade.sites} sites, or remove a site you no longer audit.`
+      : "Contact us about a plan with more sites, or remove a site you no longer audit.";
   return {
     success: false,
     code: "site_limit_reached",
     error: `${domain} would be a new site, and your ${planLabel} plan's ${count} ${slots.limit === 1 ? "is" : "are"} in use. ${next}`,
     domain,
     plan: slots.plan,
-    sites: { used: slots.used, limit: slots.limit, included: slots.included, extraSites: slots.extraSites, locked: slots.locked.length },
-    canBuyExtraSites: extrasAllowed,
-    canUpgrade: slots.plan === "free" || slots.plan === "pro",
-    extraSitePrice: EXTRA_SITE_PRICE_USD,
+    sites: { used: slots.used, limit: slots.limit, locked: slots.locked.length },
+    upgrade,
   };
+}
+
+function label(plan) {
+  return plan.charAt(0).toUpperCase() + plan.slice(1);
 }
 
 export function createSiteRegistry({ db = serverDb, signIn = ensureServerSignedIn, clock = Date.now } = {}) {
   const registryRef = (uid) => doc(db, SITE_REGISTRY_COLLECTION, uid);
-  const addonRef = (uid) => doc(db, EXTRA_SITES_COLLECTION, uid);
 
   // The account's registry, built from its past audits the first time.
   async function load(uid) {
@@ -196,19 +198,12 @@ export function createSiteRegistry({ db = serverDb, signIn = ensureServerSignedI
     });
   }
 
-  async function getAddon(uid) {
-    const snap = await getDoc(addonRef(uid));
-    return snap.exists() ? snap.data() : null;
-  }
-
   return {
     load,
 
     async summary(uid, plan) {
       const registry = await load(uid);
-      const addon = await getAddon(uid);
-      const now = clock();
-      return { ...summarizeSlots({ plan, registry, addon, now }), addon: describeExtraSites(addon, now) };
+      return { ...summarizeSlots({ plan, registry, now: clock() }), upgrade: siteUpgrade(plan) };
     },
 
     // Registers `domain` for an audit if it has (or can take) a slot.
@@ -218,17 +213,15 @@ export function createSiteRegistry({ db = serverDb, signIn = ensureServerSignedI
       const ref = registryRef(uid);
       return runTransaction(db, async (tx) => {
         const regSnap = await tx.get(ref);
-        const addonSnap = await tx.get(addonRef(uid));
         const registry = regSnap.exists() ? regSnap.data() : { userId: uid, sites: [], removed: [] };
-        const addon = addonSnap.exists() ? addonSnap.data() : null;
         const now = clock();
-        const slots = summarizeSlots({ plan, registry, addon, now });
+        const slots = summarizeSlots({ plan, registry, now });
         const decision = planClaim(registry, domain, slots, { now, allowRemoved });
         if (decision.action === "already") return { ok: true, added: false, slots };
         if (decision.action === "refuse") return { ok: false, added: false, reason: decision.reason, slots };
         tx.set(ref, { ...decision.registry, userId: uid });
         const addedAt = decision.registry.sites.at(-1).addedAt;
-        return { ok: true, added: true, addedAt, slots: summarizeSlots({ plan, registry: decision.registry, addon, now }) };
+        return { ok: true, added: true, addedAt, slots: summarizeSlots({ plan, registry: decision.registry, now }) };
       });
     },
 

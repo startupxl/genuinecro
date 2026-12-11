@@ -6,13 +6,15 @@ import type { SitesSummary } from "@/lib/api/sites";
 const toastMock = vi.hoisted(() => ({ success: vi.fn(), info: vi.fn(), error: vi.fn() }));
 vi.mock("sonner", () => ({ toast: toastMock }));
 
+const navigateMock = vi.hoisted(() => vi.fn());
+vi.mock("react-router-dom", async () => {
+  const actual = await vi.importActual("react-router-dom");
+  return { ...actual, useNavigate: () => navigateMock };
+});
+
 const api = vi.hoisted(() => ({
   getSites: vi.fn(),
   removeSite: vi.fn(),
-  buyExtraSites: vi.fn(),
-  changeExtraSites: vi.fn(),
-  confirmExtraSites: vi.fn(),
-  cancelExtraSites: vi.fn(),
 }));
 vi.mock("@/lib/api/sites", () => api);
 
@@ -22,8 +24,6 @@ function summary(over: Partial<SitesSummary> = {}): SitesSummary {
   return {
     plan: "pro",
     included: 3,
-    extraSites: 0,
-    extraSitesPurchased: 0,
     limit: 3,
     used: 2,
     available: 1,
@@ -33,16 +33,11 @@ function summary(over: Partial<SitesSummary> = {}): SitesSummary {
       { domain: "client.example", addedAt: "2026-11-05T00:00:00Z" },
     ],
     locked: [],
-    addon: null,
-    extraSitePrice: 29,
-    maxExtraSites: 100,
+    upgrade: { action: "upgrade", plan: "agency", sites: 10 },
     lockDays: 30,
-    extraSitesAvailable: true,
     ...over,
   };
 }
-
-const activeAddon = { status: "active", state: "active", quantity: 2, active_quantity: 2, pending_quantity: null, requested_quantity: null, current_period_end: "2027-01-10T00:00:00Z", access_until: null };
 
 function renderCard(path = "/subscription") {
   return render(
@@ -55,6 +50,7 @@ function renderCard(path = "/subscription") {
 beforeEach(() => {
   Object.values(api).forEach((fn) => fn.mockReset());
   Object.values(toastMock).forEach((fn) => fn.mockReset());
+  navigateMock.mockReset();
 });
 
 describe("SitesCard", () => {
@@ -95,66 +91,35 @@ describe("SitesCard", () => {
     expect(await screen.findByText(/more sites than your plan includes/)).toBeInTheDocument();
   });
 
-  it("sends a Pro user to PayPal to buy extra sites", async () => {
+  it("sends Pro to Agency for more sites, with no way to buy extra sites", async () => {
     api.getSites.mockResolvedValue(summary());
-    api.buyExtraSites.mockResolvedValue({ approve_url: "https://paypal.example/approve" });
-    const assign = vi.spyOn(window, "location", "get").mockReturnValue({ ...window.location, href: "" } as Location);
     renderCard();
-    fireEvent.change(await screen.findByLabelText("Extra sites"), { target: { value: "3" } });
-    fireEvent.click(screen.getByRole("button", { name: "Add for $87/mo" }));
-    await waitFor(() => expect(api.buyExtraSites).toHaveBeenCalledWith(3));
-    assign.mockRestore();
+    expect(await screen.findByTestId("more-sites")).toHaveTextContent("Need more sites? Agency includes 10.");
+    const plans = document.createElement("div");
+    plans.id = "plans";
+    plans.scrollIntoView = vi.fn();
+    document.body.appendChild(plans);
+    fireEvent.click(screen.getByRole("button", { name: "Upgrade to Agency" }));
+    expect(plans.scrollIntoView).toHaveBeenCalled();
+    plans.remove();
+    expect(document.body.textContent).not.toMatch(/extra site|add-on|\/mo/i);
   });
 
-  it("offers Free an upgrade instead of extra sites", async () => {
-    api.getSites.mockResolvedValue(summary({ plan: "free", included: 1, limit: 1, used: 1 }));
+  it("sends Free to Pro's 3 sites", async () => {
+    api.getSites.mockResolvedValue(summary({ plan: "free", included: 1, limit: 1, used: 1, available: 0, upgrade: { action: "upgrade", plan: "pro", sites: 3 } }));
     renderCard();
-    expect(await screen.findByText(/Extra sites are for Pro and Agency/)).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /Add for/ })).not.toBeInTheDocument();
+    expect(await screen.findByTestId("more-sites")).toHaveTextContent("Need more sites? Pro includes 3.");
+    expect(screen.getByText(/Every slot is in use. To audit a new site, upgrade or remove a site./)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Upgrade to Pro" })).toBeInTheDocument();
   });
 
-  it("shows the active add-on and changes its quantity through PayPal", async () => {
-    api.getSites.mockResolvedValue(summary({ addon: activeAddon, extraSites: 2, extraSitesPurchased: 2, limit: 5 }));
-    api.changeExtraSites.mockResolvedValue({ status: "active" });
+  it("asks Agency to contact us for more than 10 sites", async () => {
+    api.getSites.mockResolvedValue(summary({ plan: "agency", included: 10, limit: 10, used: 10, available: 0, upgrade: { action: "contact", plan: null, sites: null } }));
     renderCard();
-    expect(await screen.findByTestId("extra-sites-active")).toHaveTextContent("2 extra sites · $58/mo · renews Jan 10, 2027");
-    fireEvent.change(screen.getByLabelText("Extra sites"), { target: { value: "4" } });
-    fireEvent.click(screen.getByRole("button", { name: "Change in PayPal" }));
-    await waitFor(() => expect(api.changeExtraSites).toHaveBeenCalledWith(4));
-    expect(toastMock.success).toHaveBeenCalledWith("Extra sites updated.");
-  });
-
-  it("says a quantity change is waiting for approval in PayPal", async () => {
-    api.getSites.mockResolvedValue(summary({ addon: { ...activeAddon, pending_quantity: 4 }, extraSites: 2, limit: 5 }));
-    renderCard();
-    expect(await screen.findByText(/change to 4 extra sites is waiting for your approval/)).toBeInTheDocument();
-  });
-
-  it("cancels the add-on after confirming", async () => {
-    api.getSites.mockResolvedValue(summary({ addon: activeAddon, extraSites: 2, limit: 5 }));
-    api.cancelExtraSites.mockResolvedValue({ status: "cancelled", extra_sites: { ...activeAddon, access_until: "2027-01-10T00:00:00Z" } });
-    renderCard();
-    fireEvent.click(await screen.findByRole("button", { name: "Cancel extra sites" }));
-    const dialog = await screen.findByRole("alertdialog");
-    fireEvent.click(within(dialog).getByRole("button", { name: "Cancel extra sites" }));
-    await waitFor(() => expect(api.cancelExtraSites).toHaveBeenCalled());
-    expect(toastMock.success).toHaveBeenCalledWith(expect.stringMatching(/keep counting until Jan 10, 2027/));
-  });
-
-  it("warns a Free account still paying for extra sites that they don't count", async () => {
-    api.getSites.mockResolvedValue(summary({ plan: "free", included: 1, limit: 1, used: 1, addon: activeAddon, extraSitesPurchased: 2 }));
-    renderCard();
-    expect(await screen.findByText(/only count on Pro or Agency/)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Cancel extra sites" })).toBeInTheDocument();
-  });
-
-  it("confirms the add-on when PayPal sends the customer back", async () => {
-    api.getSites.mockResolvedValue(summary({ addon: activeAddon, extraSites: 2, limit: 5 }));
-    api.confirmExtraSites.mockResolvedValue({ status: "active", extra_sites: activeAddon });
-    renderCard("/subscription?extra_sites=approved");
-    await waitFor(() => expect(api.confirmExtraSites).toHaveBeenCalledTimes(1));
-    await waitFor(() => expect(toastMock.success).toHaveBeenCalledWith("Your extra sites are ready to use."));
-    expect(await screen.findByTestId("extra-sites-active")).toBeInTheDocument();
+    expect(await screen.findByTestId("more-sites")).toHaveTextContent("Need more than 10 sites? Contact us about a plan that fits.");
+    fireEvent.click(screen.getByRole("button", { name: "Contact us" }));
+    expect(navigateMock).toHaveBeenCalledWith("/contact");
+    expect(screen.queryByRole("button", { name: /Upgrade/ })).not.toBeInTheDocument();
   });
 
   it("offers a retry when the sites can't be loaded", async () => {

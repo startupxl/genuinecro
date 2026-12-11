@@ -18,24 +18,19 @@ function buildApp(plan = "pro") {
 }
 
 beforeEach(() => {
-  delete process.env.PAYPAL_PLAN_ID_EXTRA_SITE;
   registry = {
-    summary: vi.fn(async (_uid, plan) => ({ plan, included: 3, extraSites: 0, limit: 3, used: 1, available: 2, sites: [{ domain: "a.example" }], locked: [], addon: null })),
+    summary: vi.fn(async (_uid, plan) => ({ plan, included: 3, limit: 3, used: 1, available: 2, sites: [{ domain: "a.example" }], locked: [], upgrade: { action: "upgrade", plan: "agency", sites: 10 } })),
     remove: vi.fn(async (_uid, domain) => ({ removed: domain === "a.example" })),
   };
 });
 
 describe("/api/sites", () => {
-  it("GET returns the slot summary with the add-on's price and the lock length", async () => {
+  it("GET returns the slot summary, where to go for more sites, and the lock length", async () => {
     const res = await request(buildApp("pro")).get("/api/sites");
     expect(res.status).toBe(200);
     expect(registry.summary).toHaveBeenCalledWith("u1", "pro");
-    expect(res.body).toMatchObject({ success: true, plan: "pro", limit: 3, used: 1, extraSitePrice: 29, lockDays: 30, extraSitesAvailable: false });
-  });
-
-  it("GET says when the add-on is set up", async () => {
-    process.env.PAYPAL_PLAN_ID_EXTRA_SITE = "P-EXTRA";
-    expect((await request(buildApp()).get("/api/sites")).body.extraSitesAvailable).toBe(true);
+    expect(res.body).toMatchObject({ success: true, plan: "pro", limit: 3, used: 1, lockDays: 30, upgrade: { plan: "agency" } });
+    expect(res.body).not.toHaveProperty("extraSitePrice");
   });
 
   it("DELETE removes a site and says when its slot unlocks", async () => {

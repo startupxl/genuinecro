@@ -10,7 +10,7 @@ function fakeRegistry({ ok = true, added = false, reason = "limit", plan = "free
   return {
     claim: vi.fn(async () => {
       if (fail) throw new Error("PERMISSION_DENIED");
-      const slots = summarizeSlots({ plan, registry: { sites: [{ domain: "mine.example", addedAt: "2026-01-01T00:00:00Z" }] }, addon: null });
+      const slots = summarizeSlots({ plan, registry: { sites: [{ domain: "mine.example", addedAt: "2026-01-01T00:00:00Z" }] } });
       return ok ? { ok, added, addedAt: added ? "2026-12-10T00:00:00.000Z" : undefined, slots } : { ok, reason, slots };
     }),
     release: vi.fn(async () => {}),
@@ -58,18 +58,19 @@ describe("siteLimit", () => {
       code: "site_limit_reached",
       domain: "new.example",
       plan: "free",
-      canBuyExtraSites: false,
-      canUpgrade: true,
+      upgrade: { action: "upgrade", plan: "pro", sites: 3 },
       sites: { used: 1, limit: 1 },
     });
     expect(quota).not.toHaveBeenCalled();
   });
 
-  it("offers a Pro user an extra site", async () => {
+  it("sends a Pro user to Agency and an Agency user to contact us", async () => {
     registry = fakeRegistry({ ok: false, plan: "pro" });
-    const { app } = buildApp({ registry, plan: "pro" });
-    const res = await request(app).post("/analyze").send({ url: "https://new.example/" });
-    expect(res.body).toMatchObject({ canBuyExtraSites: true, canUpgrade: true, extraSitePrice: 29 });
+    let res = await request(buildApp({ registry, plan: "pro" }).app).post("/analyze").send({ url: "https://new.example/" });
+    expect(res.body.upgrade).toEqual({ action: "upgrade", plan: "agency", sites: 10 });
+    registry = fakeRegistry({ ok: false, plan: "agency" });
+    res = await request(buildApp({ registry, plan: "agency" }).app).post("/analyze").send({ url: "https://new.example/" });
+    expect(res.body.upgrade).toEqual({ action: "contact", plan: null, sites: null });
   });
 
   it("gives the slot back when the audit of a new site fails", async () => {

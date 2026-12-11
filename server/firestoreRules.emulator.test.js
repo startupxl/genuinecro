@@ -108,24 +108,21 @@ describe.skipIf(!HOST)("firestore.rules (emulator): site limits", () => {
     owner ??= dbAs({ sub: OWNER, email: "owner@example.com" });
     stranger ??= dbAs({ sub: STRANGER, email: "stranger@example.com" });
     await setDoc(doc(server, "siteRegistry", OWNER), { userId: OWNER, sites: [{ domain: "shop.example" }], removed: [] });
-    await setDoc(doc(server, "extraSites", OWNER), { userId: OWNER, status: "active", quantity: 2 });
     await setDoc(doc(owner, "siteSettings", `${OWNER}_shop.example`), { userId: OWNER, domain: "shop.example", monitoringEnabled: true });
   });
 
-  it("lets the server user read and write the registry and the add-on", async () => {
+  it("lets the server user read and write the registry", async () => {
     expect(await allowed(getDoc(doc(server, "siteRegistry", OWNER)))).toBe(true);
     expect(await allowed(setDoc(doc(server, "siteRegistry", OWNER), { userId: OWNER, sites: [], removed: [] }))).toBe(true);
-    expect(await allowed(getDoc(doc(server, "extraSites", OWNER)))).toBe(true);
-    expect(await allowed(setDoc(doc(server, "extraSites", OWNER), { quantity: 3 }, { merge: true }))).toBe(true);
   });
 
-  it.each(["siteRegistry", "extraSites"])("doesn't let the owner read, write or delete %s", async (name) => {
+  it.each(["siteRegistry"])("doesn't let the owner read, write or delete %s", async (name) => {
     expect(await allowed(getDoc(doc(owner, name, OWNER)))).toBe(false);
-    expect(await allowed(setDoc(doc(owner, name, OWNER), { userId: OWNER, sites: [], quantity: 99 }))).toBe(false);
+    expect(await allowed(setDoc(doc(owner, name, OWNER), { userId: OWNER, sites: [] }))).toBe(false);
     expect(await allowed(deleteDoc(doc(owner, name, OWNER)))).toBe(false);
   });
 
-  it.each(["siteRegistry", "extraSites"])("doesn't let another user read %s", async (name) => {
+  it.each(["siteRegistry"])("doesn't let another user read %s", async (name) => {
     expect(await allowed(getDoc(doc(stranger, name, OWNER)))).toBe(false);
   });
 

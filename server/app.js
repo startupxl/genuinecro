@@ -16,7 +16,6 @@ import accountRouter from "./routes/account.js";
 import contactRouter from "./routes/contact.js";
 import sitesRouter from "./routes/sites.js";
 import usageRouter from "./routes/usage.js";
-import extraSitesRouter from "./routes/extraSites.js";
 import { UPLOADS_DIR } from "./lib/screenshotStorage.js";
 import { requireAuth, optionalAuth, requirePlan } from "./middleware/auth.js";
 import { auditQuota } from "./middleware/quota.js";
@@ -111,13 +110,6 @@ export function createApp({ distDir = path.join(__dirname, "..", "dist") } = {})
     requireAuth,
     createRateLimiter({ windowMs: LIMITS.HOUR, max: 600, key: (req) => `uid:${req.user.uid}`, message: "Too many requests. Try again later." }),
     usageRouter,
-  );
-  // The "Extra sites" add-on: buy, confirm, change quantity, cancel.
-  app.use(
-    "/api/paypal/extra-sites",
-    requireAuth,
-    createRateLimiter({ windowMs: LIMITS.HOUR, max: 30, key: (req) => `uid:${req.user.uid}`, message: "Too many requests. Try again later." }),
-    extraSitesRouter,
   );
 
   // paypal and ga4 authenticate inside their own handlers. The PayPal webhook
